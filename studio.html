@@ -1,98 +1,120 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EE Stream Studio</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE Stream - Studio</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#000;color:#fff}
-.top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#111;border-bottom:1px solid #222}
-.logo{font-weight:900;font-size:20px}.logo span{color:#ffcc00}
-.live{color:#ff5252;font-weight:700;font-size:13px}
-.live b{color:#00e676}
-.video{width:100%;aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;border-bottom:1px solid #222;position:relative}
-.video h2{margin:0;font-size:18px}.video p{color:#aaa;font-size:13px}
-.watermark{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);padding:4px 8px;font-size:11px;border-radius:6px}
-.ticker{background:#ffcc00;color:#000;padding:8px 10px;font-size:13px;white-space:nowrap;overflow:hidden}
-.controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
-.controls button{flex:1;min-width:100px;padding:12px;border:none;border-radius:10px;background:#1e1e1e;color:#fff;font-weight:700;cursor:pointer}
-.controls button.go{background:#ff5252}.controls button.on{background:#00e676;color:#000}
-.panel{position:fixed;left:0;right:0;bottom:0;background:#141414;border-top:2px solid #ffcc00;border-radius:18px 18px 0 0;padding:16px;max-height:75vh;overflow:auto;display:none;z-index:99}
-.panel h3{margin:0 0 10px}.panel button{width:100%;padding:12px;margin:6px 0;border:none;border-radius:10px;background:#1e1e1e;color:#fff}
-.close{background:#ffcc00!important;color:#000!important;font-weight:800}
-.row{display:flex;gap:8px}.row button{flex:1}
-input{width:100%;padding:11px;border-radius:10px;border:1px solid #333;background:#1e1e1e;color:#fff;margin:6px 0}
+.top{display:flex;justify-content:space-between;padding:10px 14px;background:#111;border-bottom:1px solid #222}
+.top b span{color:#ffcc00}.badge{background:#00e676;color:#000;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:800}
+.wrap{padding:12px;max-width:520px;margin:auto}
+.video{background:#111;border:2px solid #333;border-radius:16px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative}
+.side{position:absolute;right:0;top:0;bottom:0;width:70px;background:#ffcc00;color:#000;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:800;writing-mode:vertical-rl}
+.smallbox{position:absolute;left:10px;bottom:10px;width:110px;height:70px;background:#ffcc00;color:#000;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:800;border-radius:8px;text-align:center}
+.ticker{background:#ffcc00;color:#000;padding:6px 8px;border-radius:8px;margin:8px 0;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+button{padding:12px;border:none;border-radius:12px;font-weight:800;cursor:pointer;font-size:13px}
+.y{background:#ffcc00;color:#000}.d{background:#222;color:#fff}.r{background:#ff3b30;color:#fff}.g{background:#00e676;color:#000}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:12px;border:1px solid #333;background:#1e1e1e;color:#fff;outline:none}
+.card{background:#141414;border:1px solid #222;border-radius:14px;padding:12px;margin:8px 0}
+.card h3{margin:0 0 8px;font-size:14px}.card h3 span{color:#ffcc00}
+.hidden{display:none}.row{display:flex;gap:8px}.row>*{flex:1}
+label{font-size:12px;color:#aaa}
+#msg{font-size:13px;text-align:center;min-height:16px;color:#00e676}
+/* POPUP */
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;z-index:99;overflow:auto}
+.popup .box{max-width:480px;margin:20px auto;background:#141414;border-radius:18px;padding:16px;border:1px solid #333}
+.popup .close{float:right;background:#ff3b30;color:#fff;padding:6px 12px}
+.lock{font-size:12px;color:#ffcc00;text-align:center}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">EE <span>STREAM</span> STUDIO</div><div class="live" id="liveStatus">● OFFLINE</div></div>
+<div class="top"><b>EE <span>STREAM</span> • STUDIO</b><div><span class="badge">Internet: Strong</span> <span class="badge" id="roleBadge">Creator</span> <span class="badge" id="planBadge">FREE</span></div></div>
+<div class="wrap">
+<div class="video"><div style="font-size:32px">🎥 MAIN SCENE</div><div class="side" id="sideAdvert">SIDE ADVERT</div><div class="smallbox" id="smallBox">SMALL BOX</div></div>
+<div class="ticker" id="ticker">📰 Ticker: Welcome to EE Stream • English / Luganda / Runyankole</div>
+<div class="grid"><button class="r" id="liveBtn" onclick="toggleLive()">🔴 GO LIVE</button><button class="d" onclick="switchScene('Main')">Main Scene</button><button class="d" onclick="openSide()">Side Advert</button><button class="d" onclick="openBox()">Small Box</button></div>
+<div id="msg"></div>
 
-<div class="video" id="preview">
-  <h2>EE Official TV</h2>
-  <p id="previewSub">Tap Go Live to start</p>
-  <div class="watermark">Casted via EE Stream</div>
+<!-- PRO PANEL BUTTONS - POP -->
+<div class="card"><h3>🎛️ <span>PRO PANEL — PRO 1 + VID ONLY</span></h3>
+<div class="row"><button class="y" onclick="openPop('mixerPop')">🎛️ Open Sound Mixer</button><button class="y" onclick="openPop('editorPop')">✂️ Open Editor</button></div>
+<div class="row"><button class="y" onclick="openPop('soundsPop')">🎵 Add Sounds + Music</button><button class="y" onclick="openPop('mixerPop')">🔌 Virtual Mixer</button></div>
+<div class="lock" id="proLock">Free / Normal NEVER see Pro Panel features. Upgrade to unlock.</div>
+<button class="y" onclick="goEpay('PRO 1')">Upgrade to PRO 1 — Via Epay</button>
+<button class="y" onclick="goEpay('VID')">Upgrade to VID — Via Epay</button>
 </div>
 
-<div class="ticker" id="ticker">EE STREAM • Welcome to EE Official TV •</div>
+<!-- GUEST / HOST -->
+<div class="card"><h3>👤 Guest + 🎙️ Host</h3>
+<div class="row"><button class="y" onclick="makeLink('Guest')">Link Guest Device</button><button class="y" onclick="makeLink('Host')">Link Host Device</button></div>
+<div id="linkBox"></div></div>
 
-<div class="controls">
-  <button class="go" onclick="toggleLive()">▶ GO LIVE</button>
-  <button onclick="openPanel('Mixer')">🎛 Mixer</button>
-  <button onclick="openPanel('Editor')">✏️ Editor</button>
-  <button onclick="openPanel('Scenes')">🎬 Scenes</button>
-  <button onclick="openPanel('Host')">👤 Host</button>
-  <button onclick="openPanel('Guest')">👥 Guest</button>
-  <button onclick="openPanel('Ticker')">📢 Ticker</button>
-  <button onclick="openPanel('Branding')">🎨 Branding</button>
-  <button onclick="openPanel('Rundown')">📋 Rundown</button>
-  <button onclick="openPanel('Lineup')">📺 Lineup</button>
-  <button onclick="openPanel('Advert')">📣 Advert</button>
-  <button onclick="openPanel('Chat')">💬 Chat</button>
+<!-- RUNDOWN -->
+<div class="card"><h3>📋 Rundown <button class="y" style="float:right;padding:6px 10px" onclick="nextRundown()">Next ▶</button></h3>
+<textarea id="rundown" rows="3">8:00 Intro
+8:05 News
+8:10 Advert
+8:15 Guest</textarea><div id="rundownNow" style="color:#ffcc00;font-size:13px">Now: 8:00 Intro</div></div>
+
+<!-- CASTING -->
+<div class="card"><h3>📡 Casting</h3>
+<label><input type="checkbox" checked> YouTube</label><br><label><input type="checkbox" checked> Facebook</label><br><label><input type="checkbox"> TikTok</label><br><label><input type="checkbox"> Vencasts</label>
+<button class="d" onclick="msg('Inquiry sent to Owner')">Send Inquiry</button></div>
 </div>
 
-<div class="panel" id="panel">
-  <h3 id="panelTitle">Panel</h3>
-  <div id="panelBody"></div>
-  <button class="close" onclick="closePanel()">Close</button>
-</div>
+<!-- POPUP: MIXER -->
+<div class="popup" id="mixerPop"><div class="box"><button class="close" onclick="closePop('mixerPop')">X Close</button><h3>🎛️ Sound Mixer</h3>
+<label>Mic Volume <input type="range"></label><label>Guest Volume <input type="range"></label><label>Music Volume <input type="range"></label>
+<div class="row"><button class="d" onclick="msg('Muted All')">Mute All</button><button class="d" onclick="msg('Music Fading')">Fade Music</button></div>
+<div class="row"><button class="d" onclick="msg('Applause')">👏 Applause</button><button class="d" onclick="msg('Drum')">🥁 Drum</button><button class="d" onclick="msg('Shame')">😬 Shame</button><button class="d" onclick="msg('Breaking News')">🚨 Breaking</button></div>
+<div class="row"><button class="d" onclick="msg('Church Bell')">🔔 Bell</button><button class="d" onclick="msg('Intro')">▶ Intro</button><button class="d" onclick="msg('Outro')">⏹ Outro</button></div>
+<div style="font-size:11px;color:#888">PRO 1: Presets fixed. VID: Customise / Upload own.</div><hr>
+<b>Virtual Sound Mixer — Independent Cost</b><div style="font-size:12px;color:#aaa">NOT in package. Pay weekly. Price set by Owner.</div>
+<button class="y" onclick="goEpay('VIRTUAL-MIXER-WEEKLY')">Connect Virtual Mixer — Pay Weekly Via Epay</button>
+<div style="font-size:11px;color:#888">If not paid, mixer does NOT open. After pay, Owner Approves in Controller.</div></div></div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyCqGk2Qa1tH9e7fL6u7wJXrR1xCq6S3Y0Q",
-  authDomain: "ee-stream-b3a3b.firebaseapp.com",
-  projectId: "ee-stream-b3a3b",
-  storageBucket: "ee-stream-b3a3b.firebasestorage.app",
-  messagingSenderId: "274123819999",
-  appId: "1:274123819999:web:9c1e5a6d2b3f4a5c6d7e8f",
-  measurementId: "G-EESTREAM01"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-// SIGNUP FIRST: If not logged in, send to signup.html
-onAuthStateChanged(auth, (user) => {
-  if (!user) { window.location.href = "signup.html"; }
-});
-</script>
+<!-- POPUP: EDITOR -->
+<div class="popup" id="editorPop"><div class="box"><button class="close" onclick="closePop('editorPop')">X Close</button><h3>✂️ Editor — Pre-Recorded</h3>
+<div class="row"><button class="r" onclick="msg('Recording started')">● Record</button><button class="d" onclick="msg('Recording saved as Program')">■ Stop / Save</button></div>
+<input type="file" accept="video/*"><input placeholder="Trim Start - e.g. 00:00"><input placeholder="Trim End - e.g. 02:00"><input placeholder="Lower Third Text"><input placeholder="Logo"><input placeholder="Music"><input placeholder="Schedule: Play at 8:00 PM">
+<button class="y" onclick="msg('Program scheduled')">Schedule Program</button><button class="g" onclick="msg('Playing Pre-Recorded — Viewers see recorded, you still live in chat')">Play Pre-Recorded</button>
+<div style="font-size:11px;color:#888">PRO 1: Cast up to 15 / 24h. VID: Cast up to 30 / 24h.</div></div></div>
+
+<!-- POPUP: SOUNDS -->
+<div class="popup" id="soundsPop"><div class="box"><button class="close" onclick="closePop('soundsPop')">X Close</button><h3>🎵 Add Sounds + Music</h3><div id="soundCount">You have used 0/25 today</div><input type="file" accept="audio/*"><button class="y" onclick="addSound()">Upload Sound / Music</button><div style="font-size:11px;color:#888">PRO 1: Saved 48h then auto-delete. VID: Saved 30 days then auto-delete.</div></div></div>
+
+<!-- POPUP: SIDE ADVERT -->
+<div class="popup" id="sidePop"><div class="box"><button class="close" onclick="closePop('sidePop')">X Close</button><h3>📢 Side Advert — PRO 1 + VID</h3><input type="file" accept="image/*,video/*"><div style="font-size:11px;color:#888">Limit 20MB / 2 min. PRO 1: 1 slot, 6x/hour. VID: 3 slots, rotate 3/hour.</div><button class="y" onclick="showSide()">Show Side Advert</button><button class="d" onclick="hideSide()">Hide</button><div id="sideCount">Shown: 0 times</div></div></div>
+
+<!-- POPUP: SMALL BOX -->
+<div class="popup" id="boxPop"><div class="box"><button class="close" onclick="closePop('boxPop')">X Close</button><h3>📦 Small Box — VID ONLY</h3><input type="file" accept="image/*,video/*"><input placeholder="Schedule: Advert 1 at 8:00, Advert 2 at 8:05"><button class="y" onclick="toggleBox()">Activation ON / OFF</button><div style="font-size:11px;color:#888">Video 1 min max, Image 5MB max. If none → Box does NOT show.</div></div></div>
 
 <script>
-let isLive=false;
-function toggleLive(){
-  isLive=!isLive;
-  document.getElementById('liveStatus').innerHTML = isLive ? '● <b>LIVE</b>' : '● OFFLINE';
-  document.getElementById('previewSub').textContent = isLive ? 'LIVE NOW' : 'Tap Go Live to start';
-  event.target.textContent = isLive ? '■ STOP LIVE' : '▶ GO LIVE';
-  event.target.classList.toggle('on', isLive);
+if(sessionStorage.getItem('ee_logged_in')!=='yes'){window.location.href='signup.html';}
+const role=localStorage.getItem('ee_role')||'Creator';document.getElementById('roleBadge').textContent=role;
+let plan=localStorage.getItem('ee_plan')||'Free';document.getElementById('planBadge').textContent=plan;
+if(plan==='Free'){document.getElementById('proLock').textContent='You are on FREE. Mixer / Editor / Sounds are LOCKED. Upgrade via Epay to unlock.';}
+function msg(t){document.getElementById('msg').textContent=t;setTimeout(()=>document.getElementById('msg').textContent='',3000)}
+function goEpay(item){localStorage.setItem('ee_epay_item',item);window.location.href='epay.html?item='+encodeURIComponent(item)}
+function openPop(id){
+ // PRO PANEL LOCK: Free cannot open Mixer / Editor / Sounds
+ if((id==='mixerPop'||id==='editorPop'||id==='soundsPop') && plan==='Free'){msg('Locked. Upgrade to PRO 1 / VID via Epay to open.');goEpay('PRO 1');return;}
+ document.getElementById(id).style.display='block';
 }
-function openPanel(name){
-  const p=document.getElementById('panel');
-  document.getElementById('panelTitle').textContent = name;
-  document.getElementById('panelBody').innerHTML = '<p style="color:#aaa;font-size:13px">Manage your '+name+' here.</p><input placeholder="Enter '+name+' details"><div class="row"><button>Save</button><button>Preview</button></div>';
-  p.style.display='block';
-}
-function closePanel(){ document.getElementById('panel').style.display='none'; }
+function closePop(id){document.getElementById(id).style.display='none'}
+function openSide(){if(plan==='Free'){msg('Side Advert is PRO 1 + VID only.');goEpay('PRO 1');return;}openPop('sidePop')}
+function openBox(){if(plan!=='VID'){msg('Small Box is VID ONLY.');goEpay('VID');return;}openPop('boxPop')}
+let live=false;function toggleLive(){live=!live;document.getElementById('liveBtn').textContent=live?'⏹ STOP LIVE':'🔴 GO LIVE';msg(live?'You are LIVE':'Live stopped. Auto-record saved.')}
+function switchScene(s){msg('Scene: '+s+' — Auto-saved')}
+function makeLink(type){const code=Math.floor(1000+Math.random()*9000);document.getElementById('linkBox').innerHTML='<div style="background:#1e1e1e;padding:10px;border-radius:10px;margin-top:8px;font-size:13px">'+type+' Link: '+location.origin+'/'+type.toLowerCase()+'.html?code='+code+'<br>'+type+' Code: <b>'+code+'</b><br>Send via WhatsApp. Main Approves Allow / Deny.</div>';msg(type+' Link + Code created')}
+let idx=0;function nextRundown(){const l=document.getElementById('rundown').value.split('\n').filter(Boolean);idx=(idx+1)%l.length;document.getElementById('rundownNow').textContent='Now: '+l[idx]}
+let sideCount=0,boxOn=false,soundUsed=0;
+function showSide(){document.getElementById('sideAdvert').style.display='flex';sideCount++;document.getElementById('sideCount').textContent='Shown: '+sideCount+' times';closePop('sidePop');setTimeout(hideSide,120000)}
+function hideSide(){document.getElementById('sideAdvert').style.display='none'}
+function toggleBox(){boxOn=!boxOn;document.getElementById('smallBox').style.display=boxOn?'flex':'none';closePop('boxPop');msg(boxOn?'Small Box ON':'Small Box OFF')}
+function addSound(){soundUsed++;document.getElementById('soundCount').textContent='You have used '+soundUsed+'/25 today';if(soundUsed>=25)msg('Limit 25/25 today')}
 </script>
 </body>
 </html>
