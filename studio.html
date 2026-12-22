@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE Stream Studio</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#000;color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#111;border-bottom:1px solid #222}
+.logo{font-weight:900;font-size:20px}.logo span{color:#ffcc00}
+.live{color:#ff5252;font-weight:700;font-size:13px}
+.live b{color:#00e676}
+.video{width:100%;aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;border-bottom:1px solid #222;position:relative}
+.video h2{margin:0;font-size:18px}.video p{color:#aaa;font-size:13px}
+.watermark{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);padding:4px 8px;font-size:11px;border-radius:6px}
+.ticker{background:#ffcc00;color:#000;padding:8px 10px;font-size:13px;white-space:nowrap;overflow:hidden}
+.controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+.controls button{flex:1;min-width:100px;padding:12px;border:none;border-radius:10px;background:#1e1e1e;color:#fff;font-weight:700;cursor:pointer}
+.controls button.go{background:#ff5252}.controls button.on{background:#00e676;color:#000}
+.panel{position:fixed;left:0;right:0;bottom:0;background:#141414;border-top:2px solid #ffcc00;border-radius:18px 18px 0 0;padding:16px;max-height:75vh;overflow:auto;display:none;z-index:99}
+.panel h3{margin:0 0 10px}.panel button{width:100%;padding:12px;margin:6px 0;border:none;border-radius:10px;background:#1e1e1e;color:#fff}
+.close{background:#ffcc00!important;color:#000!important;font-weight:800}
+.row{display:flex;gap:8px}.row button{flex:1}
+input{width:100%;padding:11px;border-radius:10px;border:1px solid #333;background:#1e1e1e;color:#fff;margin:6px 0}
+.small{font-size:12px;color:#888;text-align:center;padding:0 12px 12px}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">EE <span>STREAM</span> STUDIO</div><div class="live" id="liveStatus">● OFFLINE</div></div>
+
+<div class="video" id="preview">
+  <h2 id="previewTitle">EE Official TV — Preview</h2>
+  <p id="previewSub">Tap Go Live to start casting to Vencasts</p>
+  <div class="watermark">Casted via EE Stream</div>
+</div>
+
+<div class="ticker" id="ticker">EE STREAM • Welcome to EE Official TV • Casted via EE Stream •</div>
+
+<div class="controls">
+  <button class="go" onclick="toggleLive()">▶ GO LIVE</button>
+  <button onclick="openPanel('mixer')">🎛 Mixer</button>
+  <button onclick="openPanel('editor')">✏️ Editor</button>
+  <button onclick="openPanel('scenes')">🎬 Scenes</button>
+  <button onclick="openPanel('host')">👤 Host</button>
+  <button onclick="openPanel('guest')">👥 Guest</button>
+  <button onclick="openPanel('ticker')">📢 Ticker</button>
+  <button onclick="openPanel('branding')">🎨 Branding</button>
+  <button onclick="openPanel('rundown')">📋 Rundown</button>
+  <button onclick="openPanel('lineup')">📺 Lineup</button>
+  <button onclick="openPanel('advert')">📣 Advert</button>
+  <button onclick="openPanel('chat')">💬 Chat</button>
+</div>
+<p class="small">Studio shell only. Mixer / Editor / Scenes are independent files: mixer.html, editor.html, scenes.html — They pop in here without stopping live.</p>
+
+<!-- POPUP PANELS - These will later load mixer.html / editor.html / scenes.html via iframe -->
+<div class="panel" id="panel">
+  <h3 id="panelTitle">Panel</h3>
+  <div id="panelBody"></div>
+  <button class="close" onclick="closePanel()">Close — Back to Live</button>
+</div>
+
+<script>
+let isLive=false;
+function toggleLive(){
+  isLive=!isLive;
+  document.getElementById('liveStatus').innerHTML = isLive ? '● <b>LIVE — Casting to Vencasts</b>' : '● OFFLINE';
+  document.getElementById('previewSub').textContent = isLive ? 'LIVE NOW — Viewers on Vencasts can see you' : 'Tap Go Live to start casting to Vencasts';
+  event.target.textContent = isLive ? '■ STOP LIVE' : '▶ GO LIVE';
+  event.target.classList.toggle('on', isLive);
+}
+function openPanel(name){
+  const p=document.getElementById('panel');
+  document.getElementById('panelTitle').textContent = name.toUpperCase() + ' — Pop-up (Independent File: '+name+'.html)';
+  // In final build: this will load <iframe src="'+name+'.html">
+  document.getElementById('panelBody').innerHTML = '<p style="color:#aaa;font-size:13px">This panel loads <b>'+name+'.html</b> as a pop-up. Live keeps casting behind it. When you update '+name+'.html, changes apply instantly without rebuilding Studio.</p><input placeholder="Test input for '+name+'"><div class="row"><button>Save</button><button>Preview</button></div>';
+  p.style.display='block';
+}
+function closePanel(){ document.getElementById('panel').style.display='none'; }
+</script>
+</body>
+</html>
