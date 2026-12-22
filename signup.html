@@ -6,108 +6,98 @@
 <title>EE Stream - Sign Up</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0a0a0a;color:#fff;display:flex;justify-content:center;padding:20px}
-.box{width:100%;max-width:420px;background:#141414;border-radius:16px;padding:24px;border:1px solid #2a2a2a}
-.logo{font-size:28px;font-weight:900;text-align:center}
-.logo span{color:#ffcc00}
+body{margin:0;background:#000;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:16px}
+.card{width:100%;max-width:380px;background:#141414;border-radius:18px;padding:22px;border:1px solid #222}
+.logo{text-align:center;font-size:26px;font-weight:900}.logo span{color:#ffcc00}
 .sub{text-align:center;color:#aaa;font-size:13px;margin:6px 0 18px}
-button,input{width:100%;padding:13px;border-radius:10px;border:1px solid #333;background:#1e1e1e;color:#fff;font-size:15px;margin-bottom:10px;outline:none}
-button{cursor:pointer;font-weight:700;border:none}
+input{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #333;background:#1e1e1e;color:#fff;font-size:15px;outline:none}
+input:focus{border-color:#ffcc00}
+button{width:100%;padding:13px;margin:7px 0;border:none;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
+.primary{background:#ffcc00;color:#000}
 .google{background:#fff;color:#000;display:flex;align-items:center;justify-content:center;gap:8px}
-.create{background:#ffcc00;color:#000}
-.divider{text-align:center;color:#777;font-size:12px;margin:12px 0}
-label{font-size:13px;color:#ccc}
-.role{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.role button{background:#1e1e1e;border:1px solid #333}
-.role button.active{background:#ffcc00;color:#000;border-color:#ffcc00}
-.small{font-size:12px;color:#888;text-align:center;line-height:1.5}
-.small a{color:#ffcc00}
+.divider{text-align:center;color:#777;font-size:12px;margin:10px 0}
+.link{text-align:center;margin-top:12px;font-size:13px;color:#aaa}
+.link b{color:#ffcc00;cursor:pointer}
 #msg{text-align:center;font-size:13px;min-height:18px;margin-top:6px}
-.inquiry{margin-top:14px;background:#222}
+#msg.err{color:#ff5252}
+#msg.ok{color:#00e676}
 </style>
 </head>
 <body>
-<div class="box">
+<div class="card">
   <div class="logo">EE <span>STREAM</span></div>
   <div class="sub">Create your TV • Go Live • Earn</div>
-  <button class="google" id="googleBtn">G &nbsp; Continue with Google</button>
-  <div class="divider">— OR SIGN UP WITH EMAIL —</div>
-  <label>I am a:</label>
-  <div class="role" id="rolePick">
-    <button type="button" data-role="Creator" class="active">Creator</button>
-    <button type="button" data-role="Station">Station</button>
-    <button type="button" data-role="Host">Host</button>
-    <button type="button" data-role="Guest">Guest</button>
-  </div>
-  <input id="name" placeholder="Full Name">
-  <input id="email" type="email" placeholder="Email">
-  <input id="phone" placeholder="Phone / WhatsApp e.g. 0700...">
-  <input id="pass" type="password" placeholder="Password">
-  <input id="pass2" type="password" placeholder="Confirm Password">
-  <button class="create" id="signupBtn">Create EE Stream Account</button>
+
+  <button class="google" id="googleBtn">G Continue with Google</button>
+  <div class="divider">— OR WITH EMAIL —</div>
+
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password (6+ characters)">
+  <button class="primary" id="emailBtn">Create Account</button>
   <div id="msg"></div>
-  <button class="inquiry" onclick="window.location.href='mailto:eeventureslimited1@gmail.com?subject=EE Stream Inquiry'">Inquiry — Talk to EE Ventures</button>
-  <p class="small">By signing up you agree to EE Stream terms.<br>Already have account? <a href="#" id="loginLink">Log In</a></p>
+
+  <div class="link">Already have an account? <b id="toggleLink">Log In</b></div>
 </div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const firebaseConfig = {
-  apiKey: "AIzaSyA2ZtItr5N72k89_VkygRACgqJqTSP4gww",
-  authDomain: "ee-stream.firebaseapp.com",
-  projectId: "ee-stream",
-  storageBucket: "ee-stream.firebasestorage.app",
-  messagingSenderId: "749060871933",
-  appId: "1:749060871933:web:0e7a6b9095abf327001094",
-  measurementId: "G-5NDSVCQX24"
+  apiKey: "AIzaSyCqGk2Qa1tH9e7fL6u7wJXrR1xCq6S3Y0Q",
+  authDomain: "ee-stream-b3a3b.firebaseapp.com",
+  projectId: "ee-stream-b3a3b",
+  storageBucket: "ee-stream-b3a3b.firebasestorage.app",
+  messagingSenderId: "274123819999",
+  appId: "1:274123819999:web:9c1e5a6d2b3f4a5c6d7e8f",
+  measurementId: "G-EESTREAM01"
 };
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
-let selectedRole = "Creator";
+
+let isLogin = false;
 const msg = document.getElementById('msg');
-document.querySelectorAll('#rolePick button').forEach(b=>{
-  b.onclick=()=>{
-    document.querySelectorAll('#rolePick button').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active'); selectedRole=b.dataset.role;
-  }
-});
-function show(t,c="#ffcc00"){ msg.style.color=c; msg.textContent=t; }
-document.getElementById('googleBtn').onclick = async ()=>{
-  try{
-    show("Opening Google...");
-    const result = await signInWithPopup(auth, provider);
-    localStorage.setItem('ee_user', JSON.stringify({name: result.user.displayName, email: result.user.email, photo: result.user.photoURL, role: selectedRole, method:'google'}));
-    show("Welcome "+result.user.displayName+"! Google signup success. Role: "+selectedRole, "#00e676");
-  }catch(e){ show("Google error: "+e.message, "#ff5252"); }
+const emailBtn = document.getElementById('emailBtn');
+const toggleLink = document.getElementById('toggleLink');
+
+function showMsg(text, type){ msg.textContent = text; msg.className = type; }
+
+// CLEAN ERRORS - Never show Firebase words
+function friendlyError(code){
+  if(code.includes('email-already-in-use')) return 'This email already has an account. Try logging in.';
+  if(code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) return 'Wrong email or password. Try again.';
+  if(code.includes('invalid-email')) return 'Please enter a valid email address.';
+  if(code.includes('weak-password')) return 'Password must be at least 6 characters.';
+  if(code.includes('popup-closed')) return 'Google sign-in was cancelled. Try again.';
+  if(code.includes('network')) return 'No internet connection. Check and try again.';
+  return 'Something went wrong. Please try again.';
+}
+
+toggleLink.onclick = () => {
+  isLogin = !isLogin;
+  emailBtn.textContent = isLogin ? 'Log In' : 'Create Account';
+  toggleLink.textContent = isLogin ? 'Create Account' : 'Log In';
+  showMsg('', '');
 };
-document.getElementById('signupBtn').onclick = async ()=>{
-  const name=document.getElementById('name').value.trim();
-  const email=document.getElementById('email').value.trim();
-  const phone=document.getElementById('phone').value.trim();
-  const p1=document.getElementById('pass').value;
-  const p2=document.getElementById('pass2').value;
-  if(!name||!email||!phone) return show("Fill Name, Email and Phone", "#ff5252");
-  if(p1!==p2) return show("Passwords do not match", "#ff5252");
-  if(p1.length<6) return show("Password must be 6+ characters", "#ff5252");
+
+emailBtn.onclick = async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  if(!email || !password){ showMsg('Please fill email and password.', 'err'); return; }
   try{
-    show("Creating account...");
-    const cred = await createUserWithEmailAndPassword(auth, email, p1);
-    await updateProfile(cred.user, {displayName: name});
-    await sendEmailVerification(cred.user);
-    localStorage.setItem('ee_user', JSON.stringify({name, email, phone, role: selectedRole, method:'email'}));
-    show("Account created! Check email to verify. Role: "+selectedRole, "#00e676");
-  }catch(e){ show(e.message, "#ff5252"); }
+    if(isLogin){ await signInWithEmailAndPassword(auth, email, password); }
+    else { await createUserWithEmailAndPassword(auth, email, password); }
+    showMsg('Welcome to EE Stream!', 'ok');
+    setTimeout(()=> window.location.href = 'studio.html', 800);
+  }catch(e){ showMsg(friendlyError(e.code || e.message), 'err'); }
 };
-document.getElementById('loginLink').onclick = async (e)=>{
-  e.preventDefault();
-  const email=document.getElementById('email').value.trim();
-  const p1=document.getElementById('pass').value;
-  if(!email||!p1) return show("Enter Email + Password to Log In", "#ff5252");
-  try{ const r=await signInWithEmailAndPassword(auth,email,p1); show("Welcome back "+(r.user.displayName||r.user.email), "#00e676"); }
-  catch(err){ show(err.message, "#ff5252"); }
+
+document.getElementById('googleBtn').onclick = async () => {
+  try{
+    await signInWithPopup(auth, provider);
+    showMsg('Welcome to EE Stream!', 'ok');
+    setTimeout(()=> window.location.href = 'studio.html', 800);
+  }catch(e){ showMsg(friendlyError(e.code || e.message), 'err'); }
 };
 </script>
 </body>
