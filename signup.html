@@ -6,99 +6,146 @@
 <title>EE Stream - Sign Up</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#000;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:16px}
-.card{width:100%;max-width:380px;background:#141414;border-radius:18px;padding:22px;border:1px solid #222}
+body{margin:0;background:#000;color:#fff;display:flex;justify-content:center;padding:16px}
+.card{width:100%;max-width:420px;background:#141414;border-radius:18px;padding:22px;border:1px solid #222}
 .logo{text-align:center;font-size:26px;font-weight:900}.logo span{color:#ffcc00}
-.sub{text-align:center;color:#aaa;font-size:13px;margin:6px 0 18px}
-input{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #333;background:#1e1e1e;color:#fff;font-size:15px;outline:none}
+.sub{text-align:center;color:#aaa;font-size:13px;margin:6px 0 14px}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #333;background:#1e1e1e;color:#fff;font-size:14px;outline:none}
 input:focus{border-color:#ffcc00}
 button{width:100%;padding:13px;margin:7px 0;border:none;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
-.primary{background:#ffcc00;color:#000}
-.google{background:#fff;color:#000;display:flex;align-items:center;justify-content:center;gap:8px}
+.primary{background:#ffcc00;color:#000}.google{background:#fff;color:#000}
 .divider{text-align:center;color:#777;font-size:12px;margin:10px 0}
-.link{text-align:center;margin-top:12px;font-size:13px;color:#aaa}
-.link b{color:#ffcc00;cursor:pointer}
-#msg{text-align:center;font-size:13px;min-height:18px;margin-top:6px}
-#msg.err{color:#ff5252}
-#msg.ok{color:#00e676}
+.roles{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.roles button{flex:1;min-width:70px;padding:10px;background:#1e1e1e;color:#fff;font-size:13px}.roles button.on{background:#ffcc00;color:#000}
+.hidden{display:none}
+.link{text-align:center;margin-top:10px;font-size:13px;color:#aaa}.link b{color:#ffcc00;cursor:pointer}
+#msg{text-align:center;font-size:13px;min-height:18px;margin-top:6px}#msg.err{color:#ff5252}#msg.ok{color:#00e676}#msg.warn{color:#ffcc00}
+.small{font-size:11px;color:#888;text-align:center;margin-top:6px}
+.box{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:12px;margin:8px 0;font-size:13px}
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="logo">EE <span>STREAM</span></div>
-  <div class="sub">Create your TV • Go Live • Earn</div>
+<div class="logo">EE <span>STREAM</span></div>
+<div class="sub">Create your TV • Go Live • Earn</div>
+<button class="google" id="googleBtn">G Continue with Google</button>
+<div class="divider">— OR WITH EMAIL —</div>
 
-  <button class="google" id="googleBtn">G Continue with Google</button>
-  <div class="divider">— OR WITH EMAIL —</div>
+<input id="name" placeholder="Full Name">
+<input id="email" type="email" placeholder="Official Email">
+<input id="phone" placeholder="Phone Number (WhatsApp)">
+<input id="streamName" placeholder="Stream Name">
+<input id="password" type="password" placeholder="Password">
+<input id="confirm" type="password" placeholder="Confirm Password">
 
-  <input id="email" type="email" placeholder="Email address">
-  <input id="password" type="password" placeholder="Password (6+ characters)">
-  <button class="primary" id="emailBtn">Create Account</button>
-  <div id="msg"></div>
+<div class="small">I am:</div>
+<div class="roles">
+<button type="button" data-role="Creator" class="on" onclick="pickRole(this)">Creator</button>
+<button type="button" data-role="Station" onclick="pickRole(this)">Station</button>
+<button type="button" data-role="Host" onclick="pickRole(this)">Host</button>
+<button type="button" data-role="Guest" onclick="pickRole(this)">Guest</button>
+</div>
 
-  <div class="link">Already have an account? <b id="toggleLink">Log In</b></div>
+<div id="profileBox">
+<input id="bio" placeholder="Bio (optional)">
+<input id="socials" placeholder="Socials (optional)">
+</div>
+
+<div id="stationBox" class="hidden">
+<div class="box"><b>Station — Official Company — MUST</b><br>Station will be checked. Approval takes 48 hours.</div>
+<input id="company" placeholder="Company Name">
+<input id="ursb" placeholder="Registration Number (URSB) - MUST">
+<input id="trading" placeholder="Trading Name">
+<input id="address" placeholder="Physical Address - Town, District">
+<input id="proof" placeholder="Proof Document - Certificate / UCC License / NGO">
+<input id="contactName" placeholder="Contact Person Name + ID + Role">
+</div>
+
+<div id="codeBox" class="hidden">
+<div class="box">2-Step Code sent to your WhatsApp / Email.<br>For now use: <b>123456</b></div>
+<input id="code" placeholder="Enter 4-digit Code">
+<button class="primary" id="verifyBtn">Verify Code & Enter Studio</button>
+</div>
+
+<button class="primary" id="emailBtn">Create Account</button>
+<div id="msg"></div>
+<div class="link"><b id="forgot">Forgot Password?</b> • <span id="toggleLink">Already have account? <b>Log In</b></span></div>
+<div class="small">Example station: EE Official TV only • Internet: Strong / Weak shown in Studio • Auto-reconnect, never black</div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyCqGk2Qa1tH9e7fL6u7wJXrR1xCq6S3Y0Q",
-  authDomain: "ee-stream-b3a3b.firebaseapp.com",
-  projectId: "ee-stream-b3a3b",
-  storageBucket: "ee-stream-b3a3b.firebasestorage.app",
-  messagingSenderId: "274123819999",
-  appId: "1:274123819999:web:9c1e5a6d2b3f4a5c6d7e8f",
-  measurementId: "G-EESTREAM01"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const provider = new GoogleAuthProvider();
-
-let isLogin = false;
-const msg = document.getElementById('msg');
-const emailBtn = document.getElementById('emailBtn');
-const toggleLink = document.getElementById('toggleLink');
-
-function showMsg(text, type){ msg.textContent = text; msg.className = type; }
-
-// CLEAN ERRORS - Never show Firebase words
-function friendlyError(code){
-  if(code.includes('email-already-in-use')) return 'This email already has an account. Try logging in.';
-  if(code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) return 'Wrong email or password. Try again.';
-  if(code.includes('invalid-email')) return 'Please enter a valid email address.';
-  if(code.includes('weak-password')) return 'Password must be at least 6 characters.';
-  if(code.includes('popup-closed')) return 'Google sign-in was cancelled. Try again.';
-  if(code.includes('network')) return 'No internet connection. Check and try again.';
-  return 'Something went wrong. Please try again.';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyCqGk2Qa1tH9e7fL6u7wJXrR1xCq6S3Y0Q",authDomain:"ee-stream-b3a3b.firebaseapp.com",projectId:"ee-stream-b3a3b",storageBucket:"ee-stream-b3a3b.firebasestorage.app",messagingSenderId:"274123819999",appId:"1:274123819999:web:9c1e5a6d2b3f4a5c6d7e8f",measurementId:"G-EESTREAM01"};
+const app=initializeApp(firebaseConfig);const auth=getAuth(app);const provider=new GoogleAuthProvider();
+let role='Creator',isLogin=false;
+const msg=document.getElementById('msg');
+function show(t,c){msg.textContent=t;msg.className=c||''}
+function friendly(code){
+if(code.includes('email-already-in-use'))return 'Account already exists, enter correct details. Try logging in.';
+if(code.includes('invalid-credential')||code.includes('wrong-password')||code.includes('user-not-found'))return 'Account already exists, enter correct details.';
+if(code.includes('invalid-email'))return 'Please enter a valid email address.';
+if(code.includes('weak-password'))return 'Password must be at least 6 characters.';
+if(code.includes('popup-closed'))return 'Google sign-in was cancelled. Try again.';
+if(code.includes('network'))return 'No internet connection. Check and try again.';
+return 'Something went wrong. Please try again.';
 }
-
-toggleLink.onclick = () => {
-  isLogin = !isLogin;
-  emailBtn.textContent = isLogin ? 'Log In' : 'Create Account';
-  toggleLink.textContent = isLogin ? 'Create Account' : 'Log In';
-  showMsg('', '');
+// --- 5 TRIALS + 1 HOUR LOCK ---
+function trialKey(email){return 'ee_trials_'+email.toLowerCase()}
+function getTrials(email){try{return JSON.parse(localStorage.getItem(trialKey(email))||'{"count":0,"lockUntil":0}')}catch(e){return {count:0,lockUntil:0}}}
+function setTrials(email,v){localStorage.setItem(trialKey(email),JSON.stringify(v))}
+function checkLock(email){
+const t=getTrials(email);
+if(t.lockUntil && Date.now()<t.lockUntil){const mins=Math.ceil((t.lockUntil-Date.now())/60000);show('Access denied. Try again later. Locked for '+mins+' min.','err');return true}
+if(t.lockUntil && Date.now()>=t.lockUntil){setTrials(email,{count:0,lockUntil:0})}
+return false}
+function recordFail(email){
+const t=getTrials(email);t.count++;
+if(t.count===3){show('Warning: You have only 2 tries left.','warn');}
+else if(t.count===4){show('Last try. If wrong, account will be locked for 1 hour.','warn');}
+else if(t.count>=5){
+t.lockUntil=Date.now()+3600000;
+// BREACHED ACCOUNT - for Controller
+const breaches=JSON.parse(localStorage.getItem('ee_breaches')||'[]');
+breaches.push({stream:document.getElementById('streamName').value||email, email, trials:5, device:navigator.userAgent.includes('Mobi')?'Phone':'Laptop', time:new Date().toLocaleString()});
+localStorage.setItem('ee_breaches',JSON.stringify(breaches));
+show('Access denied. Try again later.','err');
+}
+setTrials(email,t);
+}
+window.pickRole=(btn)=>{document.querySelectorAll('.roles button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');role=btn.dataset.role;document.getElementById('stationBox').classList.toggle('hidden',role!=='Station');};
+document.getElementById('toggleLink').onclick=()=>{isLogin=!isLogin;document.getElementById('emailBtn').textContent=isLogin?'Log In':'Create Account';show('','');};
+document.getElementById('forgot').onclick=async()=>{const em=document.getElementById('email').value.trim();if(!em){show('Enter your email first to reset password.','err');return}try{await sendPasswordResetEmail(auth,em);show('Password reset code sent to your email.','ok')}catch(e){show(friendly(e.code||''),'err')}};
+function goStudio(){
+ // One Device Login + Session Save
+ const deviceId='dev_'+Math.random().toString(36).slice(2,9);
+ sessionStorage.setItem('ee_logged_in','yes');
+ sessionStorage.setItem('ee_role',role);
+ sessionStorage.setItem('ee_device',deviceId);
+ localStorage.setItem('ee_role',role);
+ localStorage.setItem('ee_device',deviceId);
+ window.location.href='studio.html';
+}
+document.getElementById('emailBtn').onclick=async()=>{
+const email=document.getElementById('email').value.trim(),pass=document.getElementById('password').value,conf=document.getElementById('confirm').value,name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim(),stream=document.getElementById('streamName').value.trim();
+if(!email||!pass){show('Please fill email and password.','err');return}
+if(checkLock(email))return;
+if(!isLogin){
+if(!name){show('Please enter your full name.','err');return}
+if(!phone){show('Please enter phone number (WhatsApp).','err');return}
+if(!stream){show('Please enter Stream Name.','err');return}
+if(pass!==conf){show('Passwords do not match.','err');return}
+if(role==='Station'){const c=document.getElementById('company').value.trim(),u=document.getElementById('ursb').value.trim();if(!c||!u){show('Station must enter Company Name and URSB Number.','err');return}}
+}
+try{
+if(isLogin){await signInWithEmailAndPassword(auth,email,pass);}else{await createUserWithEmailAndPassword(auth,email,pass);}
+// Success - reset trials, then 2-Step
+setTrials(email,{count:0,lockUntil:0});
+document.getElementById('codeBox').classList.remove('hidden');
+show('Password correct. Enter 2-Step Code to enter Studio.','ok');
+}catch(e){recordFail(email); if(getTrials(email).count<3) show(friendly(e.code||''),'err');}
 };
-
-emailBtn.onclick = async () => {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  if(!email || !password){ showMsg('Please fill email and password.', 'err'); return; }
-  try{
-    if(isLogin){ await signInWithEmailAndPassword(auth, email, password); }
-    else { await createUserWithEmailAndPassword(auth, email, password); }
-    showMsg('Welcome to EE Stream!', 'ok');
-    setTimeout(()=> window.location.href = 'studio.html', 800);
-  }catch(e){ showMsg(friendlyError(e.code || e.message), 'err'); }
-};
-
-document.getElementById('googleBtn').onclick = async () => {
-  try{
-    await signInWithPopup(auth, provider);
-    showMsg('Welcome to EE Stream!', 'ok');
-    setTimeout(()=> window.location.href = 'studio.html', 800);
-  }catch(e){ showMsg(friendlyError(e.code || e.message), 'err'); }
-};
+document.getElementById('verifyBtn').onclick=()=>{const c=document.getElementById('code').value.trim();if(c!=='123456'){show('Wrong code. Try again.','err');return}show('Verified. Welcome to EE Stream!','ok');setTimeout(goStudio,800)};
+document.getElementById('googleBtn').onclick=async()=>{try{await signInWithPopup(auth,provider);document.getElementById('codeBox').classList.remove('hidden');show('Google verified. Now pick Creator / Station and enter 2-Step Code.','ok')}catch(e){show(friendly(e.code||''),'err')}};
 </script>
 </body>
 </html>
