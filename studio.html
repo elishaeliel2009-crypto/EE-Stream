@@ -23,57 +23,73 @@ body{margin:0;background:#000;color:#fff}
 .close{background:#ffcc00!important;color:#000!important;font-weight:800}
 .row{display:flex;gap:8px}.row button{flex:1}
 input{width:100%;padding:11px;border-radius:10px;border:1px solid #333;background:#1e1e1e;color:#fff;margin:6px 0}
-.small{font-size:12px;color:#888;text-align:center;padding:0 12px 12px}
 </style>
 </head>
 <body>
 <div class="top"><div class="logo">EE <span>STREAM</span> STUDIO</div><div class="live" id="liveStatus">● OFFLINE</div></div>
 
 <div class="video" id="preview">
-  <h2 id="previewTitle">EE Official TV — Preview</h2>
-  <p id="previewSub">Tap Go Live to start casting to Vencasts</p>
+  <h2>EE Official TV</h2>
+  <p id="previewSub">Tap Go Live to start</p>
   <div class="watermark">Casted via EE Stream</div>
 </div>
 
-<div class="ticker" id="ticker">EE STREAM • Welcome to EE Official TV • Casted via EE Stream •</div>
+<div class="ticker" id="ticker">EE STREAM • Welcome to EE Official TV •</div>
 
 <div class="controls">
   <button class="go" onclick="toggleLive()">▶ GO LIVE</button>
-  <button onclick="openPanel('mixer')">🎛 Mixer</button>
-  <button onclick="openPanel('editor')">✏️ Editor</button>
-  <button onclick="openPanel('scenes')">🎬 Scenes</button>
-  <button onclick="openPanel('host')">👤 Host</button>
-  <button onclick="openPanel('guest')">👥 Guest</button>
-  <button onclick="openPanel('ticker')">📢 Ticker</button>
-  <button onclick="openPanel('branding')">🎨 Branding</button>
-  <button onclick="openPanel('rundown')">📋 Rundown</button>
-  <button onclick="openPanel('lineup')">📺 Lineup</button>
-  <button onclick="openPanel('advert')">📣 Advert</button>
-  <button onclick="openPanel('chat')">💬 Chat</button>
+  <button onclick="openPanel('Mixer')">🎛 Mixer</button>
+  <button onclick="openPanel('Editor')">✏️ Editor</button>
+  <button onclick="openPanel('Scenes')">🎬 Scenes</button>
+  <button onclick="openPanel('Host')">👤 Host</button>
+  <button onclick="openPanel('Guest')">👥 Guest</button>
+  <button onclick="openPanel('Ticker')">📢 Ticker</button>
+  <button onclick="openPanel('Branding')">🎨 Branding</button>
+  <button onclick="openPanel('Rundown')">📋 Rundown</button>
+  <button onclick="openPanel('Lineup')">📺 Lineup</button>
+  <button onclick="openPanel('Advert')">📣 Advert</button>
+  <button onclick="openPanel('Chat')">💬 Chat</button>
 </div>
-<p class="small">Studio shell only. Mixer / Editor / Scenes are independent files: mixer.html, editor.html, scenes.html — They pop in here without stopping live.</p>
 
-<!-- POPUP PANELS - These will later load mixer.html / editor.html / scenes.html via iframe -->
 <div class="panel" id="panel">
   <h3 id="panelTitle">Panel</h3>
   <div id="panelBody"></div>
-  <button class="close" onclick="closePanel()">Close — Back to Live</button>
+  <button class="close" onclick="closePanel()">Close</button>
 </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyCqGk2Qa1tH9e7fL6u7wJXrR1xCq6S3Y0Q",
+  authDomain: "ee-stream-b3a3b.firebaseapp.com",
+  projectId: "ee-stream-b3a3b",
+  storageBucket: "ee-stream-b3a3b.firebasestorage.app",
+  messagingSenderId: "274123819999",
+  appId: "1:274123819999:web:9c1e5a6d2b3f4a5c6d7e8f",
+  measurementId: "G-EESTREAM01"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+// SIGNUP FIRST: If not logged in, send to signup.html
+onAuthStateChanged(auth, (user) => {
+  if (!user) { window.location.href = "signup.html"; }
+});
+</script>
 
 <script>
 let isLive=false;
 function toggleLive(){
   isLive=!isLive;
-  document.getElementById('liveStatus').innerHTML = isLive ? '● <b>LIVE — Casting to Vencasts</b>' : '● OFFLINE';
-  document.getElementById('previewSub').textContent = isLive ? 'LIVE NOW — Viewers on Vencasts can see you' : 'Tap Go Live to start casting to Vencasts';
+  document.getElementById('liveStatus').innerHTML = isLive ? '● <b>LIVE</b>' : '● OFFLINE';
+  document.getElementById('previewSub').textContent = isLive ? 'LIVE NOW' : 'Tap Go Live to start';
   event.target.textContent = isLive ? '■ STOP LIVE' : '▶ GO LIVE';
   event.target.classList.toggle('on', isLive);
 }
 function openPanel(name){
   const p=document.getElementById('panel');
-  document.getElementById('panelTitle').textContent = name.toUpperCase() + ' — Pop-up (Independent File: '+name+'.html)';
-  // In final build: this will load <iframe src="'+name+'.html">
-  document.getElementById('panelBody').innerHTML = '<p style="color:#aaa;font-size:13px">This panel loads <b>'+name+'.html</b> as a pop-up. Live keeps casting behind it. When you update '+name+'.html, changes apply instantly without rebuilding Studio.</p><input placeholder="Test input for '+name+'"><div class="row"><button>Save</button><button>Preview</button></div>';
+  document.getElementById('panelTitle').textContent = name;
+  document.getElementById('panelBody').innerHTML = '<p style="color:#aaa;font-size:13px">Manage your '+name+' here.</p><input placeholder="Enter '+name+' details"><div class="row"><button>Save</button><button>Preview</button></div>';
   p.style.display='block';
 }
 function closePanel(){ document.getElementById('panel').style.display='none'; }
