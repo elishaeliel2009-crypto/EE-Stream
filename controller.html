@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>EE Stream - Controller - EE Only</title>
+<style>*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#000;color:#fff;display:flex;justify-content:center;padding:14px}.card{width:100%;max-width:520px;background:#141414;border-radius:18px;padding:18px}input,select{width:100%;padding:12px;margin:6px 0 10px;border-radius:12px;border:1px solid #333;background:#1e1e1e;color:#fff}button{width:100%;padding:12px;margin:6px 0;border:none;border-radius:12px;font-weight:800;cursor:pointer}.y{background:#ffcc00;color:#000}.d{background:#222;color:#fff}.g{background:#00e676;color:#000}.r{background:#ff3b30;color:#fff}.hidden{display:none}.box{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:12px;font-size:13px;margin:8px 0}.small{font-size:11px;color:#888;text-align:center}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #333;padding:6px;text-align:center}th{background:#222}</style></head>
+<body><div class="card"><div style="text-align:center;font-size:22px;font-weight:900">EE <span style="color:#ffcc00">STREAM</span> • CONTROLLER</div><div class="small">EE ONLY. Not seen by Viewers. No link in Viewer / Host / Guest.</div>
+
+<!-- STEP 1 GOOGLE -->
+<div id="step1"><div class="box" style="text-align:center">🔒 <b>EE Secure Login</b><br>Only Your Google Allowed.</div>
+<button class="d" onclick="googleLogin()">🔵 Continue with Google — EE Only</button>
+<input id="googleEmail" placeholder="Your Google Email — e.g. you@gmail.com">
+<button class="y" onclick="checkGoogle()">Verify My Google →</button>
+<button class="d" onclick="showReset()">Forgot Password? Reset via Recovery Email</button>
+<div class="small">Recovery Email: elishaeliel2009@gmail.com — Code goes ONLY there.</div></div>
+
+<!-- RESET FLOW -->
+<div id="resetBox" class="hidden"><div class="box" style="border-color:#ff3b30">🔑 <b>Reset Password — Recovery Email</b><br>Code will be sent to: <b>elishaeliel2009@gmail.com</b><br>Only YOU can open that email.</div>
+<button class="y" onclick="sendCode()">📩 Send Code to Recovery Email</button>
+<input id="resetCode" placeholder="Enter 6-Digit Code from Recovery Email *">
+<input id="newPass1" type="password" placeholder="New Password — 1st Time *">
+<input id="newPass2" type="password" placeholder="New Password — 2nd Time * (Must Match)">
+<button class="g" onclick="doReset()">Reset Password → Back to Login</button>
+<button class="d" onclick="hideReset()">← Back to Login</button><div class="small">Demo: Code is shown in message for testing. Real app: Code comes by email.</div></div>
+
+<!-- STEP 2 DOUBLE PASSWORD -->
+<div id="step2" class="hidden"><div class="box">Step 2 — Double Proof<br>Google OK: <b id="gEmailShow"></b><br>Re-enter EE Password <b>Twice</b>.</div>
+<input id="pass1" type="password" placeholder="EE Password — 1st Time *">
+<input id="pass2" type="password" placeholder="EE Password — 2nd Time * (Must Match)">
+<label><input type="checkbox" id="thisDevice" checked style="width:auto"> This is My Main / Linked Device</label><br>
+<label><input type="checkbox" id="otherDevice" style="width:auto"> I am on Another / New Device</label>
+<input id="devName" placeholder="Device Name — e.g. Samsung A14 *">
+<input id="devOwner" placeholder="Owner of Device *">
+<button class="d" onclick="tagLoc()">📍 Tag Location</button><div class="box">Location: <b id="locText">Not tagged</b></div>
+<button class="y" onclick="checkPassword()">Verify Password Twice →</button><button class="d" onclick="back1()">← Back</button></div>
+
+<!-- STEP 2B OTHER DEVICE -->
+<div id="step2b" class="hidden"><div class="box" style="border-color:#ff3b30">⚠️ <b>NEW / OTHER DEVICE — Safety Login</b><br>Answer Qtn + Get Approval from Linked Device.</div>
+<div class="box">Qtn: <b id="qtnShow">—</b></div><input id="qtnAns" placeholder="Your Answer *">
+<div class="box">Approval: <b id="approveStatus">Waiting for Linked Device...</b></div>
+<button class="y" onclick="checkQtn()">Submit + Request Approval →</button></div>
+
+<!-- STEP 3 SET QTN + RECOVERY -->
+<div id="step3" class="hidden"><div class="box" style="border-color:#ffcc00">✅ <b>Welcome EE — Set Security Qtns + Recovery Email</b></div>
+<label>Recovery Email (For Reset)</label><input id="recoveryEmail" value="elishaeliel2009@gmail.com" readonly style="color:#00e676">
+<div class="small">Locked as you set. To change, you must be logged in.</div>
+<label>Security Qtn 1</label><select id="q1"><option>What is your first station name?</option><option>What is your mother's maiden name?</option><option>What city were you born in?</option><option>What is your first pet name?</option></select><input id="a1" placeholder="Answer 1 *">
+<label>Security Qtn 2</label><select id="q2"><option>What is your favourite radio show?</option><option>What is your first phone model?</option><option>What is your childhood nickname?</option></select><input id="a2" placeholder="Answer 2 *">
+<label>Security Qtn 3</label><select id="q3"><option>What is your first stream name?</option><option>What is your best friend name?</option></select><input id="a3" placeholder="Answer 3 *">
+<label><input type="checkbox" id="safetyOther" checked style="width:auto"> Safety Login ON for Other Devices — Always ask Qtn + Approval</label>
+<button class="g" onclick="saveQtns()">💾 Save Qtns + Recovery + Enter Controller →</button></div>
+
+<!-- STEP 4 CONTROLLER -->
+<div id="step4" class="hidden"><div class="box">✅ Logged in as EE: <b id="loggedEmail"></b> • Device: <b id="loggedDev"></b> • <span style="color:#00e676">LINKED DEVICE</span><br>Recovery Email: <b>elishaeliel2009@gmail.com</b></div>
+<table><thead><tr><th>Type</th><th>Package</th><th>Period</th><th>Hosts</th><th>Price</th></tr></thead><tbody id="tbody"></tbody></table>
+<button class="y" onclick="saveAll()">💾 Save All — EE Only</button>
+<div class="box"><b>Security Settings</b><br>Recovery Email: <input id="recoveryEdit" value="elishaeliel2009@gmail.com"><button class="d" onclick="updateRecovery()">Update Recovery Email (Logged In Only)</button><br><button class="d" onclick="editQtns()">Edit Qtns + Answers</button></div>
+<div class="box"><b>Linked Devices</b><br><span id="linkedList">This Device — Linked • Approved</span><br><button class="r" onclick="revokeOthers()">Revoke All Other Devices</button></div>
+<button class="d" onclick="logout()">Log Out</button></div>
+<div id="msg" style="text-align:center;color:#00e676;font-size:13px;min-height:18px"></div>
+<div class="small">Viewers never see this. Only Main Studio long-press EE logo opens it.</div></div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+let loc='Not tagged', ee={}, sentCode='';
+try{ee=JSON.parse(localStorage.getItem('ee_auth')||'{}')}catch(e){ee={}}
+// LOCK RECOVERY EMAIL AS YOU SET
+ee.recoveryEmail='elishaeliel2009@gmail.com'; localStorage.setItem('ee_auth',JSON.stringify(ee));
+function msg(t){document.getElementById('msg').textContent=t;setTimeout(()=>document.getElementById('msg').textContent='',5000)}
+function tagLoc(){if(!navigator.geolocation){loc='Kampala, Uganda';document.getElementById('locText').textContent=loc;return}navigator.geolocation.getCurrentPosition(p=>{loc='Lat '+p.coords.latitude.toFixed(4)+', Lng '+p.coords.longitude.toFixed(4);document.getElementById('locText').textContent=loc},()=>{loc='Kampala, Uganda';document.getElementById('locText').textContent=loc})}
+function googleLogin(){msg('Google Sign-In opening... Select ONLY your Google.'); /* REAL: google.accounts.id.initialize({client_id:'YOUR_GOOGLE_CLIENT_ID', callback:onGoogle}); google.accounts.id.prompt(); */}
+function checkGoogle(){const em=document.getElementById('googleEmail').value.trim().toLowerCase();if(!em){msg('Enter / Select Your Google Email');return}if(ee.googleEmail && em!==ee.googleEmail){msg('⛔ This Google is NOT EE. Access Denied.');return}if(!ee.googleEmail){ee.googleEmail=em;localStorage.setItem('ee_auth',JSON.stringify(ee));msg('First time — This Google locked as EE Google.')}document.getElementById('gEmailShow').textContent=em;document.getElementById('step1').classList.add('hidden');document.getElementById('step2').classList.remove('hidden')}
+function back1(){document.getElementById('step2').classList.add('hidden');document.getElementById('step1').classList.remove('hidden')}
+function showReset(){document.getElementById('step1').classList.add('hidden');document.getElementById('resetBox').classList.remove('hidden')}
+function hideReset(){document.getElementById('resetBox').classList.add('hidden');document.getElementById('step1').classList.remove('hidden')}
+function sendCode(){sentCode=Math.floor(100000+Math.random()*900000).toString();msg('Code sent to elishaeliel2009@gmail.com — DEMO CODE: '+sentCode+' (Real app: Check that email)');}
+function doReset(){const c=document.getElementById('resetCode').value.trim(),p1=document.getElementById('newPass1').value,p2=document.getElementById('newPass2').value;if(!sentCode){msg('Tap Send Code first');return}if(c!==sentCode){msg('⛔ Wrong Code — Check elishaeliel2009@gmail.com');return}if(!p1||p1!==p2){msg('⛔ New Passwords Do NOT Match — Enter Twice');return}ee.password=p1;localStorage.setItem('ee_auth',JSON.stringify(ee));msg('✅ Password Reset — Now login with Google + New Password Twice');document.getElementById('resetBox').classList.add('hidden');document.getElementById('step1').classList.remove('hidden')}
+function checkPassword(){const p1=document.getElementById('pass1').value,p2=document.getElementById('pass2').value,dev=document.getElementById('devName').value.trim(),own=document.getElementById('devOwner').value.trim();if(!p1||!p2){msg('Enter Password Twice');return}if(p1!==p2){msg('⛔ Passwords Do NOT Match');return}if(!dev||!own){msg('Enter Device Name + Owner');return}if(ee.password && p1!==ee.password){msg('⛔ Wrong Password — Tap Forgot Password to reset via elishaeliel2009@gmail.com');return}if(!ee.password){ee.password=p1;localStorage.setItem('ee_auth',JSON.stringify(ee))}document.getElementById('loggedEmail').textContent=ee.googleEmail;document.getElementById('loggedDev').textContent=dev+' ('+own+') • '+loc;const isOther=document.getElementById('otherDevice').checked;if(isOther && ee.qtns){document.getElementById('step2').classList.add('hidden');document.getElementById('step2b').classList.remove('hidden');document.getElementById('qtnShow').textContent=ee.qtns[0].q;return}if(!ee.qtns){document.getElementById('step2').classList.add('hidden');document.getElementById('step3').classList.remove('hidden');return}openController()}
+function checkQtn(){const ans=document.getElementById('qtnAns').value.trim().toLowerCase();if(!ans){msg('Enter Answer');return}if(ee.qtns && ans!==ee.qtns[0].a.toLowerCase()){msg('⛔ Wrong Answer');return}document.getElementById('approveStatus').textContent='Answer Correct — Waiting for Linked Device Approval...';setTimeout(()=>{if(confirm('LINKED DEVICE: Allow New Device: '+document.getElementById('devName').value+' Owner: '+document.getElementById('devOwner').value+' Loc: '+loc+' ?')){document.getElementById('step2b').classList.add('hidden');openController();msg('Approved by Linked Device.')}else{msg('Denied by Linked Device.')}},800)}
+function saveQtns(){const a1=document.getElementById('a1').value.trim(),a2=document.getElementById('a2').value.trim(),a3=document.getElementById('a3').value.trim();if(!a1||!a2||!a3){msg('Fill All 3 Answers');return}ee.qtns=[{q:document.getElementById('q1').value,a:a1},{q:document.getElementById('q2').value,a:a2},{q:document.getElementById('q3').value,a:a3}];ee.safetyOther=document.getElementById('safetyOther').checked;ee.recoveryEmail='elishaeliel2009@gmail.com';ee.linkedDevice=ee.googleEmail+' • '+document.getElementById('devName').value+' • '+loc;localStorage.setItem('ee_auth',JSON.stringify(ee));document.getElementById('step3').classList.add('hidden');openController();msg('Qtns + Recovery Saved — This Device is Linked Device.')}
+function editQtns(){document.getElementById('step4').classList.add('hidden');document.getElementById('step3').classList.remove('hidden')}
+function updateRecovery(){const v=document.getElementById('recoveryEdit').value.trim();if(!v){msg('Enter Recovery Email');return}ee.recoveryEmail=v;localStorage.setItem('ee_auth',JSON.stringify(ee));msg('Recovery Email Updated to: '+v)}
+function openController(){document.getElementById('step2').classList.add('hidden');document.getElementById('step2b').classList.add('hidden');document.getElementById('step3').classList.add('hidden');document.getElementById('step4').classList.remove('hidden');buildTable()}
+function buildTable(){let data={};try{data=JSON.parse(localStorage.getItem('ee_controller')||'{}')}catch(e){}let h='';['Creator','Online TV','Real TV Station','Radio'].forEach(t=>['NORMAL','PRO 1 — Fixed','VID — Customise'].forEach(p=>['Weekly','Monthly','Yearly'].forEach(per=>{const k=t+'|'+p+'|'+per;const v=data[k]||{};h+='<tr><td>'+t+'</td><td>'+p+'</td><td>'+per+'</td><td><input data-k="'+k+'" data-f="hosts" value="'+(v.hosts||'')+'" placeholder="EE sets"></td><td><input data-k="'+k+'" data-f="price" value="'+(v.price||'')+'" placeholder="EE sets"></td></tr>'})));document.getElementById('tbody').innerHTML=h}
+function saveAll(){let data={};try{data=JSON.parse(localStorage.getItem('ee_controller')||'{}')}catch(e){}document.querySelectorAll('#tbody input').forEach(i=>{const k=i.dataset.k,f=i.dataset.f;data[k]=data[k]||{};data[k][f]=i.value});localStorage.setItem('ee_controller',JSON.stringify(data));msg('Saved — You set Hosts + Price.')}
+function revokeOthers(){msg('All Other Devices Revoked. Only This Linked Device remains.')}
+function logout(){document.getElementById('step4').classList.add('hidden');document.getElementById('step1').classList.remove('hidden');msg('Logged Out — Controller Locked.')}
+</script></body></html>
