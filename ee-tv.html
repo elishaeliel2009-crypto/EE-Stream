@@ -1,42 +1,52 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>EE TV — EE Stream V2</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>EE TV — EE Stream V3 — Firebase Inside</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// === FIREBASE INSIDE — From your firebase-config.js — DO NOT DELETE ===
+const firebaseConfig = {
+  apiKey: "AIzaSyCysBZvqlxzcK4wLF62Fh6BJ-Egf13bMHo8",
+  authDomain: "ee-ventures.firebaseapp.com",
+  projectId: "ee-ventures",
+  storageBucket: "ee-ventures.firebasestorage.app",
+  messagingSenderId: "979415742372",
+  appId: "1:979415742372:web:ace44c40a217b378033331"
+};
+firebase.initializeApp(firebaseConfig);
+var db = firebase.firestore();
+</script>
 <style>*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#000;color:#fff}
 .top{height:52px;background:#0d2f22;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:2px solid #c9a227;position:sticky;top:0;z-index:100}
 .top b{font-size:17px}.top b span{color:#c9a227}.dot{width:11px;height:11px;background:#555;border-radius:50%;display:inline-block}.dot.on{background:#f00;box-shadow:0 0 10px #f00;animation:bl 1s infinite}@keyframes bl{50%{opacity:.3}}
 .wrap{max-width:1200px;margin:0 auto;padding:10px}
-/* PREVIEW + PROGRAM */
 .screens{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .box{background:#111;border:2px solid #333;border-radius:14px;overflow:hidden;position:relative}.box.program{border-color:#c9a227}.box.program.live{border-color:#f00}
 .box .tag{position:absolute;top:10px;left:10px;background:#000a;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:900;z-index:3}.box .tag.red{background:#f00}
 .box video{width:100%;height:260px;object-fit:cover;background:#000;display:block}
 .box .cap{padding:8px 10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;background:#1a1a1a}
 .cap button{padding:7px 12px;border:none;border-radius:8px;font-weight:800;cursor:pointer}.y{background:#c9a227;color:#000}.g{background:#00e676;color:#000}.r{background:#ff3b30;color:#fff}.d{background:#222;color:#fff}
-/* SCENES - ALWAYS VISIBLE */
-.scenes{background:#141414;border:1px solid #333;border-radius:14px;padding:12px;margin:10px 0}.scenes h3{margin:0 0 8px;color:#c9a227;font-size:12px;letter-spacing:1px}
-.sceneRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sceneBtn{padding:14px 6px;border-radius:12px;border:2px solid #333;background:#1e1e1e;color:#fff;cursor:pointer;font-weight:800;font-size:12px}.sceneBtn.on{border-color:#c9a227;background:#c9a227;color:#000}.sceneBtn small{display:block;font-weight:400;font-size:10px;opacity:.8}
-/* CONTROLS + 24/7 */
-.grid2{display:grid;grid-template-columns:1fr 300px;gap:10px}.panel{background:#141414;border:1px solid #333;border-radius:14px;padding:12px}
-.panel h3{color:#c9a227;font-size:12px;margin:0 0 8px}input,select{width:100%;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #333;background:#1e1e1e;color:#fff;font-size:12px}
+.scenes{background:#141414;border:1px solid #333;border-radius:14px;padding:12px;margin:10px 0}.scenes h3{margin:0 0 8px;color:#c9a227;font-size:12px}
+.sceneRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sceneBtn{padding:14px 6px;border-radius:12px;border:2px solid #333;background:#1e1e1e;color:#fff;cursor:pointer;font-weight:800;font-size:12px}.sceneBtn.on{border-color:#c9a227;background:#c9a227;color:#000}.sceneBtn small{display:block;font-weight:400;font-size:10px}
+.grid2{display:grid;grid-template-columns:1fr 300px;gap:10px}.panel{background:#141414;border:1px solid #333;border-radius:14px;padding:12px}.panel h3{color:#c9a227;font-size:12px;margin:0 0 8px}input,select{width:100%;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #333;background:#1e1e1e;color:#fff;font-size:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1;min-width:110px;padding:11px;border:none;border-radius:10px;font-weight:800;cursor:pointer}
 .vidItem{background:#1e1e1e;padding:8px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px}.vidItem button{padding:6px 10px;border:none;border-radius:8px;font-weight:800;cursor:pointer}
 .popup{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}.popup .b{background:#141414;border:1px solid #333;border-radius:16px;padding:16px;width:100%;max-width:380px}.popup .b button{width:100%;padding:11px;margin:6px 0;border:none;border-radius:10px;font-weight:800;cursor:pointer}
-/* FLOATING ASIDE - Only when scrolled down, stops at top */
 #floatAside{position:fixed;right:12px;bottom:12px;width:210px;background:#111;border:2px solid #c9a227;border-radius:14px;overflow:hidden;z-index:5000;display:none;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 #floatAside video{width:100%;height:120px;object-fit:cover;background:#000;display:block}#floatAside .fTop{padding:6px 8px;font-size:11px;font-weight:800;display:flex;justify-content:space-between;align-items:center;background:#0d2f22}
 #floatAside button{border:none;background:#ff3b30;color:#fff;border-radius:50%;width:22px;height:22px;cursor:pointer}
+#liveBanner{display:none;background:#f00;color:#fff;text-align:center;padding:8px;font-weight:900;font-size:13px}
+#viewerMode{display:none;background:#0d2f22;padding:8px;text-align:center;font-size:12px}
 @media(max-width:800px){.screens{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.sceneRow{grid-template-columns:1fr 1fr}.box video{height:200px}}
 </style></head>
 <body>
-<div class="top"><div><b>EE <span>TV</span> • EE STREAM V2</b> <span id="showTitle" style="font-size:11px;color:#ccc">— EE Live</span></div><div><span class="dot" id="dot"></span> <b id="liveState">OFFLINE</b> <span id="clock" style="font-size:11px;color:#ccc">00:00:00</span></div></div>
+<div id="liveBanner">🔴 LIVE NOW ON EE TV — <span id="bannerTitle">EE Live</span></div>
+<div id="viewerMode">👁️ YOU ARE WATCHING EE TV LIVE — Studio is LIVE</div>
+<div class="top"><div><b>EE <span>TV</span> • EE STREAM V3</b> <span id="showTitle" style="font-size:11px;color:#ccc">— EE Live</span></div><div><span class="dot" id="dot"></span> <b id="liveState">OFFLINE</b> <span id="clock" style="font-size:11px;color:#ccc">00:00:00</span> <span id="fbState" style="font-size:10px;color:#aaa">• Firebase: Checking...</span></div></div>
 <div class="wrap">
-
-<!-- PREVIEW + PROGRAM -->
 <div class="screens">
-<div class="box"><div class="tag">👁️ PREVIEW — What you prepare</div><video id="prevVideo" autoplay playsinline muted></video><div class="cap"><span id="prevLabel">Preview: Not Set</span><button class="y" onclick="takeScene()">➡️ TAKE → On Air</button></div></div>
+<div class="box"><div class="tag">👁️ PREVIEW</div><video id="prevVideo" autoplay playsinline muted></video><div class="cap"><span id="prevLabel">Preview: Not Set</span><button class="y" onclick="takeScene()">➡️ TAKE → On Air</button></div></div>
 <div class="box program" id="progBox"><div class="tag red" id="progTag">📺 PROGRAM — CURRENT MODE: 24/7</div><video id="mainVideo" autoplay playsinline controls></video><div class="cap"><span id="progLabel">Program: 24/7 Loop</span><button class="r" onclick="stopLive()">⏹ CUT</button></div></div>
 </div>
-
-<!-- SCENES - YOU CAN SEE THEM NOW -->
-<div class="scenes"><h3>🎬 SCENES — Tap to Preview, Then TAKE to Go On Air</h3>
+<div class="scenes"><h3>🎬 SCENES — Tap to Preview, Then TAKE</h3>
 <div class="sceneRow">
 <button class="sceneBtn on" onclick="pickScene(this,'Solo')">🎥 SOLO<small>1 Camera</small></button>
 <button class="sceneBtn" onclick="pickScene(this,'Guest Split')">👥 GUEST SPLIT<small>2 Side by Side</small></button>
@@ -44,53 +54,49 @@
 <button class="sceneBtn" onclick="pickScene(this,'Full Logo')">🟡 FULL LOGO<small>EE TV Logo Full</small></button>
 </div>
 <div class="row" style="margin-top:10px"><select id="transSel" style="flex:1"><option>CUT</option><option>FADE</option><option>WIPE</option></select><button class="d" onclick="openPopup('mixerPop')">🎛 Mixer</button><button class="d" onclick="openPopup('scenePop')">🎬 Scene Board</button></div>
-<div style="font-size:11px;color:#888;margin-top:8px">Current Scene: <b id="curScene" style="color:#fff">Solo</b> | Transition: <b id="curTrans" style="color:#fff">CUT</b> | Preview Scene: <b id="prevScene" style="color:#c9a227">Solo</b></div>
+<div style="font-size:11px;color:#888;margin-top:8px">Current Scene: <b id="curScene" style="color:#fff">Solo</b> | Preview: <b id="prevScene" style="color:#c9a227">Solo</b> | Firebase Live: <b id="fbLive" style="color:#fff">OFF</b></div>
 </div>
-
 <div class="grid2">
 <div class="panel"><h3>🎥 STUDIO CONTROLS</h3>
 <div class="row"><button class="y" onclick="startCamera()">📷 START CAMERA</button><button class="g" onclick="goLive()">🚀 GO LIVE</button><button class="d" onclick="switchCam()">🔄 Cam</button><button class="d" onclick="toggleMic()">🎤 <span id="micT">ON</span></button></div>
-<h3 style="margin-top:14px">✍️ LIVE SETTINGS</h3><input id="edTitle" placeholder="Live Title"><input id="edLower" placeholder="Lower Third Text"><button class="d" style="width:100%;padding:10px;border:none;border-radius:10px" onclick="applySettings()">Apply Title + Lower Third</button>
-<button class="d" style="width:100%;padding:10px;border:none;border-radius:10px;margin-top:6px" onclick="toggleLower()">Show / Hide Lower Third</button>
+<h3 style="margin-top:14px">✍️ LIVE SETTINGS</h3><input id="edTitle" placeholder="Live Title — e.g. EE News Tonight"><input id="edLower" placeholder="Lower Third Text"><button class="d" style="width:100%;padding:10px;border:none;border-radius:10px" onclick="applySettings()">Apply Title + Lower Third</button>
 <h3 style="margin-top:14px">🔗 WHATSAPP</h3><input id="guestCode" value="EE-2026"><input id="guestPhone" placeholder="Guest WhatsApp e.g. 256700123456"><button class="g" style="width:100%;padding:11px;border:none;border-radius:10px;font-weight:800" onclick="sendWhatsApp()">💬 Send Link + Code on WhatsApp</button><button class="d" style="width:100%;padding:10px;border:none;border-radius:10px;margin-top:6px" onclick="copyLink()">🔗 Copy EE TV Link</button><div id="linkOut" style="font-size:11px;color:#aaa;word-break:break-all"></div>
 </div>
-<div class="panel"><h3>📺 24/7 VIDEO UPLOAD</h3><p style="font-size:11px;color:#aaa">Upload videos. Loop 24/7 when NOT live. Live takes over when GO LIVE. CUT returns to 24/7.</p><input type="file" id="upFile" accept="video/*" multiple><input id="upTitle" placeholder="Video Title"><button class="y" style="width:100%;padding:11px;border:none;border-radius:10px;font-weight:800" onclick="uploadVideos()">⬆️ Upload for 24/7</button><div style="margin-top:8px"><button class="d" style="width:100%;padding:10px;border:none;border-radius:10px" onclick="toggle247()">📺 24/7: <span id="247State">ON</span></button></div><div id="vidList" style="margin-top:8px">No 24/7 videos yet.</div></div>
+<div class="panel"><h3>📺 24/7 VIDEO UPLOAD</h3><p style="font-size:11px;color:#aaa">Upload videos. Loop 24/7 when NOT live.</p><input type="file" id="upFile" accept="video/*" multiple><input id="upTitle" placeholder="Video Title"><button class="y" style="width:100%;padding:11px;border:none;border-radius:10px;font-weight:800" onclick="uploadVideos()">⬆️ Upload for 24/7</button><div style="margin-top:8px"><button class="d" style="width:100%;padding:10px;border:none;border-radius:10px" onclick="toggle247()">📺 24/7: <span id="247State">ON</span></button></div><div id="vidList" style="margin-top:8px">No 24/7 videos yet.</div></div>
 </div>
 </div>
-
-<!-- FLOATING ASIDE - Appears only when scrolled down -->
 <div id="floatAside"><div class="fTop"><span>👁️ PREVIEW • <span id="floatScene">Solo</span></span><button onclick="hideFloat()">✕</button></div><video id="floatVideo" autoplay playsinline muted></video><div style="padding:6px;font-size:11px;text-align:center;color:#aaa">Scroll to top to stop floating</div></div>
-
-<!-- MIXER POPUP -->
-<div class="popup" id="mixerPop"><div class="b"><h3 style="margin:0;color:#c9a227">🎛 MIXER</h3><p style="font-size:11px;color:#aaa">🎤 Mic <input type="range" min="0" max="100" value="80" oninput="document.getElementById('mainVideo').volume=this.value/100"></p><p style="font-size:11px;color:#aaa">🔊 Master <input type="range" min="0" max="100" value="90" oninput="document.getElementById('mainVideo').volume=this.value/100"></p><button class="r" onclick="closePopup('mixerPop')">✕ Close Mixer</button></div></div>
-<div class="popup" id="scenePop"><div class="b"><h3 style="margin:0;color:#c9a227">🎬 SCENE BOARD — Full</h3><p style="font-size:12px">Same scenes as above, but full board.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="sceneBtn" onclick="pickScene(this,'Solo')">Solo</button><button class="sceneBtn" onclick="pickScene(this,'Guest Split')">Guest Split</button><button class="sceneBtn" onclick="pickScene(this,'News Desk')">News Desk</button><button class="sceneBtn" onclick="pickScene(this,'Full Logo')">Full Logo</button></div><button class="y" onclick="takeScene();closePopup('scenePop')">➡️ TAKE → On Air</button><button class="r" onclick="closePopup('scenePop')">✕ Close</button></div></div>
+<div class="popup" id="mixerPop"><div class="b"><h3 style="margin:0;color:#c9a227">🎛 MIXER</h3><p style="font-size:11px">🎤 Mic <input type="range" min="0" max="100" value="80" oninput="document.getElementById('mainVideo').volume=this.value/100"></p><p style="font-size:11px">🔊 Master <input type="range" min="0" max="100" value="90" oninput="document.getElementById('mainVideo').volume=this.value/100"></p><button class="r" onclick="closePopup('mixerPop')">✕ Close Mixer</button></div></div>
+<div class="popup" id="scenePop"><div class="b"><h3 style="margin:0;color:#c9a227">🎬 SCENE BOARD</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0"><button class="sceneBtn" onclick="pickScene(this,'Solo')">Solo</button><button class="sceneBtn" onclick="pickScene(this,'Guest Split')">Guest Split</button><button class="sceneBtn" onclick="pickScene(this,'News Desk')">News Desk</button><button class="sceneBtn" onclick="pickScene(this,'Full Logo')">Full Logo</button></div><button class="y" onclick="takeScene();closePopup('scenePop')">➡️ TAKE → On Air</button><button class="r" onclick="closePopup('scenePop')">✕ Close</button></div></div>
 <div id="msg" style="position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:9px 16px;border-radius:20px;font-size:12px;font-weight:800;display:none;z-index:10000"></div>
 <script>
 let stream=null,facing='user',micOn=true,live=false,mode247=true,startTime=null,playlist=[],playIdx=0,currentScene='Solo',pendingScene='Solo',floatHidden=false;
 const v=document.getElementById('mainVideo'),pv=document.getElementById('prevVideo'),fv=document.getElementById('floatVideo');
+const isViewer=new URLSearchParams(location.search).get('live')==='1';
 function msg(t){const m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',3000)}
 function openPopup(id){document.getElementById(id).style.display='flex'}function closePopup(id){document.getElementById(id).style.display='none'}
-function pickScene(btn,name){document.querySelectorAll('.sceneBtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');pendingScene=name;document.getElementById('prevScene').textContent=name;document.getElementById('floatScene').textContent=name;document.getElementById('prevLabel').textContent='Preview: '+name+' • '+document.getElementById('transSel').value;msg('Preview: '+name+' — Tap TAKE to go On Air')}
-function takeScene(){currentScene=pendingScene;document.getElementById('curScene').textContent=currentScene;document.getElementById('curTrans').textContent=document.getElementById('transSel').value;document.getElementById('progTag').textContent=(live?'🔴 LIVE — ':'📺 PROGRAM — CURRENT MODE: ')+(mode247&&!live?'24/7':live?'LIVE':'24/7')+' • '+currentScene;document.getElementById('progLabel').textContent='Program: '+currentScene+' • '+document.getElementById('transSel').value;msg('✅ ON AIR: '+currentScene)}
+function pickScene(btn,name){document.querySelectorAll('.sceneBtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');pendingScene=name;document.getElementById('prevScene').textContent=name;document.getElementById('floatScene').textContent=name;document.getElementById('prevLabel').textContent='Preview: '+name;msg('Preview: '+name+' — Tap TAKE')}
+function takeScene(){currentScene=pendingScene;document.getElementById('curScene').textContent=currentScene;document.getElementById('progTag').textContent=(live?'🔴 LIVE — ':'📺 PROGRAM — ')+currentScene;document.getElementById('progLabel').textContent='Program: '+currentScene;updateFirebase();msg('✅ ON AIR: '+currentScene)}
 function renderList(){const el=document.getElementById('vidList');if(!playlist.length){el.innerHTML='No 24/7 videos yet.';return}el.innerHTML=playlist.map((p,i)=>'<div class="vidItem"><span>▶️ '+(p.title||'Video '+(i+1))+'</span><span><button class="y" onclick="playAt('+i+')">Play</button> <button class="r" style="color:#fff" onclick="delAt('+i+')">✕</button></span></div>').join('')}
-function playAt(i){playIdx=i;play247()}
-function delAt(i){playlist.splice(i,1);renderList();if(!playlist.length)v.src=''}
-function play247(){if(!playlist.length||live||!mode247)return;const p=playlist[playIdx%playlist.length];if(!p)return;v.srcObject=null;v.src=p.url;v.muted=false;v.play().catch(()=>{});pv.src=p.url;pv.muted=true;pv.play().catch(()=>{});fv.src=p.url;fv.muted=true;fv.play().catch(()=>{});document.getElementById('progLabel').textContent='Program: 24/7 • '+(p.title||'Playing');document.getElementById('prevLabel').textContent='Preview: '+(playlist[(playIdx+1)%playlist.length]?.title||'Next')+' • '+currentScene}
+function playAt(i){playIdx=i;play247()}function delAt(i){playlist.splice(i,1);renderList();if(!playlist.length)v.src=''}
+function play247(){if(!playlist.length||live||!mode247)return;const p=playlist[playIdx%playlist.length];if(!p)return;v.srcObject=null;v.src=p.url;v.muted=false;v.play().catch(()=>{});pv.src=p.url;pv.muted=true;pv.play().catch(()=>{});fv.src=p.url;fv.muted=true;fv.play().catch(()=>{});document.getElementById('progLabel').textContent='Program: 24/7 • '+(p.title||'Playing')}
 v.onended=function(){if(!live&&mode247&&playlist.length){playIdx=(playIdx+1)%playlist.length;play247()}}
 function uploadVideos(){const files=document.getElementById('upFile').files;if(!files.length){alert('Choose video first');return}for(let f of files)playlist.push({title:document.getElementById('upTitle').value||f.name,url:URL.createObjectURL(f)});renderList();if(!live&&mode247)playAt(playlist.length-files.length);msg('✅ Uploaded '+files.length+' — 24/7 ON');document.getElementById('upTitle').value=''}
 function toggle247(){mode247=!mode247;document.getElementById('247State').textContent=mode247?'ON':'OFF';if(mode247&&!live)play247();else if(!mode247)v.pause();msg('24/7 '+(mode247?'ON':'OFF'))}
-async function startCamera(){try{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:true});pv.srcObject=stream;pv.muted=true;pv.play();fv.srcObject=stream;fv.play();msg('✅ Camera ON — In Preview. Tap TAKE then GO LIVE')}catch(e){alert('Camera Blocked: Tap 🔒 in address bar → Allow Camera → Refresh')}}
+async function startCamera(){try{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:true});pv.srcObject=stream;pv.muted=true;pv.play();fv.srcObject=stream;fv.play();msg('✅ Camera ON — In Preview. Tap TAKE then GO LIVE')}catch(e){alert('Camera Blocked: Tap 🔒 → Allow Camera → Refresh')}}
 async function switchCam(){facing=facing==='user'?'environment':'user';await startCamera()}
 function toggleMic(){micOn=!micOn;if(stream)stream.getAudioTracks().forEach(t=>t.enabled=micOn);document.getElementById('micT').textContent=micOn?'ON':'OFF'}
-function goLive(){if(!stream){alert('Tap START CAMERA first');return}live=true;startTime=Date.now();v.srcObject=stream;v.src='';v.muted=true;v.play();document.getElementById('dot').classList.add('on');document.getElementById('liveState').textContent='🔴 LIVE';document.getElementById('progBox').classList.add('live');document.getElementById('progTag').textContent='🔴 LIVE — PROGRAM: '+currentScene;document.getElementById('progLabel').textContent='Program: LIVE • '+currentScene;msg('🚀 YOU ARE LIVE ON EE TV')}
-function stopLive(){live=false;document.getElementById('dot').classList.remove('on');document.getElementById('liveState').textContent='OFFLINE';document.getElementById('progBox').classList.remove('live');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}pv.srcObject=null;pv.src='';fv.srcObject=null;if(mode247&&playlist.length)playAt(playIdx);else{v.srcObject=null;v.src=''}msg('Cut — Back to 24/7')}
-function applySettings(){const t=document.getElementById('edTitle').value;if(t)document.getElementById('showTitle').textContent='— '+t;msg('Settings Applied')}function toggleLower(){msg('Lower Third Toggled')}
+function updateFirebase(){try{if(typeof db==='undefined')return;db.collection('ee_tv_live').doc('current').set({live:live,scene:currentScene,title:document.getElementById('edTitle').value||'EE Live',lower:document.getElementById('edLower').value||'',updatedAt:new Date(),url:'https://elishaeliel2009-crypto.github.io/EE-Stream/ee-tv.html?live=1'},{merge:true});}catch(e){}}
+function goLive(){if(!stream){alert('Tap START CAMERA first');return}live=true;startTime=Date.now();v.srcObject=stream;v.src='';v.muted=true;v.play();document.getElementById('dot').classList.add('on');document.getElementById('liveState').textContent='🔴 LIVE';document.getElementById('progBox').classList.add('live');document.getElementById('progTag').textContent='🔴 LIVE — PROGRAM: '+currentScene;document.getElementById('progLabel').textContent='Program: LIVE • '+currentScene;document.getElementById('liveBanner').style.display='block';document.getElementById('fbLive').textContent='ON';updateFirebase();msg('🚀 YOU ARE LIVE — Vencasts now sees LIVE = YES')}
+function stopLive(){live=false;document.getElementById('dot').classList.remove('on');document.getElementById('liveState').textContent='OFFLINE';document.getElementById('progBox').classList.remove('live');document.getElementById('liveBanner').style.display='none';document.getElementById('fbLive').textContent='OFF';if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}pv.srcObject=null;pv.src='';fv.srcObject=null;if(mode247&&playlist.length)playAt(playIdx);else{v.srcObject=null;v.src=''}updateFirebase();msg('Cut — Back to 24/7 — Vencasts sees LIVE = NO')}
+function applySettings(){const t=document.getElementById('edTitle').value;if(t){document.getElementById('showTitle').textContent='— '+t;document.getElementById('bannerTitle').textContent=t}updateFirebase();msg('Settings Applied + Sent to Firebase')}
 setInterval(()=>{if(live&&startTime){const d=Math.floor((Date.now()-startTime)/1000);document.getElementById('clock').textContent=new Date(d*1000).toISOString().substr(11,8)}},1000);
 function getTVLink(){const code=document.getElementById('guestCode').value||'EE-2026';return 'https://elishaeliel2009-crypto.github.io/EE-Stream/ee-tv.html?live=1&code='+encodeURIComponent(code)}
 function sendWhatsApp(){const phone=document.getElementById('guestPhone').value.trim().replace(/[^0-9]/g,'');if(!phone){alert('Enter WhatsApp Number e.g. 256700123456');return}const text='📺 EE TV LIVE\n\nWatch / Join EE TV here:\n'+getTVLink()+'\n\nCode: '+(document.getElementById('guestCode').value||'EE-2026');window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(text),'_blank');msg('WhatsApp Opened')}
 function copyLink(){navigator.clipboard.writeText(getTVLink()).then(()=>{document.getElementById('linkOut').textContent=getTVLink();msg('Link Copied')})}
-// FLOATING ASIDE - Scroll down = show, Back to top = stop/hide
 function hideFloat(){floatHidden=true;document.getElementById('floatAside').style.display='none'}
 window.addEventListener('scroll',function(){const y=window.scrollY;const f=document.getElementById('floatAside');if(y>120&&!floatHidden){f.style.display='block'}else if(y<=10){floatHidden=false;f.style.display='none'}},{passive:true});
+try{if(typeof db!=='undefined'){document.getElementById('fbState').textContent='• Firebase: Connected';db.collection('ee_tv_live').doc('current').onSnapshot(function(doc){if(!doc.exists)return;const d=doc.data();document.getElementById('fbLive').textContent=d.live?'ON':'OFF';if(d.live){document.getElementById('liveBanner').style.display='block';document.getElementById('bannerTitle').textContent=d.title||'EE Live';if(isViewer){document.getElementById('viewerMode').style.display='block';document.getElementById('progTag').textContent='🔴 LIVE NOW — '+(d.scene||'Solo')+' • '+(d.title||'');document.getElementById('progLabel').textContent='Program: LIVE • '+(d.title||'');document.getElementById('dot').classList.add('on');document.getElementById('liveState').textContent='🔴 LIVE';}}else{document.getElementById('fbLive').textContent='OFF';if(isViewer){document.getElementById('liveBanner').style.display='none';document.getElementById('viewerMode').style.display='none';document.getElementById('progTag').textContent='📺 PROGRAM — 24/7';document.getElementById('dot').classList.remove('on');document.getElementById('liveState').textContent='24/7';}}});}else{document.getElementById('fbState').textContent='• Firebase: NOT FOUND';}}catch(e){document.getElementById('fbState').textContent='• Firebase: Error'}
+if(isViewer){document.getElementById('viewerMode').style.display='block'}
 renderList();
 </script></body></html>
