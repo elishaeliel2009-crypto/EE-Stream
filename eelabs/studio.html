@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>MY STUDIO</title>
+<style>
+body{background:#0a0a0a;color:white;font-family:sans-serif;margin:0;padding:12px;text-align:center}
+video{width:100%;max-width:700px;border-radius:16px;background:#000;transform:scaleX(-1)}
+button{padding:14px 18px;border:none;border-radius:12px;font-size:17px;font-weight:bold;margin:6px}
+#liveBtn{background:#e11d48;color:white;width:90%;font-size:20px}
+#liveBtn.live{background:#222;border:2px solid red}
+.small{background:#222;color:white}
+input{width:90%;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:white;margin:6px}
+.box{background:#151515;padding:12px;border-radius:14px;margin-top:12px}
+</style>
+</head>
+<body>
+<h2>🎬 MY STUDIO</h2>
+<video id="preview" autoplay muted playsinline></video>
+<p id="status">Ready - tap Start Camera</p>
+<button class="small" onclick="startCam()">📷 Start Camera</button>
+<button class="small" onclick="toggleMic()">🎤 Mic: ON</button>
+<button class="small" onclick="toggleCam()">📹 Cam: ON</button>
+<button class="small" onclick="switchCam()">🔄 Flip Camera</button>
+
+<div class="box">
+Stream Name:<br>
+<input id="streamName" value="mystream">
+<button id="liveBtn" onclick="toggleLive()">🔴 GO LIVE</button>
+<p id="watchLink"></p>
+<button class="small" onclick="copyLink()">Copy Watch Link</button>
+</div>
+
+<script>
+let stream, pc, facing="user", micOn=true, camOn=true, isLive=false;
+const WHIP_HOST="https://mediamtx-production-dbb73e3d.up.railway.app";
+const HLS_HOST="https://mediamtx-production-42e7517c.up.railway.app";
+
+async function startCam(){
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}, audio:true});
+  document.getElementById('preview').srcObject = stream;
+  document.getElementById('status').innerText="Camera ready";
+}
+function toggleMic(){
+  micOn=!micOn;
+  stream.getAudioTracks().forEach(t=>t.enabled=micOn);
+  event.target.innerText="🎤 Mic: "+(micOn?"ON":"OFF");
+}
+function toggleCam(){
+  camOn=!camOn;
+  stream.getVideoTracks().forEach(t=>t.enabled=camOn);
+  event.target.innerText="📹 Cam: "+(camOn?"ON":"OFF");
+}
+async function switchCam(){
+  facing = facing==="user" ? "environment" : "user";
+  await startCam();
+  if(isLive){ /* re-add tracks */ }
+}
+async function toggleLive(){
+  const name=document.getElementById('streamName').value.trim()||"mystream";
+  if(!stream) await startCam();
+  if(!isLive){
+    pc=new RTCPeerConnection();
+    stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+    const offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    const res=await fetch(WHIP_HOST+"/"+name+"/whip",{method:"POST",headers:{"Content-Type":"application/sdp"},body:offer.sdp});
+    if(!res.ok){alert("Failed to go live: "+res.status);return;}
+    const answer=await res.text();
+    await pc.setRemoteDescription({type:"answer",sdp:answer});
+    isLive=true;
+    document.getElementById('liveBtn').innerText="⏹ STOP LIVE";
+    document.getElementById('liveBtn').classList.add('live');
+    document.getElementById('status').innerText="🔴 LIVE - "+name;
+    const link=HLS_HOST+"/"+name+"/index.m3u8";
+    document.getElementById('watchLink').innerHTML="Watch link:<br><b>"+link+"</b>";
+    window._link=link;
+  } else {
+    pc.close(); isLive=false;
+    document.getElementById('liveBtn').innerText="🔴 GO LIVE";
+    document.getElementById('liveBtn').classList.remove('live');
+    document.getElementById('status').innerText="Stopped";
+  }
+}
+function copyLink(){ if(window._link) navigator.clipboard.writeText(window._link).then(()=>alert("Copied!")); }
+</script>
+</body>
+</html>
