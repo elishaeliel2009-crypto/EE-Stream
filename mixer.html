@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE Stream - Mixer</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#000;color:#fff;display:flex;justify-content:center;padding:14px}
+.card{width:100%;max-width:460px;background:#141414;border-radius:18px;padding:18px;border:1px solid #222}
+.logo{text-align:center;font-size:22px;font-weight:900}.logo span{color:#ffcc00}
+.sub{text-align:center;color:#aaa;font-size:12px;margin:6px 0 12px}
+button{width:100%;padding:12px;margin:6px 0;border:none;border-radius:12px;font-weight:800;cursor:pointer}
+.y{background:#ffcc00;color:#000}.d{background:#222;color:#fff}.r{background:#ff3b30;color:#fff}.g{background:#00e676;color:#000}.grey{background:#333;color:#888;cursor:not-allowed}
+.hidden{display:none}
+.box{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:12px;font-size:13px;margin:8px 0}
+.small{font-size:11px;color:#888;text-align:center}
+.row{display:flex;gap:6px}.row>*{flex:1}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #333;background:#1e1e1e;color:#fff;outline:none}
+.slider{margin:12px 0}.slider label{font-size:13px;display:flex;justify-content:space-between}
+input[type=range]{width:100%}
+.preset{display:grid;grid-template-columns:1fr 1fr;gap:6px}.preset button{background:#1e1e1e;color:#fff;font-size:12px}
+/* 1/4 POP - INBUILT MIXER */
+.pop{border:2px solid #ffcc00;border-radius:14px;padding:12px;margin:8px 0}
+.pkg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.pkg button{background:#1e1e1e;color:#fff}.pkg button.on{background:#ffcc00;color:#000}
+.casting{background:#111;border:1px solid #ff3b30;border-radius:12px;padding:10px;font-size:13px;text-align:center;margin:8px 0}
+.casting b{color:#ff5252}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="logo">EE <span>STREAM</span> • MIXER</div>
+<div class="sub">Inbuilt Preset / Fixed Mixer — In Website, NOT in Studio HTML. Studio only CALLS it.</div>
+
+<!-- CASTING ALWAYS SHOWING - NEVER STOPS -->
+<div class="casting">🔴 <b>CASTING REMAINS SHOWING</b><br><span id="castingText">ON AIR: Intro • Preview + Current stay LIVE during Epay payment</span><br><span class="small">Payment does NOT stop casting.</span></div>
+
+<!-- STEP 1: INBUILT MIXER - POPS 1/4 WHEN CALLED -->
+<div id="inbuiltBox" class="pop">
+<div style="text-align:center;font-weight:900">🎛️ INBUILT MIXER — Preset / Fixed — FREE</div>
+<div class="small">Called from Studio → Pro Panel → Mixer. Pops 1/4. Close → Slides away → Studio Full Screen.</div>
+
+<div class="slider"><label>🎤 Mic <span id="micV">80</span></label><input type="range" min="0" max="100" value="80" oninput="setL('mic',this.value)"></div>
+<div class="slider"><label>👤 Guest <span id="guestV">70</span></label><input type="range" min="0" max="100" value="70" oninput="setL('guest',this.value)"></div>
+<div class="slider"><label>🎵 Music <span id="musicV">60</span></label><input type="range" min="0" max="100" value="60" oninput="setL('music',this.value)"></div>
+<div class="row"><button class="d" onclick="muteAll()">Mute All</button><button class="d" onclick="fadeMusic()">Fade Music</button></div>
+<div style="font-weight:800;margin:8px 0 4px">Presets — Fixed:</div>
+<div class="preset"><button onclick="preset('Applause')">👏 Applause</button><button onclick="preset('Drum')">🥁 Drum</button><button onclick="preset('Shame')">😬 Shame</button><button onclick="preset('Breaking')">🚨 Breaking</button><button onclick="preset('Church Bell')">🔔 Church Bell</button><button onclick="preset('Intro')">🎬 Intro</button><button onclick="preset('Outro')">🏁 Outro</button><button onclick="preset('Custom')">✨ Custom (VID)</button></div>
+<div class="box">Levels: <span id="levelText">Mic 80 • Guest 70 • Music 60</span><br><span class="small">Inbuilt = Preset / Fixed. Adjusts CURRENT only. Tap Take to Air to send to Preview.</span></div>
+<button class="y" onclick="takeToAir()">▶ Take to Air — Current → Preview</button>
+
+<!-- PAYMENT - 3 PACKAGES SET BY EE -->
+<div class="box" style="border-color:#ffcc00"><b>💳 Pay for Virtual Mixer — 3 Packages — Prices Set by EE (You)</b><br><span class="small">Pick 1 package, then Pay via Epay. Casting stays showing.</span>
+<div class="pkg" style="margin-top:8px">
+<button type="button" onclick="pickPkg('Weekly',this)">Weekly<br><span id="priceWeekly">Set by EE</span></button>
+<button type="button" onclick="pickPkg('Monthly',this)">Monthly<br><span id="priceMonthly">Set by EE</span></button>
+<button type="button" onclick="pickPkg('Yearly',this)">Yearly<br><span id="priceYearly">Set by EE</span></button>
+</div>
+<div class="small">Selected: <b id="pkgSel">None — Pick Weekly / Monthly / Yearly</b></div>
+<button class="y" onclick="goEpay()">💳 Pay via Epay — <span id="payLabel">Pick Package First</span></button>
+<div class="small">Demo: After Epay, tap "Demo: Payment Received" below to activate Connect button.</div>
+<button class="d" onclick="paymentReceived()">Demo: Payment Received</button>
+</div>
+
+<!-- CONNECTION BUTTON - DEACTIVATED UNTIL PAYMENT -->
+<button id="connectBtn" class="grey" disabled onclick="showRequirements()">🔌 Connect to Virtual Mixer — LOCKED — Pay First</button>
+<div class="small">Connection button is DEACTIVATED until payment received. After payment, it becomes ACTIVE.</div>
+<button class="d" onclick="closeMixer()">Close Inbuilt Mixer → Back to Studio Full Screen</button>
+</div>
+
+<!-- STEP 2: REQUIREMENTS - AFTER CONNECT TAPPED - INBUILT SLIDES AWAY -->
+<div id="reqBox" class="hidden">
+<div class="box" style="border-color:#00e676"><b>🔌 Requirements for Connection to Virtual Mixer</b><br>Inbuilt Mixer has slid away. Fill to connect.</div>
+<input id="studioCode" placeholder="Studio Code - 4-digit e.g. 4821">
+<input id="vmId" placeholder="Virtual Mixer ID / Link - From Admin">
+<select id="vmType"><option>PRO 1 — Fixed</option><option>VID — Customise / Upload Own</option></select>
+<input id="vmDevice" placeholder="Device Name - e.g. Studio Phone / Tablet">
+<div class="box">✅ Internet Check: <b id="netCheck">Checking...</b><br>✅ Account: <b id="accCheck">Payment: —</b><br>✅ Package: <b id="pkgCheck">—</b></div>
+<button class="g" onclick="connectVirtual()">🔌 Connect Now to Virtual Mixer</button>
+<button class="d" onclick="backToInbuilt()">← Back to Inbuilt Mixer</button>
+</div>
+
+<!-- STEP 3: VIRTUAL MIXER CONNECTED -->
+<div id="virtualBox" class="hidden">
+<div class="box" style="text-align:center;border-color:#00e676"><b>✅ Virtual Mixer Connected</b><br><span id="virtualInfo"></span><br>Now you are on Virtual Mixer, not Inbuilt.</div>
+<div class="slider"><label>🎤 Virtual Mic <span>85</span></label><input type="range" min="0" max="100" value="85"></div>
+<div class="slider"><label>🎵 Virtual Music <span>65</span></label><input type="range" min="0" max="100" value="65"></div>
+<button class="y" onclick="takeToAir()">▶ Take to Air</button>
+<button class="d" onclick="backToInbuilt()">← Switch Back to Inbuilt Mixer</button>
+</div>
+
+<div id="msg" style="text-align:center;font-size:13px;color:#00e676;min-height:16px"></div>
+<div class="small">Chain: Website Inbuilt Mixer → Pay (Weekly/Monthly/Yearly set by EE) → Epay (Casting stays) → Connect Active → Virtual Mixer<br>Admin sets prices in admin.html (LAST).</div>
+</div>
+
+<script>
+let levels={mic:80,guest:70,music:60},pkg='',paid=false;
+// EE SETS PRICES HERE - Change these 3 values only, in admin later
+let prices={Weekly:'UGX 10,000',Monthly:'UGX 30,000',Yearly:'UGX 300,000'};
+document.getElementById('priceWeekly').textContent=prices.Weekly;
+document.getElementById('priceMonthly').textContent=prices.Monthly;
+document.getElementById('priceYearly').textContent=prices.Yearly;
+function showMsg(t){document.getElementById('msg').textContent=t;setTimeout(()=>document.getElementById('msg').textContent='',3500)}
+function setL(k,v){levels[k]=v;document.getElementById(k+'V').textContent=v;document.getElementById('levelText').textContent='Mic '+levels.mic+' • Guest '+levels.guest+' • Music '+levels.music;}
+function muteAll(){levels={mic:0,guest:0,music:0};['mic','guest','music'].forEach(k=>document.getElementById(k+'V').textContent=0);document.getElementById('levelText').textContent='MUTED';}
+function fadeMusic(){levels.music=10;document.getElementById('musicV').textContent=10;showMsg('Music faded to 10 in Current.');}
+function preset(n){showMsg('Preset: '+n+' applied to Current. Tap Take to Air.');}
+function takeToAir(){document.getElementById('castingText').textContent='ON AIR: Current → Preview • Mic '+levels.mic+' • Guest '+levels.guest+' • Music '+levels.music;showMsg('Taken to Air — Preview updated, Casting still showing.');}
+function pickPkg(p,el){pkg=p;document.querySelectorAll('.pkg button').forEach(b=>b.classList.remove('on'));el.classList.add('on');document.getElementById('pkgSel').textContent=p+' — '+prices[p];document.getElementById('payLabel').textContent='Pay '+p+' — '+prices[p];}
+function goEpay(){
+if(!pkg){showMsg('Pick Weekly / Monthly / Yearly first.');return}
+// Save for Epay + Admin
+localStorage.setItem('ee_mixer_pkg',JSON.stringify({pkg: pkg, price: prices[pkg], time:new Date().toLocaleString(), status:'PENDING'}));
+showMsg('Going to Epay — Casting remains showing. Package: '+pkg);
+// Real: location.href='epay.html?item=Virtual Mixer&pkg='+pkg
+alert('DEMO: Go to epay.html — Package: '+pkg+' — '+prices[pkg]+' — Casting stays LIVE behind. After pay, come back + tap Payment Received.');
+}
+function paymentReceived(){
+paid=true;
+const btn=document.getElementById('connectBtn');
+btn.disabled=false;btn.className='g';btn.textContent='🔌 Connect to Virtual Mixer — ACTIVE — Tap to Connect';
+document.getElementById('accCheck').textContent='Payment Received — '+pkg+' — '+prices[pkg];
+document.getElementById('pkgCheck').textContent=pkg+' — '+prices[pkg];
+showMsg('Payment received — Connect button now ACTIVE.');
+}
+function showRequirements(){
+if(!paid){showMsg('Pay first — Connect is locked.');return}
+document.getElementById('inbuiltBox').classList.add('hidden'); // INBUILT SLIDES AWAY
+document.getElementById('reqBox').classList.remove('hidden');
+document.getElementById('netCheck').textContent=navigator.onLine?'Online ✅':'Offline ❌';
+showMsg('Inbuilt slid away — Showing Requirements for Virtual Mixer.');
+}
+function connectVirtual(){
+const code=document.getElementById('studioCode').value.trim(),id=document.getElementById('vmId').value.trim();
+if(!code||!id){showMsg('Fill Studio Code + Virtual Mixer ID / Link.');return}
+document.getElementById('reqBox').classList.add('hidden');
+document.getElementById('virtualBox').classList.remove('hidden');
+document.getElementById('virtualInfo').textContent='Package: '+pkg+' — Type: '+document.getElementById('vmType').value+' — Studio: '+code;
+showMsg('Virtual Mixer Connected.');
+}
+function backToInbuilt(){
+document.getElementById('reqBox').classList.add('hidden');document.getElementById('virtualBox').classList.add('hidden');
+document.getElementById('inbuiltBox').classList.remove('hidden');
+}
+function closeMixer(){showMsg('Inbuilt Mixer closed — Back to Studio Full Screen. Preview + Current stay.');}
+</script>
+</body>
+</html>
