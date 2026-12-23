@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>EE Stream - Editor - EE Only</title>
+<style>*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#000;color:#fff;display:flex;justify-content:center;padding:14px}.card{width:100%;max-width:560px;background:#141414;border-radius:18px;padding:16px}input,select,textarea{width:100%;padding:11px;margin:6px 0 10px;border-radius:12px;border:1px solid #333;background:#1e1e1e;color:#fff}button{width:100%;padding:12px;margin:6px 0;border:none;border-radius:12px;font-weight:800;cursor:pointer}.y{background:#ffcc00;color:#000}.d{background:#222;color:#fff}.g{background:#00e676;color:#000}.hidden{display:none}.box{background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:12px;font-size:13px;margin:8px 0}.small{font-size:11px;color:#888;text-align:center}.row{display:flex;gap:8px}.row>*{flex:1}.tab{padding:10px;border-radius:12px;background:#222;text-align:center;font-weight:800;cursor:pointer}.tab.on{background:#ffcc00;color:#000}.preview{border-radius:14px;padding:16px;text-align:center;border:1px solid #333;margin:8px 0}</style></head>
+<body><div class="card"><div style="text-align:center;font-size:20px;font-weight:900">EE <span style="color:#ffcc00">STREAM</span> • EDITOR</div><div class="small">EE ONLY — Same Login as Controller. Recovery: elishaeliel2009@gmail.com</div>
+
+<!-- LOGIN - SAME AS CONTROLLER -->
+<div id="loginBox"><div class="box" style="text-align:center">🔒 EE Login — Google Only + Password Twice</div>
+<button class="d" onclick="msg('Google opening... Select ONLY your Google')">🔵 Continue with Google — EE Only</button>
+<input id="gEmail" placeholder="Your Google Email">
+<input id="p1" type="password" placeholder="Password — 1st Time *"><input id="p2" type="password" placeholder="Password — 2nd Time * (Must Match)">
+<button class="y" onclick="login()">Enter Editor →</button>
+<button class="d" onclick="msg('Forgot? Code sent to elishaeliel2009@gmail.com')">Forgot Password? Reset via Recovery Email</button></div>
+
+<!-- EDITOR -->
+<div id="editorBox" class="hidden">
+<div class="row"><div class="tab on" id="tab1" onclick="showTab(1)">1. STUDIO EDITOR</div><div class="tab" id="tab2" onclick="showTab(2)">3. PAGE EDITOR</div></div>
+
+<!-- TAB 1 STUDIO -->
+<div id="t1">
+<div class="box"><b>🎬 Studio Editor — Before You Go Live</b></div>
+<label>Live Title</label><input id="liveTitle" placeholder="e.g. EE Live — Kampala Night Show">
+<label>Cover Photo</label><input type="file" id="coverFile" accept="image/*" onchange="previewCover(event)"><img id="coverPrev" style="width:100%;border-radius:12px;display:none">
+<label>Description</label><textarea id="liveDesc" rows="2" placeholder="What is this live about?"></textarea>
+<div class="row"><div><label>Category / Type</label><select id="liveType"><option>Creator</option><option>Online TV</option><option>Real TV Station</option><option>Radio</option></select></div><div><label>Package</label><select id="livePkg"><option>NORMAL</option><option>PRO 1 — Fixed</option><option>VID — Customise</option></select></div></div>
+<label>Cut / Trim — Start Time (for recorded video)</label><div class="row"><input id="trimStart" placeholder="Start 00:00"><input id="trimEnd" placeholder="End 00:00"></div>
+<label><input type="checkbox" id="muteCheck" style="width:auto"> Mute Start / End</label>
+<button class="g" onclick="saveStudio()">💾 Save Studio Settings</button>
+</div>
+
+<!-- TAB 2 PAGE -->
+<div id="t2" class="hidden">
+<div class="box"><b>🎨 Page Editor — Viewer Page (index.html)</b></div>
+<label>Viewer Page Title</label><input id="pageTitle" placeholder="e.g. EE Stream — Watch Live">
+<label>Welcome Text</label><textarea id="welcomeText" rows="2" placeholder="e.g. Welcome to EE Stream"></textarea>
+<label>Main Colour</label><div class="row"><input type="color" id="mainColor" value="#ffcc00"><input id="colorHex" value="#ffcc00"></div>
+<label>Background Colour</label><div class="row"><input type="color" id="bgColor" value="#000000"><input id="bgHex" value="#000000"></div>
+<label>Logo Text</label><input id="logoText" placeholder="e.g. EE STREAM">
+<label>Logo Photo (Upload)</label><input type="file" id="logoFile" accept="image/*" onchange="previewLogo(event)"><img id="logoPrev" style="width:80px;border-radius:12px;display:none">
+<div class="preview" id="livePreview"><div id="prevLogo" style="font-size:22px;font-weight:900">EE STREAM</div><div id="prevTitle" style="font-size:14px;margin-top:6px">Welcome to EE Stream</div><button class="y" style="margin-top:10px">▶ Watch Live</button></div>
+<button class="g" onclick="savePage()">💾 Save Page Settings — Apply to Viewer Page</button>
+</div>
+
+<button class="y" onclick="goLive()">🚀 Go Live with Saved Settings</button>
+<button class="d" onclick="logout()">Log Out</button></div>
+<div id="msg" style="text-align:center;color:#00e676;font-size:13px;min-height:18px"></div>
+<div class="small">Viewers never see Editor. Only EE. Saved in phone — Viewer page reads it.</div></div>
+<script>
+function msg(t){document.getElementById('msg').textContent=t;setTimeout(()=>document.getElementById('msg').textContent='',4000)}
+function login(){const p1=document.getElementById('p1').value,p2=document.getElementById('p2').value;if(!p1||p1!==p2){msg('⛔ Passwords Do NOT Match — Enter Twice');return}document.getElementById('loginBox').classList.add('hidden');document.getElementById('editorBox').classList.remove('hidden');loadAll();msg('Welcome EE — Editor Open')}
+function logout(){document.getElementById('editorBox').classList.add('hidden');document.getElementById('loginBox').classList.remove('hidden')}
+function showTab(n){document.getElementById('t1').classList.toggle('hidden',n!==1);document.getElementById('t2').classList.toggle('hidden',n!==2);document.getElementById('tab1').classList.toggle('on',n===1);document.getElementById('tab2').classList.toggle('on',n===2)}
+function previewCover(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=x=>{const im=document.getElementById('coverPrev');im.src=x.target.result;im.style.display='block';localStorage.setItem('ee_cover',x.target.result)};r.readAsDataURL(f)}
+function previewLogo(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=x=>{const im=document.getElementById('logoPrev');im.src=x.target.result;im.style.display='block';localStorage.setItem('ee_logoImg',x.target.result);updatePreview()};r.readAsDataURL(f)}
+function updatePreview(){const p=document.getElementById('livePreview');p.style.background=document.getElementById('bgColor').value;p.style.color='#fff';document.getElementById('prevLogo').textContent=document.getElementById('logoText').value||'EE STREAM';document.getElementById('prevLogo').style.color=document.getElementById('mainColor').value;document.getElementById('prevTitle').textContent=document.getElementById('welcomeText').value||document.getElementById('pageTitle').value||'Welcome to EE Stream'}
+document.getElementById('mainColor').addEventListener('input',e=>{document.getElementById('colorHex').value=e.target.value;updatePreview()});
+document.getElementById('bgColor').addEventListener('input',e=>{document.getElementById('bgHex').value=e.target.value;updatePreview()});
+['pageTitle','welcomeText','logoText'].forEach(id=>document.getElementById(id).addEventListener('input',updatePreview));
+function saveStudio(){const d={title:document.getElementById('liveTitle').value,desc:document.getElementById('liveDesc').value,type:document.getElementById('liveType').value,pkg:document.getElementById('livePkg').value,start:document.getElementById('trimStart').value,end:document.getElementById('trimEnd').value,mute:document.getElementById('muteCheck').checked};localStorage.setItem('ee_studio',JSON.stringify(d));msg('✅ Studio Saved')}
+function savePage(){const d={title:document.getElementById('pageTitle').value,welcome:document.getElementById('welcomeText').value,main:document.getElementById('mainColor').value,bg:document.getElementById('bgColor').value,logo:document.getElementById('logoText').value};localStorage.setItem('ee_page',JSON.stringify(d));msg('✅ Page Saved — Viewer Page Will Use This')}
+function loadAll(){try{const s=JSON.parse(localStorage.getItem('ee_studio')||'{}');document.getElementById('liveTitle').value=s.title||'';document.getElementById('liveDesc').value=s.desc||'';document.getElementById('liveType').value=s.type||'Creator';document.getElementById('livePkg').value=s.pkg||'NORMAL';document.getElementById('trimStart').value=s.start||'';document.getElementById('trimEnd').value=s.end||'';const p=JSON.parse(localStorage.getItem('ee_page')||'{}');document.getElementById('pageTitle').value=p.title||'';document.getElementById('welcomeText').value=p.welcome||'';document.getElementById('mainColor').value=p.main||'#ffcc00';document.getElementById('bgColor').value=p.bg||'#000000';document.getElementById('logoText').value=p.logo||'';const c=localStorage.getItem('ee_cover');if(c){const im=document.getElementById('coverPrev');im.src=c;im.style.display='block'}updatePreview()}catch(e){}}
+function goLive(){saveStudio();savePage();msg('🚀 Going Live with Saved Title + Cover + Page...');setTimeout(()=>{window.location.href='studio.html'},800)}
+</script></body></html>
