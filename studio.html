@@ -1,55 +1,141 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>EE Stream - Studio</title>
-<style>*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#000;color:#fff}.wrap{max-width:560px;margin:auto;padding:12px}.box{background:#141414;border:1px solid #333;border-radius:14px;padding:12px;margin:8px 0;font-size:13px}button{width:100%;padding:13px;margin:6px 0;border:none;border-radius:12px;font-weight:800;cursor:pointer}.y{background:#ffcc00;color:#000}.d{background:#222;color:#fff}.g{background:#00e676;color:#000}.r{background:#ff3b30;color:#fff}video{width:100%;border-radius:14px;background:#000;min-height:300px}.small{font-size:11px;color:#888;text-align:center}input{width:100%;padding:11px;margin:6px 0;border-radius:12px;border:1px solid #333;background:#1e1e1e;color:#fff}</style></head>
-<body><div class="wrap"><div style="text-align:center;font-size:20px;font-weight:900">EE <span style="color:#ffcc00">STREAM</span> • STUDIO</div><div class="small">EE + Hosts Only. Viewers watch on Viewer Page.</div>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Studio - Go Live | EE Ventures</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+body{margin:0;background:#0d2f22;color:#fff;font-family:Arial,sans-serif;text-align:center;padding-bottom:30px}
+.top{background:#000;padding:12px;display:flex;gap:8px;align-items:center}
+.top b{flex:1;text-align:left}
+.top a{color:#fff;text-decoration:none;background:#ffffff22;padding:7px 12px;border-radius:20px;font-size:13px}
+.box{max-width:560px;margin:0 auto;padding:12px}
+video{width:100%;background:#000;border-radius:12px}
+.card{background:#fff;color:#111;border-radius:12px;padding:12px;margin:10px 0;text-align:left}
+.card b{font-size:15px}
+input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:14px;border:0;border-radius:10px;font-weight:800;font-size:15px;margin-top:8px}
+.go{background:#c9a227;color:#000}
+.stop{background:#d32f2f;color:#fff}
+.grey{background:#eee;color:#111}
+.small{font-size:12px;color:#ddd}
+.copy{background:#111;color:#fff;font-size:11px;padding:8px;border-radius:8px;word-break:break-all}
+</style></head><body>
+<div class="top"><b>🎬 EE STUDIO</b><a href="ee-tv.html">📺 View EE TV</a><a href="vencasts.html">⬅ Vencasts</a></div>
+<div class="box">
+<h2>🔴 EE Studio - Go Live to EE TV</h2>
+<p class="small">Publish → Railway → Viewers watch on EE TV</p>
 
-<div class="box">Live Title: <b id="liveTitle">EE Live</b><br>Cover: <img id="coverImg" style="width:100%;border-radius:10px;display:none;margin-top:6px"></div>
+<video id="preview" autoplay muted playsinline></video>
+<p id="status" class="small">Ready. Tap START CAMERA, then GO LIVE.</p>
 
-<!-- CAMERA -->
-<video id="cam" autoplay playsinline muted></video>
-<div class="box" id="statusBox">📷 Camera: <b id="camStatus">Not Started</b><br><span class="small">If it never asks, tap START CAMERA below. Must be in Chrome + HTTPS.</span></div>
+<div class="card">
+<b>1. Camera / Screen</b>
+<select id="source"><option value="camera">📷 Phone / Webcam Camera</option><option value="screen">🖥️ Screen Share (PC)</option></select>
+<button class="grey" onclick="startCamera()">▶️ START CAMERA</button>
+<button class="grey" onclick="toggleMic()">🎤 Mute / Unmute Mic</button>
+<button class="grey" onclick="switchCam()">🔄 Switch Front / Back Camera</button>
+</div>
 
-<button class="y" onclick="startCamera()">📷 START CAMERA — Ask Permission</button>
-<button class="d" onclick="switchCam()">🔄 Switch Front / Back Camera</button>
-<button class="d" onclick="toggleMic()">🎤 Mic: <span id="micState">ON</span></button>
+<div class="card">
+<b>2. Go Live to Railway</b>
+<p style="font-size:12px;color:#666;margin:4px 0">Stream: <b>ee-tv</b> • Publish: Railway 8889 • Watch: Railway 8888</p>
+<button class="go" onclick="goLive()">🔴 GO LIVE NOW</button>
+<button class="stop" onclick="stopLive()">⏹️ STOP LIVE</button>
+</div>
 
-<div class="box"><b>Go Live Settings</b><br>
-<input id="studioTitle" placeholder="Live Title — from Editor">
-<button class="g" onclick="goLive()">🚀 GO LIVE</button>
-<button class="r" onclick="stopLive()">⏹ STOP LIVE</button>
-<div>Status: <b id="liveStatus">OFFLINE</b></div></div>
+<div class="card">
+<b>3. What viewers see - EE TV Preview</b>
+<video id="watch" controls playsinline></video>
+<button class="grey" onclick="previewWatch()">👀 Preview What Viewers See</button>
+</div>
 
-<div class="box"><b>EE Secret:</b> Long-press EE logo above for 3 seconds → Opens Controller / Editor. Viewers never see it.</div>
-<div id="msg" style="text-align:center;color:#00e676;font-size:13px"></div></div>
+<div class="card">
+<b>4. Share EE TV Link</b>
+<p style="font-size:12px;color:#666">Send this to fans:</p>
+<div class="copy" id="watchLink">https://mediamtx-production-42e7517c.up.railway.app/ee-tv/index.m3u8</div>
+<button class="grey" onclick="copyLink()">📋 Copy Watch Link</button>
+<button class="grey" onclick="shareLink()">↗️ Share EE TV</button>
+</div>
+</div>
 
 <script>
-let stream=null, facing='user', micOn=true, live=false;
-function msg(t){document.getElementById('msg').textContent=t;setTimeout(()=>document.getElementById('msg').textContent='',4000)}
-// Load from Editor
-try{const s=JSON.parse(localStorage.getItem('ee_studio')||'{}');if(s.title){document.getElementById('liveTitle').textContent=s.title;document.getElementById('studioTitle').value=s.title}const c=localStorage.getItem('ee_cover');if(c){const im=document.getElementById('coverImg');im.src=c;im.style.display='block'}}catch(e){}
+/* ===== EE TV - RAILWAY - DO NOT CHANGE ===== */
+var STREAM = "ee-tv";
+var PUBLISH_URL = "https://mediamtx-production-dbb73e3d.up.railway.app:8889/" + STREAM + "/whip";
+var WATCH_HLS = "https://mediamtx-production-42e7517c.up.railway.app/" + STREAM + "/index.m3u8";
+var EE_TV_PAGE = location.origin + location.pathname.replace("studio.html","ee-tv.html");
+
+var localStream=null, pc=null, facing="user", micOn=true, live=false;
+
+function setStatus(t){ document.getElementById('status').innerText=t; }
 
 async function startCamera(){
-  document.getElementById('camStatus').textContent='Asking Permission...';
   try{
-    // Stop old
-    if(stream){stream.getTracks().forEach(t=>t.stop())}
-    // THIS is what asks for permission - must be called from a button tap in Chrome
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}, audio:true});
-    const v=document.getElementById('cam'); v.srcObject=stream; await v.play();
-    document.getElementById('camStatus').textContent='✅ Camera ON — You should see yourself';
-    msg('Camera ON');
-  }catch(err){
-    document.getElementById('camStatus').textContent='⛔ BLOCKED: '+err.name;
-    if(err.name==='NotAllowedError'){msg('You Blocked Camera. Tap 🔒 in address bar → Camera → Allow → Refresh'); alert('Camera Blocked!\n\n1. Tap 🔒 lock in address bar\n2. Camera → Allow\n3. Refresh page\n4. Tap START CAMERA again');}
-    else if(err.name==='NotFoundError'){msg('No Camera Found on this device');}
-    else if(err.name==='NotReadableError'){msg('Camera in use by WhatsApp / TikTok. Close them.');}
-    else if(err.name==='SecurityError'){msg('Camera needs HTTPS. Open via https:// link, not file.');}
-    else{msg('Error: '+err.message);}
+    if(localStream) localStream.getTracks().forEach(function(t){t.stop()});
+    var src=document.getElementById('source').value;
+    if(src==="screen"){
+      localStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+    } else {
+      localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});
+    }
+    document.getElementById('preview').srcObject=localStream;
+    setStatus("✅ Camera ready. Now tap GO LIVE NOW.");
+  }catch(e){ setStatus("❌ Camera error: "+e.message+" - Allow camera/mic permission"); }
+}
+function toggleMic(){
+  if(!localStream) return alert("Start camera first");
+  micOn=!micOn;
+  localStream.getAudioTracks().forEach(function(t){t.enabled=micOn});
+  setStatus(micOn?"🎤 Mic ON":"🔇 Mic MUTED");
+}
+async function switchCam(){
+  facing=(facing==="user"?"environment":"user");
+  await startCamera();
+}
+
+async function goLive(){
+  if(!localStream){ await startCamera(); if(!localStream) return; }
+  if(live) return;
+  setStatus("🔴 Connecting to Railway...");
+  try{
+    pc=new RTCPeerConnection();
+    localStream.getTracks().forEach(function(t){ pc.addTrack(t, localStream); });
+    var offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    var res=await fetch(PUBLISH_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/sdp"},
+      body: offer.sdp
+    });
+    if(!res.ok) throw new Error("Railway rejected: "+res.status);
+    var answer=await res.text();
+    await pc.setRemoteDescription({type:"answer", sdp: answer});
+    live=true;
+    setStatus("🔴 YOU ARE LIVE NOW on EE TV! Viewers can watch on ee-tv.html");
+    alert("🔴 YOU ARE LIVE!\nViewers watch on EE TV now.");
+  }catch(e){
+    setStatus("❌ Go Live failed: "+e.message);
+    alert("Go Live failed. Check:\n1. Railway is ON\n2. You allowed camera\n3. Internet is ON\n\nError: "+e.message);
   }
 }
-async function switchCam(){facing=(facing==='user'?'environment':'user'); await startCamera();}
-function toggleMic(){micOn=!micOn; if(stream){stream.getAudioTracks().forEach(t=>t.enabled=micOn)} document.getElementById('micState').textContent=micOn?'ON':'OFF';}
-function goLive(){if(!stream){msg('Start Camera FIRST'); alert('Start Camera First — Tap START CAMERA'); return} live=true; document.getElementById('liveStatus').textContent='🔴 LIVE — Viewers can see you'; document.getElementById('liveStatus').style.color='#ff3b30'; localStorage.setItem('ee_live','1'); msg('You are LIVE');}
-function stopLive(){live=false; document.getElementById('liveStatus').textContent='OFFLINE'; document.getElementById('liveStatus').style.color='#fff'; localStorage.setItem('ee_live','0'); if(stream){stream.getTracks().forEach(t=>t.stop()); stream=null; document.getElementById('camStatus').textContent='Stopped'} msg('Live Stopped');}
-// Long-press EE logo -> Controller
-let pressTimer; const logo=document.querySelector('.wrap > div'); logo.addEventListener('touchstart',()=>{pressTimer=setTimeout(()=>{window.location.href='editor.html'},3000)}); logo.addEventListener('touchend',()=>clearTimeout(pressTimer));
+function stopLive(){
+  if(pc){ pc.close(); pc=null; }
+  live=false;
+  setStatus("⏹️ Stopped. You are OFFLINE.");
+}
+function previewWatch(){
+  var v=document.getElementById('watch');
+  if(window.Hls && Hls.isSupported()){
+    var h=new Hls(); h.loadSource(WATCH_HLS); h.attachMedia(v);
+    h.on(Hls.Events.MANIFEST_PARSED,function(){ v.play(); });
+  } else { v.src=WATCH_HLS; v.play(); }
+}
+function copyLink(){
+  var txt=EE_TV_PAGE;
+  if(navigator.clipboard) navigator.clipboard.writeText(txt);
+  else prompt("Copy EE TV page link:", txt);
+  alert("Copied: "+txt);
+}
+function shareLink(){
+  var txt=EE_TV_PAGE;
+  if(navigator.share) navigator.share({title:"EE TV - LIVE",text:"Watch EE TV Live Now",url:txt});
+  else prompt("Share this link:", txt);
+}
 </script></body></html>
