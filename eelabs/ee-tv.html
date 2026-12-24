@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EE TV Live</title>
+  <style>
+    body { margin: 0; background: #000; font-family: Arial, sans-serif; }
+    #video { width: 100%; height: 100vh; object-fit: cover; }
+    #logo { position: absolute; top: 10px; left: 10px; width: 100px; }
+    #channel-info { position: absolute; bottom: 10px; left: 10px; color: #fff; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <video id="video" controls autoplay muted playsinline></video>
+  <img id="logo"<a><img src='https://i.postimg.cc/kDz3WrRL/IMG-20261223-WA3250.jpg' border='0' alt='IMG-20261223-WA3250'></a>" alt="EE TV Logo">
+  <div id="channel-info">EE TV Live</div>
+<script>
+  const video = document.getElementById('video');
+  const streamUrl = 'https://mediamtx-production-42e7517c.up.railway.app:8888/stream.m3u8';
+
+  if (Hls.isSupported()) {
+    const hls = new Hls();
+    hls.loadSource(streamUrl);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_LOADED, () => video.play());
+    hls.on(Hls.Events.ERROR, (event, data) => {
+      if (data.fatal) {
+        console.error('HLS error:', data);
+        hls.destroy();
+        // Retry logic or alert user
+      }
+    });
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = streamUrl;
+    video.play();
+  }
+</script>
+</body>
+</html>
