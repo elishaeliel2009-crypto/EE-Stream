@@ -1,104 +1,48 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EE Teen Editor Studio</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0a0f1e;color:#fff;height:100vh;overflow:hidden}
-header{height:52px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;border-bottom:2px solid #c9a227;background:#070a12}
-.logo{font-weight:900}.logo b{color:#c9a227}.pill{background:#e11d48;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800}
-.main{display:grid;grid-template-columns:190px 1fr 300px;height:calc(100vh - 52px)}
-.col{padding:12px;overflow:hidden}.left{border-right:1px solid #263048}.mid{border-right:1px solid #263048;overflow-y:auto}.right{background:#0f172a}
-.menu{padding:11px;border-radius:9px;cursor:pointer;font-size:13px;margin:4px 0}.menu.on,.menu:hover{background:#1f2937;border-left:3px solid #c9a227}
-label{font-size:11px;color:#c9a227;font-weight:800}input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #374151;background:#0b1220;color:#fff;margin:5px 0}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.toolbar{display:flex;gap:4px;flex-wrap:wrap;background:#1f2937;padding:6px;border-radius:8px}
-.toolbar button{background:#0b1220;color:#fff;border:1px solid #374151;padding:7px 9px;border-radius:6px;cursor:pointer;width:auto}
-#story{height:170px;background:#fff;color:#111;padding:12px;border-radius:8px;overflow:auto;outline:none;margin-top:6px}
-.cover{height:110px;background:#111;border:2px dashed #c9a227;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;text-align:center}
-.cover img{width:100%;height:100%;object-fit:cover}.toggle{display:flex;justify-content:space-between;background:#111827;padding:9px;border-radius:8px;margin:5px 0;font-size:12px}
-button{padding:11px;border:0;border-radius:9px;font-weight:800;cursor:pointer} .pub{background:#e11d48;color:#fff;width:100%}.draft{background:#374151;color:#fff;width:100%}
-.previewCard{background:#fff;color:#111;border-radius:12px;overflow:hidden}.previewCard img{width:100%;height:130px;object-fit:cover}.previewCard div{padding:10px}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:50;align-items:center;justify-content:center}
-.panel{background:#111827;width:92%;max-width:760px;max-height:88vh;overflow:auto;border-radius:14px;padding:16px}.item{background:#0b1220;padding:10px;border-radius:9px;margin:7px 0;display:flex;justify-content:space-between}
-.filterBtn{padding:6px 9px;margin:2px;background:#1f2937;color:#fff;border-radius:6px;border:0;cursor:pointer}
-@media(max-width:900px){.main{grid-template-columns:1fr}.left,.right{display:none}.mid{height:calc(100vh - 52px)} .mobBar{display:flex!important}}
-.mobBar{display:none;gap:6px;padding:8px;background:#111827}.mobBar button{flex:1;background:#1f2937;color:#fff}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#c9a227;color:#000;padding:11px 16px;border-radius:10px;font-weight:800;display:none;z-index:99}
-</style></head><body>
-<header><div class="logo">EE <b>TEEN EDITOR</b> <span style="font-size:11px;opacity:.6">STUDIO</span></div><div><span id="saveState" style="font-size:12px">● Autosaved</span> <span class="pill">● LIVE TO PUBLIC</span></div></header>
-<div class="mobBar"><button onclick="showCol('left')">☰ Menu</button><button onclick="showCol('mid')">✏️ Edit</button><button onclick="showCol('right')">👁️ Preview</button></div>
-<div class="main">
-<div class="col left" id="colLeft">
-<div class="menu on" onclick="openPanel('posts')">📄 My Posts <span id="postCount">6</span></div>
-<div class="menu" onclick="openPanel('media')">🖼️ Media Library</div>
-<div class="menu" onclick="openPanel('polls')">🗳️ Polls & Votes</div>
-<div class="menu" onclick="openPanel('msgs')">💬 Messages <b style="color:#c9a227">3</b></div>
-<div class="menu" onclick="openPanel('writers')">👥 Writer Logins</div>
-<div class="menu" onclick="openPanel('seo')">📈 SEO & Analytics</div>
-<div class="menu" onclick="openPanel('settings')">⚙️ Settings</div>
-<div style="background:#1f2937;border-radius:10px;padding:10px;margin-top:12px;font-size:12px">💡 <b>Editor Tip:</b><br>Headline 50-60 chars = best on Google + WhatsApp.</div>
-</div>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Teen - Editor</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>body{font-family:system-ui;background:#0f1115;color:#fff;max-width:800px;margin:auto;padding:16px}input,textarea,select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #333;background:#1a1d24;color:#fff}button{background:#ff3b30;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-weight:700;cursor:pointer}button.g{background:#22c55e}.card{background:#1a1d24;padding:12px;border-radius:10px;margin:10px 0}img{width:100%;border-radius:8px}label{font-size:13px;opacity:.8}.row{display:flex;gap:8px}.row>*{flex:1}</style></head><body>
+<h1>EE TEEN - EDITOR</h1><p id="status">Connecting...</p>
+<h2>New Post</h2>
+<input id="title" placeholder="Title *">
+<div class="row"><select id="cat"><option>News</option><option>Entertainment</option><option>Sports</option><option>Lifestyle</option><option>Tech</option><option>Music</option></select><input id="author" placeholder="Author" value="EE Teen"></div>
+<textarea id="summary" placeholder="Summary - 1-2 lines" rows="2"></textarea>
+<textarea id="story" placeholder="Full story..." rows="8"></textarea>
+<input id="cover" placeholder="Cover image link (https://...)">
+<input id="video" placeholder="YouTube / Video link (optional)">
+<input id="tags" placeholder="Tags comma separated">
+<div class="row"><label><input type="checkbox" id="hero"> Hero / Top</label><label><input type="checkbox" id="breaking"> Breaking</label><label><input type="checkbox" id="trend"> Trending</label></div>
+<div class="row"><select id="status2"><option value="published">Published</option><option value="draft">Draft</option></select><input type="datetime-local" id="schedule"></div>
+<button onclick="savePost()">PUBLISH POST</button>
+<button class="g" onclick="loadAll()">Refresh List</button>
 
-<div class="col mid" id="colMid">
-<div class="row"><div><label>HEADLINE * <span id="headCount" style="color:#fff">0 / 90</span> <span id="seoScore" style="float:right;color:#4ade80">SEO: Good</span></label><input id="title" placeholder="Type headline here..." value="Students in Kampala Launch New School Radio"></div>
-<div><label>CATEGORY</label><select id="cat"><option>School Life</option><option>Music</option><option>Sports</option><option>Tech</option><option>Style</option><option>Fashion</option></select></div></div>
+<h2>Poll</h2>
+<input id="q" placeholder="Poll question"><input id="opts" placeholder="Options comma separated e.g Yes,No,Maybe">
+<button onclick="savePoll()">Publish Poll</button>
 
-<label>COVER PHOTO - Click to Upload / Crop + Filter</label><div class="cover" onclick="document.getElementById('file').click()"><img id="coverImg" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800" style="display:block"><input type="file" id="file" hidden accept="image/*"></div>
-<div><button class="filterBtn" onclick="setFilter('none')">Original</button><button class="filterBtn" onclick="setFilter('grayscale(1)')">B&W</button><button class="filterBtn" onclick="setFilter('contrast(1.2) saturate(1.3)')">Vivid</button><button class="filterBtn" onclick="setFilter('sepia(.5)')">Warm</button><button class="filterBtn" onclick="setFilter('brightness(1.15)')">Bright</button> <span class="small" style="font-size:11px">Alt Text:</span> <input id="alt" placeholder="Describe photo for Google" style="width:220px;padding:7px"></div>
+<h2>Your Posts</h2><div id="list"></div>
+<h2>Messages From Readers</h2><div id="msgs"></div>
 
-<div class="row"><div><label>SHORT SUMMARY <span id="sumCount">0 / 160</span></label><textarea id="summary" rows="2">Students launch school radio to share news, music and debates every Friday.</textarea></div><div><label>TAGS (comma)</label><input id="tags" value="kampala, students, radio, school"><label>VIDEO LINK (YouTube)</label><input id="video" placeholder="https://youtube.com/..."></div></div>
-
-<label>FULL STORY - Real Editor</label><div class="toolbar">
-<button onclick="fmt('bold')"><b>B</b></button><button onclick="fmt('italic')"><i>I</i></button><button onclick="fmt('underline')"><u>U</u></button>
-<button onclick="fmt('formatBlock','H2')">H2</button><button onclick="fmt('formatBlock','H3')">H3</button><button onclick="fmt('insertUnorderedList')">• List</button><button onclick="fmt('insertOrderedList')">1. List</button><button onclick="fmt('formatBlock','BLOCKQUOTE')">❝ Quote</button><button onclick="insertLink()">🔗 Link</button><button onclick="insertImg()">🖼️ Image in Story</button><button onclick="fmt('justifyCenter')">Center</button><button onclick="clearFmt()">Clear</button>
-</div><div id="story" contenteditable="true">Students at a Kampala school have launched their own radio station. The station will run news, music, sports and student debates every Friday.<br><br>Teachers say it will help students speak with confidence and learn media skills.</div>
-<p style="font-size:12px">Words: <b id="words">0</b> • Reading: <b id="read">1 min</b> • <span id="readability">Readability: Easy ✓</span></p>
-
-<div class="row"><div><div class="toggle">⭐ Make Hero Story <input type="checkbox" id="hero" checked onchange="updatePreview()"></div><div class="toggle">🔴 Make Breaking News <input type="checkbox" id="breaking" checked onchange="updatePreview()"></div><div class="toggle">🔥 Make Trending <input type="checkbox" id="trend" onchange="updatePreview()"></div></div>
-<div><label>SCHEDULE PUBLISH</label><input type="datetime-local" id="schedule"><label>AUTHOR</label><input id="author" value="Sarah Namono"></div></div>
-<button class="pub" onclick="publish()">🚀 PUBLISH TO PUBLIC SITE</button><div style="height:8px"></div><button class="draft" onclick="saveDraft()">💾 Save Draft</button>
-</div>
-
-<div class="col right" id="colRight">
-<label>LIVE PREVIEW - Updates As You Type</label>
-<div class="previewCard"><img id="pImg" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800"><div><span id="pBadge" style="background:#e11d48;color:#fff;padding:4px 8px;border-radius:20px;font-size:11px">BREAKING</span><h3 id="pTitle" style="margin:8px 0">Students in Kampala Launch New School Radio</h3><p id="pSum" style="font-size:12px;color:#555">Students launch school radio...</p><p style="font-size:11px;color:#888">By <span id="pAuthor">Sarah Namono</span> • <span id="pCat">School Life</span></p></div></div>
-<div style="background:#fff;color:#111;border-radius:12px;padding:12px;margin-top:10px"><b>Google / WhatsApp Preview</b><p style="font-size:12px;color:#555" id="seoPrev">EE Teen Magazine - Students in Kampala Launch New School Radio</p><p style="font-size:11px;color:#0d4a2e">ee-teen-public • School Life</p></div>
-<div style="background:#111827;border-radius:12px;padding:12px;margin-top:10px"><b>📊 Add Poll</b><input id="pollQ" placeholder="Poll question" value="Should schools allow phones?"><input class="pollOpt" placeholder="Option A" value="Yes, for learning"><input class="pollOpt" placeholder="Option B" value="No, distraction"><input class="pollOpt" placeholder="Option C" value="Only break"><button style="background:#c9a227;color:#000;width:100%" onclick="toast('Poll added to Public Site')">Add Poll to Public</button></div>
-</div></div>
-
-<div class="overlay" id="overlay"><div class="panel"><div style="display:flex;justify-content:space-between"><h2 id="panelTitle">My Posts</h2><button onclick="closePanel()" style="width:auto;background:#e11d48;color:#fff">✕ Close</button></div><div id="panelBody"></div></div></div>
-<div id="toast"></div>
 <script>
-// === CONNECT TO PUBLIC: PASTE YOUR SUPABASE HERE ===
-const SUPABASE_URL="PASTE_SUPABASE_URL_HERE"; const SUPABASE_KEY="PASTE_SUPABASE_ANON_KEY_HERE";
-function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
-function fmt(c,v=null){document.execCommand(c,false,v);updatePreview()}
-function clearFmt(){document.execCommand('removeFormat')}
-function insertLink(){let u=prompt('Link URL?');if(u)document.execCommand('createLink',false,u)}
-function insertImg(){let u=prompt('Image URL?');if(u)document.execCommand('insertImage',false,u)}
-function setFilter(f){document.getElementById('coverImg').style.filter=f;document.getElementById('pImg').style.filter=f;toast('Filter applied')}
-document.getElementById('file').addEventListener('change',e=>{let r=new FileReader();r.onload=()=>{document.getElementById('coverImg').src=r.result;document.getElementById('pImg').src=r.result;toast('Cover uploaded')};r.readAsDataURL(e.target.files[0])});
-function updatePreview(){let t=document.getElementById('title').value;document.getElementById('pTitle').textContent=t||'Headline...';document.getElementById('pSum').textContent=document.getElementById('summary').value;document.getElementById('pAuthor').textContent=document.getElementById('author').value;document.getElementById('pCat').textContent=document.getElementById('cat').value;
-document.getElementById('headCount').textContent=t.length+' / 90';document.getElementById('sumCount').textContent=document.getElementById('summary').value.length+' / 160';
-let words=document.getElementById('story').innerText.trim().split(/\s+/).length;document.getElementById('words').textContent=words;document.getElementById('read').textContent=Math.max(1,Math.ceil(words/200))+' min';
-document.getElementById('seoPrev').textContent='EE Teen Magazine - '+t;
-let b=document.getElementById('pBadge');if(document.getElementById('breaking').checked){b.textContent='BREAKING';b.style.background='#e11d48'}else if(document.getElementById('hero').checked){b.textContent='HERO STORY';b.style.background='#c9a227'}else{b.textContent='LATEST';b.style.background='#0d4a2e'}
-document.getElementById('seoScore').textContent=t.length>=40&&t.length<=65?'SEO: Excellent ✓':t.length<40?'SEO: Add more words':'SEO: Too long';document.getElementById('saveState').textContent='● Autosaved '+new Date().toLocaleTimeString()}
-['title','summary','author','cat'].forEach(id=>document.getElementById(id).addEventListener('input',updatePreview));
-document.getElementById('story').addEventListener('input',updatePreview);setInterval(updatePreview,8000);updatePreview();
-async function publish(){let post={title:document.getElementById('title').value,cat:document.getElementById('cat').value,summary:document.getElementById('summary').value,story:document.getElementById('story').innerHTML,author:document.getElementById('author').value,cover:document.getElementById('coverImg').src,hero:document.getElementById('hero').checked,breaking:document.getElementById('breaking').checked,trend:document.getElementById('trend').checked,tags:document.getElementById('tags').value,schedule:document.getElementById('schedule').value,poll:document.getElementById('pollQ').value};
-if(!post.title)return toast('Add headline first');
-if(SUPABASE_URL.includes('PASTE')){let arr=JSON.parse(localStorage.getItem('ee_posts')||'[]');arr.unshift(post);localStorage.setItem('ee_posts',JSON.stringify(arr));toast('✅ DEMO: Published - Connect Supabase to go live to all');return}
-try{let r=await fetch(SUPABASE_URL+'/rest/v1/posts',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(post)});if(r.ok)toast('🚀 LIVE! Now on Public Site for all students');else toast('Supabase error - check keys')}catch(e){toast('No internet / Supabase not connected')}}
-function saveDraft(){toast('💾 Draft saved');}
-function showCol(id){['colLeft','colMid','colRight'].forEach(c=>document.getElementById(c).style.display='none');document.getElementById(id).style.display='block'}
-function openPanel(type){let t=document.getElementById('panelTitle'),b=document.getElementById('panelBody');document.getElementById('overlay').style.display='flex';
-if(type=='posts'){t.textContent='My Posts';b.innerHTML=`<div class="item"><span><b>Students Launch School Radio</b><br><small>Published • School Life</small></span><button style="width:auto;background:#0d4a2e;color:#fff" onclick="toast('Opened in editor')">Edit</button></div><div class="item"><span><b>Teen Afrobeats Star Goes Viral</b><br><small>Published • Music</small></span><button style="width:auto;background:#0d4a2e;color:#fff" onclick="toast('Opened in editor')">Edit</button></div><div class="item"><span><b>School Football Finals</b><br><small>Draft • Sports</small></span><button style="width:auto;background:#c9a227" onclick="toast('Draft opened')">Edit</button></div>`}
-if(type=='media'){t.textContent='Media Library';b.innerHTML=`<p>Click photo to use as cover:</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><img onclick="useMedia(this.src)" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=400" style="width:100%;border-radius:8px;cursor:pointer"><img onclick="useMedia(this.src)" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400" style="width:100%;border-radius:8px;cursor:pointer"><img onclick="useMedia(this.src)" src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400" style="width:100%;border-radius:8px;cursor:pointer"></div><button style="background:#c9a227;color:#000;margin-top:10px" onclick="document.getElementById('file').click()">+ Upload New Photo</button>`}
-if(type=='polls'){t.textContent='Polls & Votes';b.innerHTML=`<div class="item"><span><b>Should schools allow phones?</b><br><small>Yes 62% • No 22% • Break 16% • 1,248 votes</small></span></div>`}
-if(type=='msgs'){t.textContent='Messages - Talk To Editor';b.innerHTML=`<div class="item"><span><b>David:</b> I have a story about my school team</span><button style="width:auto" onclick="toast('Reply opened')">Reply</button></div><div class="item"><span><b>Amina:</b> Can I write for Style?</span><button style="width:auto" onclick="toast('Reply opened')">Reply</button></div>`}
-if(type=='writers'){t.textContent='Writer Logins';b.innerHTML=`<input placeholder="Writer name"><input placeholder="Writer email"><input placeholder="Password"><button style="background:#0d4a2e;color:#fff" onclick="toast('Writer login created')">+ Create Writer Login</button><p style="font-size:12px">Writers can draft only. You approve publish.</p>`}
-if(type=='seo'){t.textContent='SEO & Analytics';b.innerHTML=`<p>Views today: <b>12,480</b><br>Top story: School Radio<br>WhatsApp shares: 842<br>Google ranking: Page 1 for "EE Teen Magazine"</p>`}
-if(type=='settings'){t.textContent='Settings';b.innerHTML=`<label>Site Name</label><input value="EE Teen Magazine"><label>Supabase URL</label><input placeholder="Paste Supabase URL"><label>Supabase Anon Key</label><input placeholder="Paste Anon Key"><button style="background:#0d4a2e;color:#fff" onclick="toast('Settings saved')">Save Settings</button>`}
+const URL="https://rrspyyqhsmfswudlaofs.supabase.co";
+const KEY="sb_publishable_TcGoKItUCr-c4hNbixShIw_NQV4l3ak";
+const supabaseClient=supabase.createClient(URL,KEY);
+async function savePost(){
+ const d={title:title.value,cat:cat.value,summary:summary.value,story:story.value,author:author.value,cover:cover.value,video:video.value,tags:tags.value,hero:hero.checked,breaking:breaking.checked,trend:trend.checked,status:status2.value,schedule:schedule.value||null};
+ if(!d.title||!d.story) return alert("Title + Story needed");
+ const {error}=await supabaseClient.from("posts").insert([d]);
+ if(error) alert(error.message); else {alert("Published!");loadAll();}
 }
-function useMedia(src){document.getElementById('coverImg').src=src;document.getElementById('pImg').src=src;closePanel();toast('Cover changed')}
-function closePanel(){document.getElementById('overlay').style.display='none'}
-document.getElementById('overlay').addEventListener('click',e=>{if(e.target.id=='overlay')closePanel()});
+async function savePoll(){
+ const o=opts.value.split(",").map(s=>s.trim()).filter(Boolean);
+ if(!q.value||o.length<2) return alert("Question + 2 options");
+ const {error}=await supabaseClient.from("polls").insert([{question:q.value,options:o}]);
+ if(error) alert(error.message); else {alert("Poll published!");loadAll();}
+}
+async function delPost(id){ if(!confirm("Delete?"))return; await supabaseClient.from("posts").delete().eq("id",id); loadAll(); }
+async function loadAll(){
+ const {data}=await supabaseClient.from("posts").select("*").order("created_at",{ascending:false});
+ status.innerText="Connected - "+(data?.length||0)+" posts";
+ list.innerHTML=(data||[]).map(p=>`<div class="card"><b>${p.title}</b><br>${p.cat} | ${p.status} | ${p.created_at?.slice(0,16)}<br>${p.cover?`<img src="${p.cover}">`:""}<br><button onclick="delPost(${p.id})">Delete</button></div>`).join("");
+ const {data:m}=await supabaseClient.from("messages").select("*").order("created_at",{ascending:false});
+ msgs.innerHTML=(m||[]).map(x=>`<div class="card"><b>${x.name||"Reader"}</b>: ${x.message}</div>`).join("")||"No messages yet";
+}
+loadAll();
 </script></body></html>
