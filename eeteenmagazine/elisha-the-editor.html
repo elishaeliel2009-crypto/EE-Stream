@@ -5,6 +5,7 @@
 <button class="active" onclick="show('add',this)">📝 Add New Post</button>
 <button onclick="show('dash',this)">📊 Dashboard</button>
 <button onclick="show('posts',this)">📰 My Posts</button>
+<button onclick="show('ads',this)">📢 Adverts - Top Banner</button>
 <button onclick="show('poll',this)">📊 Polls / Opinion Poll Results</button>
 <button onclick="show('msg',this)">💬 Messages From Teens <span class="badge" id="msgCount">0</span></button>
 <button onclick="show('writers',this)">✍️ Writer Login Approvals <span class="badge" id="wrCount">0</span></button>
@@ -34,6 +35,15 @@
 <div id="v-dash" class="hidden"><div class="card"><h2>Dashboard</h2><p id="dashStats">Loading...</p></div><div id="dashPosts"></div></div>
 <!-- POSTS -->
 <div id="v-posts" class="hidden"><div class="card"><h2>My Posts</h2><div id="list"></div></div></div>
+<!-- ADVERTS -->
+<div id="v-ads" class="hidden"><div class="card"><h2>📢 Top Advert - You Control</h2><p style="color:#666">This appears at TOP of Public page. Only if Active = ON.</p>
+<label>Advert Title</label><input id="adTitle" placeholder="e.g. Kampala Uniforms - 20% Off">
+<label>Advert Image (1200 x 250)</label><div class="drop" onclick="adPicFile.click()">📸 Browse Image<br><small id="adPicName">No file chosen</small><input type="file" id="adPicFile" accept="image/*" hidden onchange="adPicName.innerText=this.files[0].name"></div>
+<label>OR Advert Video (MP4)</label><input type="file" id="adVidFile" accept="video/*">
+<label>Link When Tapped - WhatsApp / Shop</label><input id="adLink" placeholder="https://wa.me/256700000000">
+<div class="tog"><span>✅ Active - Show on Public</span><div class="switch on" id="swAdActive" onclick="this.classList.toggle('on')"></div></div>
+<button class="btn" onclick="saveAdvert()">Save Advert</button><p id="adStatus"></p></div>
+<div class="card"><h3>All Adverts</h3><div id="adList"></div></div></div>
 <!-- POLL -->
 <div id="v-poll" class="hidden"><div class="card"><h2>Opinion Poll Results</h2><input id="pq" placeholder="New Poll Question"><input id="popts" placeholder="Options comma: Exam prep, Mental health, Transport, Sports"><button class="btn" onclick="savePoll()">Publish Poll</button></div><div id="pollResults"></div></div>
 <!-- MESSAGES -->
@@ -48,7 +58,7 @@
 const firebaseConfig={apiKey:"AIzaSyAN8TN5KvYJ2wPZ4f4Vw0ZWkqLPd8LADT8",authDomain:"eeteen-e5508.firebaseapp.com",projectId:"eeteen-e5508",storageBucket:"eeteen-e5508.firebasestorage.app",messagingSenderId:"48129265298",appId:"1:48129265298:web:9e4945adcb3b369a82e04b"};
 firebase.initializeApp(firebaseConfig); const db=firebase.firestore();
 const CLOUD="mfnsq1ac", PRESET="eeteen";
-function show(id,btn){ document.querySelectorAll('.side button').forEach(b=>b.classList.remove('active')); if(btn)btn.classList.add('active'); ['add','dash','poll','msg','writers','comments','posts'].forEach(v=>document.getElementById('v-'+v).classList.toggle('hidden',v!==id)); if(id!=='add') loadAll(); }
+function show(id,btn){ document.querySelectorAll('.side button').forEach(b=>b.classList.remove('active')); if(btn)btn.classList.add('active'); ['add','dash','poll','msg','writers','comments','posts','ads'].forEach(v=>document.getElementById('v-'+v).classList.toggle('hidden',v!==id)); if(id!=='add') loadAll(); }
 function fmt(c,v=null){ document.execCommand(c,false,v); }
 function addOpt(){ let i=document.createElement('input'); i.placeholder='Another option'; pollOpts.appendChild(i); }
 async function upCloud(file,type){ const fd=new FormData(); fd.append('file',file); fd.append('upload_preset',PRESET); const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/${type}/upload`,{method:'POST',body:fd}); const j=await r.json(); if(!j.secure_url) throw new Error(j.error?.message||'Upload failed'); return j.secure_url; }
@@ -61,6 +71,9 @@ async function savePost(st){
  if(q.value&&opts.length){ await db.collection('polls').add({question:q.value,options:opts,votes:Array(opts.length).fill(0),created_at:new Date()}); }
  alert('Published!'); loadAll();
 }
+async function saveAdvert(){ let cover="", video=""; try{ if(adPicFile.files[0]){ adStatus.innerText='Uploading image...'; cover=await upCloud(adPicFile.files[0],'image'); } if(adVidFile.files[0]){ adStatus.innerText='Uploading video...'; video=await upCloud(adVidFile.files[0],'video'); } }catch(e){ return alert('Cloudinary: '+e.message); } if(!cover && !video) return alert('Choose image or video'); await db.collection('adverts').add({title:adTitle.value,cover,video,link:adLink.value,position:'top',active:swAdActive.classList.contains('on'),created_at:new Date()}); alert('Advert saved!'); loadAll(); }
+async function toggleAd(id,cur){ await db.collection('adverts').doc(id).update({active:!cur}); loadAll(); }
+async function delAd(id){ if(!confirm('Delete advert?'))return; await db.collection('adverts').doc(id).delete(); loadAll(); }
 async function savePoll(){ const o=popts.value.split(',').map(s=>s.trim()).filter(Boolean); await db.collection('polls').add({question:pq.value,options:o,votes:Array(o.length).fill(0),created_at:new Date()}); alert('Poll published'); loadAll(); }
 async function sendMsg(){ await db.collection('messages').add({name:mName.value||'Anonymous',message:mMsg.value,created_at:new Date()}); alert('Sent'); loadAll(); }
 async function addWriter(){ await db.collection('writers').add({name:wName.value,school:wSchool.value,status:'pending',created_at:new Date()}); alert('Request added'); loadAll(); }
@@ -68,6 +81,7 @@ async function approveWriter(id,ok){ if(ok){ await db.collection('writers').doc(
 async function delPost(id){ if(!confirm('Delete?'))return; await db.collection('posts').doc(id).delete(); loadAll(); }
 async function loadAll(){
  const posts=await db.collection('posts').orderBy('created_at','desc').get(); dashStats.innerText=`${posts.size} posts published • Firebase Connected`; list.innerHTML=''; dashPosts.innerHTML=''; posts.forEach(d=>{ const p=d.data(); const h=`<div class="card"><b>${p.title}</b> - ${p.cat} / ${p.sub||''} - ${p.status} ${p.breaking?'🚨':''} ${p.hero?'⭐':''}<br>${p.cover?`<img src="${p.cover}" style="width:100%;border-radius:8px">`:''}<br><button class="btnR" onclick="delPost('${d.id}')">Delete</button></div>`; list.innerHTML+=h; dashPosts.innerHTML+=h; });
+ const ads=await db.collection('adverts').orderBy('created_at','desc').get(); adList.innerHTML=''; ads.forEach(d=>{ const a=d.data(); adList.innerHTML+=`<div class="card"><b>${a.title}</b> - ${a.active?'✅ ON':'❌ OFF'}<br>${a.cover?`<img src="${a.cover}" style="width:100%;border-radius:8px">`:''}${a.video?`<video controls src="${a.video}" style="width:100%"></video>`:''}<br><a href="${a.link}" target="_blank">${a.link||''}</a><br><br><button class="btn" onclick="toggleAd('${d.id}',${a.active})">${a.active?'Turn OFF':'Turn ON'}</button> <button class="btnR" onclick="delAd('${d.id}')">Delete</button></div>`; }); if(ads.empty) adList.innerHTML='<p>No adverts yet.</p>';
  const polls=await db.collection('polls').orderBy('created_at','desc').get(); pollResults.innerHTML=''; polls.forEach(d=>{ const p=d.data(); const total=(p.votes||[]).reduce((a,b)=>a+b,0)||1; let rows=''; const colors=['','yellow','orange','red']; p.options.forEach((o,i)=>{ const pct=Math.round(((p.votes?.[i]||0)/total)*100); rows+=`<p><b>${o}</b> <span style="float:right">${pct}% • ${p.votes?.[i]||0} votes</span></p><div class="bar ${colors[i%4]}"><i style="width:${pct}%"></i></div>`; }); pollResults.innerHTML+=`<div class="card"><h3>${p.question}</h3><p style="color:#666">Live • ${total} votes • Updated just now</p>${rows}<div class="card" style="background:#fff8d6"><b>💡 Teen Insight:</b> Top choice is "${p.options[0]}". Consider a follow-up story.</div><button class="btn2" onclick="alert('Exported!')">Export Results</button></div>`; });
  const msgs=await db.collection('messages').orderBy('created_at','desc').get(); msgCount.innerText=msgs.size; msgsEl(); function msgsEl(){ msgs.innerHTML=''; msgs.forEach(d=>{ const m=d.data(); msgs.innerHTML+=`<div class="msg"><div class="ava">${(m.name||'A')[0]}</div><div><b>${m.name}</b> <small>• just now</small><br>${m.message}</div></div>`; }); if(msgs.empty) msgs.innerHTML='<p>No messages yet. Messages from Public site appear here.</p>'; }
  const wr=await db.collection('writers').where('status','==','pending').get(); wrCount.innerText=wr.size; writers.innerHTML=''; wr.forEach(d=>{ const w=d.data(); writers.innerHTML+=`<div class="msg"><div class="ava">${w.name[0]}</div><div style="flex:1"><b>${w.name}</b> - ${w.school}<br><small>Wants to write</small></div><button class="btn" onclick="approveWriter('${d.id}',true)">Approve</button><button class="btnR" onclick="approveWriter('${d.id}',false)">Decline</button></div>`; }); if(wr.empty) writers.innerHTML='<p>No pending writers.</p>';
