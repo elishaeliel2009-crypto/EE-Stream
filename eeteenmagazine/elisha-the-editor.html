@@ -1,48 +1,76 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Teen - Editor</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>body{font-family:system-ui;background:#0f1115;color:#fff;max-width:800px;margin:auto;padding:16px}input,textarea,select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #333;background:#1a1d24;color:#fff}button{background:#ff3b30;color:#fff;border:0;padding:12px 18px;border-radius:8px;font-weight:700;cursor:pointer}button.g{background:#22c55e}.card{background:#1a1d24;padding:12px;border-radius:10px;margin:10px 0}img{width:100%;border-radius:8px}label{font-size:13px;opacity:.8}.row{display:flex;gap:8px}.row>*{flex:1}</style></head><body>
-<h1>EE TEEN - EDITOR</h1><p id="status">Connecting...</p>
-<h2>New Post</h2>
-<input id="title" placeholder="Title *">
-<div class="row"><select id="cat"><option>News</option><option>Entertainment</option><option>Sports</option><option>Lifestyle</option><option>Tech</option><option>Music</option></select><input id="author" placeholder="Author" value="EE Teen"></div>
-<textarea id="summary" placeholder="Summary - 1-2 lines" rows="2"></textarea>
-<textarea id="story" placeholder="Full story..." rows="8"></textarea>
-<input id="cover" placeholder="Cover image link (https://...)">
-<input id="video" placeholder="YouTube / Video link (optional)">
-<input id="tags" placeholder="Tags comma separated">
-<div class="row"><label><input type="checkbox" id="hero"> Hero / Top</label><label><input type="checkbox" id="breaking"> Breaking</label><label><input type="checkbox" id="trend"> Trending</label></div>
-<div class="row"><select id="status2"><option value="published">Published</option><option value="draft">Draft</option></select><input type="datetime-local" id="schedule"></div>
-<button onclick="savePost()">PUBLISH POST</button>
-<button class="g" onclick="loadAll()">Refresh List</button>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Teen Editor</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#f4f6f4;display:flex;color:#111}.side{width:250px;background:#0a7a2e;color:#fff;min-height:100vh;padding:18px;position:sticky;top:0}.side h2{margin:0}.side p{opacity:.8;font-size:13px}.side button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:8px;cursor:pointer;font-size:15px;margin:2px 0}.side button.active,.side button:hover{background:#fff;color:#111;font-weight:700}.badge{background:#ffcc00;color:#111;padding:2px 7px;border-radius:20px;font-size:12px;float:right}.inspire{background:#e6f5ea;color:#111;border-radius:12px;padding:12px;margin-top:14px}.main{flex:1;padding:18px;max-width:1100px}.top{display:flex;gap:10px;align-items:center;background:#fff;padding:10px 14px;border-radius:12px}.top input{flex:1;padding:10px;border:1px solid #ddd;border-radius:8px}.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #0001}.grid{display:grid;grid-template-columns:1fr 340px;gap:14px}input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}textarea{resize:vertical}.btn{background:#0a7a2e;color:#fff;border:0;padding:12px 18px;border-radius:9px;font-weight:800;cursor:pointer}.btn2{background:#ffcc00;color:#111;border:0;padding:12px 18px;border-radius:9px;font-weight:800;cursor:pointer}.btnR{background:#ff3b30;color:#fff;border:0;padding:8px 12px;border-radius:8px}.row{display:flex;gap:10px}.row>*{flex:1}.drop{border:2px dashed #0a7a2e;border-radius:12px;padding:18px;text-align:center;background:#f0faf2;cursor:pointer}.toolbar{display:flex;gap:4px;flex-wrap:wrap}.toolbar button{background:#eee;border:0;padding:7px 10px;border-radius:7px;font-weight:700;cursor:pointer}.tog{display:flex;justify-content:space-between;background:#f7f7f7;padding:11px;border-radius:10px;margin:6px 0}.switch{width:44px;height:24px;background:#ccc;border-radius:20px;position:relative;cursor:pointer}.switch.on{background:#0a7a2e}.switch:after{content:"";position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px}.switch.on:after{left:22px}.preview img{width:100%;border-radius:10px;aspect-ratio:16/9;object-fit:cover}.bar{height:14px;background:#eee;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:#0a7a2e}.bar.yellow i{background:#ffcc00}.bar.orange i{background:#ff7a00}.bar.red i{background:#ff3b30}.msg{border-bottom:1px solid #eee;padding:10px 0;display:flex;gap:10px}.ava{width:42px;height:42px;border-radius:50%;background:#0a7a2e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}.hidden{display:none}@media(max-width:900px){.side{display:none}.grid{grid-template-columns:1fr}}</style></head><body>
+<div class="side"><h2>EE Teen</h2><p>Editor Dashboard</p>
+<button class="active" onclick="show('add',this)">📝 Add New Post</button>
+<button onclick="show('dash',this)">📊 Dashboard</button>
+<button onclick="show('posts',this)">📰 My Posts</button>
+<button onclick="show('poll',this)">📊 Polls / Opinion Poll Results</button>
+<button onclick="show('msg',this)">💬 Messages From Teens <span class="badge" id="msgCount">0</span></button>
+<button onclick="show('writers',this)">✍️ Writer Login Approvals <span class="badge" id="wrCount">0</span></button>
+<button onclick="show('comments',this)">💬 Comments <span class="badge">12</span></button>
+<div class="inspire"><b>💡 Need Inspiration</b><p>Exam prep is top concern for teens. Write a follow-up story on study tips.</p><button class="btn" style="width:100%" onclick="show('add',document.querySelectorAll('.side button')[0])">Write Story →</button></div>
+<p style="margin-top:20px">Aisha N. - Editor<br><small>Help & Settings • Log out</small></p></div>
+<div class="main">
+<div class="top"><input placeholder="Search polls, messages, posts..."><span>🔔</span><b>Aisha N.</b><span style="background:#ffcc00;padding:6px 10px;border-radius:20px">Editor</span></div>
 
-<h2>Poll</h2>
-<input id="q" placeholder="Poll question"><input id="opts" placeholder="Options comma separated e.g Yes,No,Maybe">
-<button onclick="savePoll()">Publish Poll</button>
+<!-- ADD POST -->
+<div id="v-add"><div class="grid"><div><div class="card"><h2>Add New Post</h2><p style="color:#666">Fill in the details below to publish your story.</p>
+<label>Headline * <span id="hCount" style="float:right">0 / 90</span></label><input id="title" maxlength="90" placeholder="e.g. KAMPALA STUDENTS WIN NATIONAL DEBATE" oninput="hCount.innerText=this.value.length+' / 90';pTitle.innerText=this.value||'Your headline will appear here';">
+<div class="row"><div><label>Category</label><select id="cat"><option>School Life</option><option>News</option><option>Entertainment</option><option>Sports</option><option>Lifestyle</option><option>Tech</option><option>Music</option></select></div><div><label>Sub-category</label><select id="sub"><option>Exams</option><option>Debate</option><option>Sports</option><option>Music</option><option>Health</option><option>Tech</option></select></div></div>
+<label>Cover Photo * <span style="float:right">JPG / PNG • 1200 x 630</span></label><div class="drop" onclick="picFile.click()">📸 Drag & drop or <b>Browse</b><br><small id="picName">No file chosen</small><input type="file" id="picFile" accept="image/*" hidden onchange="picName.innerText=this.files[0].name;let r=new FileReader();r.onload=e=>pImg.src=e.target.result;r.readAsDataURL(this.files[0])"></div>
+<label>Video Link - YouTube / TikTok</label><input id="video" placeholder="Paste YouTube or TikTok link">
+<label>OR Upload MP4 (max 100MB)</label><input type="file" id="vidFile" accept="video/*"><small id="vidName"></small>
+<label>Short Summary * <span id="sCount" style="float:right">0 / 160</span></label><textarea id="summary" maxlength="160" rows="2" placeholder="One or two lines..." oninput="sCount.innerText=this.value.length+' / 160';pSum.innerText=this.value"></textarea>
+<label>Full Story *</label><div class="toolbar"><button onclick="fmt('bold')">B</button><button onclick="fmt('italic')">I</button><button onclick="fmt('underline')">U</button><button onclick="fmt('insertUnorderedList')">• List</button><button onclick="fmt('insertOrderedList')">1. List</button><button onclick="fmt('formatBlock','H2')">H2</button></div><div id="story" contenteditable="true" style="border:1px solid #ddd;border-radius:9px;min-height:180px;padding:12px;background:#fff" oninput="pStory.innerText=this.innerText">Write the full story here...</div>
+<div class="tog"><span>⭐ Make Hero Story <small>Show on homepage top</small></span><div class="switch" id="swHero" onclick="this.classList.toggle('on')"></div></div>
+<div class="tog"><span>🚨 Make Breaking News <small>Show in red ticker</small></span><div class="switch" id="swBreaking" onclick="this.classList.toggle('on')"></div></div>
+<div class="tog"><span>🔥 Make Trending <small>Show in trending list</small></span><div class="switch" id="swTrend" onclick="this.classList.toggle('on')"></div></div>
+<div class="card"><h3>📊 Add Poll</h3><input id="q" placeholder="Poll Question - e.g What matters most to you this term?"><div id="pollOpts"><input placeholder="Option A - e.g Better exam prep"><input placeholder="Option B - e.g Mental health support"><input placeholder="Option C - e.g Safer transport"><input placeholder="Option D - e.g More sports & arts"></div><button class="btn2" onclick="addOpt()">+ Add option</button></div>
+<div class="row"><button class="btn" onclick="savePost('published')">✓ Publish Post</button><button class="btn2" onclick="savePost('draft')">Save Draft</button></div><p id="status"></p></div></div>
+<div><div class="card preview"><b>LIVE PREVIEW</b><p style="color:#666;font-size:13px">How it will look</p><h3>Homepage Card</h3><img id="pImg" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800"><b id="pTitle" style="display:block;margin:8px 0">Your headline will appear here</b><small id="pSum">Summary preview...</small><p id="pStory" style="font-size:13px;color:#444"></p><div class="row"><button class="btn">❤️ Like</button><button class="btn2">Share on WhatsApp</button></div><hr><h3>Article Pop-in</h3><p style="font-size:13px">Tap card → full article opens with cover, story, poll, comments.</p></div></div></div></div>
 
-<h2>Your Posts</h2><div id="list"></div>
-<h2>Messages From Readers</h2><div id="msgs"></div>
+<!-- DASHBOARD -->
+<div id="v-dash" class="hidden"><div class="card"><h2>Dashboard</h2><p id="dashStats">Loading...</p></div><div id="dashPosts"></div></div>
+<!-- POSTS -->
+<div id="v-posts" class="hidden"><div class="card"><h2>My Posts</h2><div id="list"></div></div></div>
+<!-- POLL -->
+<div id="v-poll" class="hidden"><div class="card"><h2>Opinion Poll Results</h2><input id="pq" placeholder="New Poll Question"><input id="popts" placeholder="Options comma: Exam prep, Mental health, Transport, Sports"><button class="btn" onclick="savePoll()">Publish Poll</button></div><div id="pollResults"></div></div>
+<!-- MESSAGES -->
+<div id="v-msg" class="hidden"><div class="card"><h2>Messages From Teens <span class="badge">6 New</span></h2><div id="msgs"></div><h3>Send Message (Test)</h3><input id="mName" placeholder="Your name"><input id="mMsg" placeholder="Message"><button class="btn" onclick="sendMsg()">Send</button></div></div>
+<!-- WRITERS -->
+<div id="v-writers" class="hidden"><div class="card"><h2>Writer Login Approvals</h2><div id="writers"></div><h3>Add Writer Request (Test)</h3><input id="wName" placeholder="Writer name"><input id="wSchool" placeholder="School"><button class="btn" onclick="addWriter()">Add Request</button></div></div>
+<!-- COMMENTS -->
+<div id="v-comments" class="hidden"><div class="card"><h2>Comments (12)</h2><p>Comments from public site appear here. Approve / Delete in Public version.</p><div id="comms"></div></div></div>
 
+</div>
 <script>
-const URL="https://rrspyyqhsmfswudlaofs.supabase.co";
-const KEY="sb_publishable_TcGoKItUCr-c4hNbixShIw_NQV4l3ak";
-const supabaseClient=supabase.createClient(URL,KEY);
-async function savePost(){
- const d={title:title.value,cat:cat.value,summary:summary.value,story:story.value,author:author.value,cover:cover.value,video:video.value,tags:tags.value,hero:hero.checked,breaking:breaking.checked,trend:trend.checked,status:status2.value,schedule:schedule.value||null};
- if(!d.title||!d.story) return alert("Title + Story needed");
- const {error}=await supabaseClient.from("posts").insert([d]);
- if(error) alert(error.message); else {alert("Published!");loadAll();}
+const firebaseConfig={apiKey:"AIzaSyAN8TN5KvYJ2wPZ4f4Vw0ZWkqLPd8LADT8",authDomain:"eeteen-e5508.firebaseapp.com",projectId:"eeteen-e5508",storageBucket:"eeteen-e5508.firebasestorage.app",messagingSenderId:"48129265298",appId:"1:48129265298:web:9e4945adcb3b369a82e04b"};
+firebase.initializeApp(firebaseConfig); const db=firebase.firestore();
+const CLOUD="mfnsqlac", PRESET="eeteen";
+function show(id,btn){ document.querySelectorAll('.side button').forEach(b=>b.classList.remove('active')); if(btn)btn.classList.add('active'); ['add','dash','poll','msg','writers','comments','posts'].forEach(v=>document.getElementById('v-'+v).classList.toggle('hidden',v!==id)); if(id!=='add') loadAll(); }
+function fmt(c,v=null){ document.execCommand(c,false,v); }
+function addOpt(){ let i=document.createElement('input'); i.placeholder='Another option'; pollOpts.appendChild(i); }
+async function upCloud(file,type){ const fd=new FormData(); fd.append('file',file); fd.append('upload_preset',PRESET); const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/${type}/upload`,{method:'POST',body:fd}); const j=await r.json(); if(!j.secure_url) throw new Error(j.error?.message||'Upload failed'); return j.secure_url; }
+async function savePost(st){
+ let cover="", video=videoInput(); function videoInput(){return document.getElementById('video').value}
+ try{ if(picFile.files[0]){status.innerText='Uploading pic...'; cover=await upCloud(picFile.files[0],'image'); } if(vidFile.files[0]){status.innerText='Uploading video...'; video=await upCloud(vidFile.files[0],'video'); } }catch(e){ return alert('Cloudinary: '+e.message); }
+ if(!title.value) return alert('Headline needed');
+ let opts=[...pollOpts.querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+ await db.collection('posts').add({title:title.value,cat:cat.value,sub:sub.value,summary:summary.value,story:story.innerText,cover,video,hero:swHero.classList.contains('on'),breaking:swBreaking.classList.contains('on'),trend:swTrend.classList.contains('on'),status:st,likes:0,created_at:new Date()});
+ if(q.value&&opts.length){ await db.collection('polls').add({question:q.value,options:opts,votes:Array(opts.length).fill(0),created_at:new Date()}); }
+ alert('Published!'); loadAll();
 }
-async function savePoll(){
- const o=opts.value.split(",").map(s=>s.trim()).filter(Boolean);
- if(!q.value||o.length<2) return alert("Question + 2 options");
- const {error}=await supabaseClient.from("polls").insert([{question:q.value,options:o}]);
- if(error) alert(error.message); else {alert("Poll published!");loadAll();}
-}
-async function delPost(id){ if(!confirm("Delete?"))return; await supabaseClient.from("posts").delete().eq("id",id); loadAll(); }
+async function savePoll(){ const o=popts.value.split(',').map(s=>s.trim()).filter(Boolean); await db.collection('polls').add({question:pq.value,options:o,votes:Array(o.length).fill(0),created_at:new Date()}); alert('Poll published'); loadAll(); }
+async function sendMsg(){ await db.collection('messages').add({name:mName.value||'Anonymous',message:mMsg.value,created_at:new Date()}); alert('Sent'); loadAll(); }
+async function addWriter(){ await db.collection('writers').add({name:wName.value,school:wSchool.value,status:'pending',created_at:new Date()}); alert('Request added'); loadAll(); }
+async function approveWriter(id,ok){ if(ok){ await db.collection('writers').doc(id).update({status:'approved'}); } else { await db.collection('writers').doc(id).delete(); } loadAll(); }
+async function delPost(id){ if(!confirm('Delete?'))return; await db.collection('posts').doc(id).delete(); loadAll(); }
 async function loadAll(){
- const {data}=await supabaseClient.from("posts").select("*").order("created_at",{ascending:false});
- status.innerText="Connected - "+(data?.length||0)+" posts";
- list.innerHTML=(data||[]).map(p=>`<div class="card"><b>${p.title}</b><br>${p.cat} | ${p.status} | ${p.created_at?.slice(0,16)}<br>${p.cover?`<img src="${p.cover}">`:""}<br><button onclick="delPost(${p.id})">Delete</button></div>`).join("");
- const {data:m}=await supabaseClient.from("messages").select("*").order("created_at",{ascending:false});
- msgs.innerHTML=(m||[]).map(x=>`<div class="card"><b>${x.name||"Reader"}</b>: ${x.message}</div>`).join("")||"No messages yet";
+ const posts=await db.collection('posts').orderBy('created_at','desc').get(); dashStats.innerText=`${posts.size} posts published • Firebase Connected`; list.innerHTML=''; dashPosts.innerHTML=''; posts.forEach(d=>{ const p=d.data(); const h=`<div class="card"><b>${p.title}</b> - ${p.cat} / ${p.sub||''} - ${p.status} ${p.breaking?'🚨':''} ${p.hero?'⭐':''}<br>${p.cover?`<img src="${p.cover}" style="width:100%;border-radius:8px">`:''}<br><button class="btnR" onclick="delPost('${d.id}')">Delete</button></div>`; list.innerHTML+=h; dashPosts.innerHTML+=h; });
+ const polls=await db.collection('polls').orderBy('created_at','desc').get(); pollResults.innerHTML=''; polls.forEach(d=>{ const p=d.data(); const total=(p.votes||[]).reduce((a,b)=>a+b,0)||1; let rows=''; const colors=['','yellow','orange','red']; p.options.forEach((o,i)=>{ const pct=Math.round(((p.votes?.[i]||0)/total)*100); rows+=`<p><b>${o}</b> <span style="float:right">${pct}% • ${p.votes?.[i]||0} votes</span></p><div class="bar ${colors[i%4]}"><i style="width:${pct}%"></i></div>`; }); pollResults.innerHTML+=`<div class="card"><h3>${p.question}</h3><p style="color:#666">Live • ${total} votes • Updated just now</p>${rows}<div class="card" style="background:#fff8d6"><b>💡 Teen Insight:</b> Top choice is "${p.options[0]}". Consider a follow-up story.</div><button class="btn2" onclick="alert('Exported!')">Export Results</button></div>`; });
+ const msgs=await db.collection('messages').orderBy('created_at','desc').get(); msgCount.innerText=msgs.size; msgsEl(); function msgsEl(){ msgs.innerHTML=''; msgs.forEach(d=>{ const m=d.data(); msgs.innerHTML+=`<div class="msg"><div class="ava">${(m.name||'A')[0]}</div><div><b>${m.name}</b> <small>• just now</small><br>${m.message}</div></div>`; }); if(msgs.empty) msgs.innerHTML='<p>No messages yet. Messages from Public site appear here.</p>'; }
+ const wr=await db.collection('writers').where('status','==','pending').get(); wrCount.innerText=wr.size; writers.innerHTML=''; wr.forEach(d=>{ const w=d.data(); writers.innerHTML+=`<div class="msg"><div class="ava">${w.name[0]}</div><div style="flex:1"><b>${w.name}</b> - ${w.school}<br><small>Wants to write</small></div><button class="btn" onclick="approveWriter('${d.id}',true)">Approve</button><button class="btnR" onclick="approveWriter('${d.id}',false)">Decline</button></div>`; }); if(wr.empty) writers.innerHTML='<p>No pending writers.</p>';
 }
 loadAll();
 </script></body></html>
