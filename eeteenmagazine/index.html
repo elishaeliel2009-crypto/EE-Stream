@@ -1,38 +1,53 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Teen - News</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>body{font-family:system-ui;margin:0;background:#fff;color:#111}header{background:#111;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}header b{font-size:22px}header b span{color:#ff3b30}.wrap{max-width:900px;margin:auto;padding:14px}.hero img,.card img{width:100%;border-radius:12px;object-fit:cover}.hero img{height:260px}.card{border:1px solid #eee;border-radius:12px;padding:12px;margin:12px 0}.tag{background:#ff3b30;color:#fff;padding:3px 8px;border-radius:20px;font-size:12px}.break{background:#ff3b30;color:#fff;padding:8px 12px;border-radius:8px;margin:12px 0;font-weight:700}input,textarea{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:1px solid #ddd}button{background:#111;color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer}button.like{background:#ff3b30}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .card{margin:0}.grid img{height:140px}@media(max-width:600px){.grid{grid-template-columns:1fr}}.poll{background:#f6f6f6;padding:12px;border-radius:12px;margin:12px 0}</style></head><body>
-<header><b>EE <span>TEEN</span></b><span id="live">● LIVE</span></header>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Teen - News For Teens</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#f4f6f4;color:#111}
+header{background:#0a7a2e;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:8px}
+header b{font-size:24px}header b span{color:#ffcc00}header nav{display:flex;gap:14px;flex-wrap:wrap}header nav a{color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+.ticker{background:#ff3b30;color:#fff;padding:9px 12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{max-width:1200px;margin:auto;padding:14px}
+.hero{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px #0001;display:grid;grid-template-columns:1.4fr 1fr}
+.hero img{width:100%;height:100%;min-height:280px;object-fit:cover}.hero>div{padding:18px}.tag{background:#ffcc00;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column}.card img{width:100%;aspect-ratio:16/9;object-fit:cover}.card>div{padding:12px;flex:1;display:flex;flex-direction:column}.card h3{margin:8px 0;line-height:1.3}
+.btn{background:#0a7a2e;color:#fff;border:0;padding:10px 14px;border-radius:9px;font-weight:800;cursor:pointer}.btn2{background:#ffcc00;color:#111;border:0;padding:10px 14px;border-radius:9px;font-weight:800;cursor:pointer}.btnW{background:#25D366;color:#fff;border:0;padding:10px 14px;border-radius:9px;font-weight:800;cursor:pointer}
+input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
+.two{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}
+.pollBox,.msgBox{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001}.bar{height:14px;background:#eee;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:#0a7a2e}
+video{width:100%;border-radius:10px}
+footer{background:#111;color:#fff;text-align:center;padding:18px;margin-top:20px}
+/* PHONE - 1 column */
+@media(max-width:750px){ header nav{display:none} .hero{grid-template-columns:1fr} .hero img{min-height:220px} .grid{grid-template-columns:1fr} .two{grid-template-columns:1fr} header b{font-size:21px} .wrap{padding:10px} }
+/* TABLET - 2 columns */
+@media(min-width:751px) and (max-width:1020px){ .grid{grid-template-columns:repeat(2,1fr)} .two{grid-template-columns:1fr} }
+/* LAPTOP - 3 columns (default) */
+</style></head><body>
+<header><b>EE <span>TEEN</span></b><nav><a href="#">Home</a><a href="#latest">Latest</a><a href="#trend">Trending</a><a href="#poll">Poll</a><a href="#msg">Send Story</a></nav><span>🔔 <b>Live</b></span></header>
+<div class="ticker" id="ticker">🚨 EE TEEN - News For Teens • Loading breaking news...</div>
 <div class="wrap">
-<div id="breaking"></div>
 <div id="hero"></div>
-<h2>Latest</h2><div id="list" class="grid"></div>
-<h2>Trending 🔥</h2><div id="trend"></div>
-<div id="polls"></div>
-<h2>Send Us A Story / Message</h2>
-<input id="name" placeholder="Your name"><textarea id="msg" placeholder="Your message..."></textarea>
-<button onclick="sendMsg()">Send Message</button>
-<p id="msgok"></p>
+<h2 id="latest">Latest Stories</h2><div class="grid" id="list"></div>
+<div class="two">
+<div><h2 id="trend">🔥 Trending</h2><div id="trendList"></div></div>
+<div><div class="pollBox" id="poll"></div>
+<div class="msgBox" id="msg" style="margin-top:14px"><h3>💬 Send Us A Story / Message</h3><input id="mName" placeholder="Your name - e.g Nakato Grace"><input id="mSchool" placeholder="School / District - e.g Kampala"><textarea id="mMsg" placeholder="Your message / story..."></textarea><button class="btn" style="width:100%" onclick="sendMsg()">Send Message</button><p id="msgOk" style="color:green"></p><p style="font-size:13px;color:#666">Your message appears in Editor > Messages From Teens</p></div></div>
 </div>
+</div>
+<footer>EE TEEN © 2026 • Made for teens, by teens • Kampala, Uganda</footer>
 <script>
-const URL="https://rrspyyqhsmfswudlaofs.supabase.co";
-const KEY="sb_publishable_TcGoKItUCr-c4hNbixShIw_NQV4l3ak";
-const sb=supabase.createClient(URL,KEY);
-function card(p, big=false){
- return `<div class="card ${big?"hero":""}">${p.cover?`<img src="${p.cover}">`:""}<div style="margin-top:8px"><span class="tag">${p.cat||"News"}</span> ${p.breaking?"<b style='color:#ff3b30'> BREAKING</b>":""}<h2>${p.title}</h2><p>${p.summary||""}</p><p style="white-space:pre-wrap">${p.story||""}</p>${p.video?`<p><a href="${p.video}" target="_blank">▶ Watch Video</a></p>`:""}<small>By ${p.author||"EE Teen"} • ${new Date(p.created_at).toLocaleString()}</small><br><br><button class="like" onclick="like(${p.id},${p.likes||0})">❤️ ${p.likes||0} Like</button></div></div>`;
-}
-async function like(id,cur){ await sb.from("posts").update({likes:cur+1}).eq("id",id); load(); }
-async function sendMsg(){ if(!msg.value) return alert("Write message"); const {error}=await sb.from("messages").insert([{name:name.value||"Reader",message:msg.value}]); if(error) alert(error.message); else {msgok.innerText="Sent! Thank you."; msg.value="";} }
+const firebaseConfig={apiKey:"AIzaSyAN8TN5KvYJ2wPZ4f4Vw0ZWkqLPd8LADT8",authDomain:"eeteen-e5508.firebaseapp.com",projectId:"eeteen-e5508",storageBucket:"eeteen-e5508.firebasestorage.app",messagingSenderId:"48129265298",appId:"1:48129265298:web:9e4945adcb3b369a82e04b"};
+firebase.initializeApp(firebaseConfig); const db=firebase.firestore();
+function card(p){ const isYT=p.video&&p.video.includes('youtube'); const isTik=p.video&&p.video.includes('tiktok'); let media=''; if(p.cover) media=`<img src="${p.cover}">`; let vid=''; if(p.video){ if(!isYT&&!isTik) vid=`<video controls src="${p.video}"></video>`; else vid=`<p><a href="${p.video}" target="_blank">▶ Watch Video</a></p>`; } return `<div class="card">${media}<div><span class="tag">${p.cat||'News'} • ${p.sub||''}</span> ${p.breaking?'<b style="color:#ff3b30"> 🚨 BREAKING</b>':''}<h3>${p.title}</h3><p>${p.summary||''}</p><p style="white-space:pre-wrap;font-size:14px;color:#333">${p.story||''}</p>${vid}<small>By ${p.author||'EE Teen'} • ${p.created_at?.toDate?new Date(p.created_at.toDate()).toLocaleString():''}</small><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" onclick="like('${p.id}',${p.likes||0})">❤️ ${p.likes||0}</button><button class="btnW" onclick="share('${p.title}')">Share WhatsApp</button></div></div></div>`; }
+function share(t){ window.open('https://wa.me/?text='+encodeURIComponent(t+' - EE Teen')); }
+async function like(id,cur){ await db.collection('posts').doc(id).update({likes:cur+1}); load(); }
+async function sendMsg(){ if(!mMsg.value) return alert('Write message'); await db.collection('messages').add({name:mName.value||'Anonymous',school:mSchool.value||'',message:mMsg.value,created_at:new Date()}); msgOk.innerText='Sent! Thank you.'; mMsg.value=''; }
+async function vote(pollId,idx,opts,votes){ let v=[...(votes||[])]; while(v.length<opts.length) v.push(0); v[idx]=(v[idx]||0)+1; await db.collection('polls').doc(pollId).update({votes:v}); alert('Vote counted!'); load(); }
 async function load(){
- const {data}=await sb.from("posts").select("*").eq("status","published").order("created_at",{ascending:false});
- if(!data) return;
- const br=data.filter(p=>p.breaking);
- breaking.innerHTML=br.map(p=>`<div class="break">🚨 BREAKING: ${p.title}</div>`).join("");
- const h=data.find(p=>p.hero)||data[0];
- hero.innerHTML=h?card(h,true):"";
- const rest=data.filter(p=>p.id!==h?.id);
- list.innerHTML=rest.map(p=>card(p)).join("")||"<p>No posts yet. Check back soon.</p>";
- trend.innerHTML=data.filter(p=>p.trend).map(p=>card(p)).join("")||"<p>No trending yet.</p>";
- const {data:pl}=await sb.from("polls").select("*").order("created_at",{ascending:false}).limit(1);
- if(pl&&pl[0]) polls.innerHTML=`<div class="poll"><h3>🗳️ POLL: ${pl[0].question}</h3>${pl[0].options.map(o=>`<button style="margin:4px" onclick="vote(${pl[0].id})">${o}</button>`).join("")}<br><small>${pl[0].votes} votes</small></div>`;
+ const s=await db.collection('posts').where('status','==','published').orderBy('created_at','desc').get(); const data=[]; s.forEach(d=>data.push({id:d.id,...d.data()}));
+ const br=data.filter(p=>p.breaking); ticker.innerText=br.length? '🚨 BREAKING: '+br.map(p=>p.title).join(' • '):'🚨 EE TEEN - News For Teens • Latest stories for teens in Uganda';
+ const h=data.find(p=>p.hero)||data[0]; hero.innerHTML=h?`<div class="hero"><img src="${h.cover||'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1000'}"><div><span class="tag">${h.cat||'News'} • ${h.sub||''}</span><h1 style="line-height:1.2">${h.title}</h1><p>${h.summary||''}</p><p style="white-space:pre-wrap">${h.story||''}</p>${h.video?`<p><a href="${h.video}" target="_blank">▶ Watch Video</a></p>`:''}<button class="btn" onclick="like('${h.id}',${h.likes||0})">❤️ ${h.likes||0} Like</button> <button class="btn2" onclick="share('${h.title}')">Share WhatsApp</button></div></div>`:'<div class="card" style="padding:20px">No posts yet. Check back soon.</div>';
+ const rest=data.filter(p=>p.id!==h?.id); list.innerHTML=rest.map(p=>card(p)).join('')||'<p>No more stories yet.</p>';
+ trendList.innerHTML=data.filter(p=>p.trend).map(p=>card(p)).join('')||'<p>No trending yet.</p>';
+ const pl=await db.collection('polls').orderBy('created_at','desc').limit(1).get(); poll.innerHTML=''; pl.forEach(d=>{ const p=d.data(); const total=(p.votes||[]).reduce((a,b)=>a+b,0)||1; let rows=''; p.options.forEach((o,i)=>{ const pct=Math.round(((p.votes?.[i]||0)/total)*100); rows+=`<button class="btn2" style="width:100%;margin:4px 0" onclick="vote('${d.id}',${i},${JSON.stringify(p.options)},${JSON.stringify(p.votes||[])})">${o} - ${pct}%</button><div class="bar"><i style="width:${pct}%"></i></div>`; }); poll.innerHTML=`<h3>🗳️ Opinion Poll</h3><b>${p.question}</b><p style="color:#666;font-size:13px">Live • ${total} votes • Ages 13-19</p>${rows}<div style="background:#fff8d6;padding:10px;border-radius:10px;margin-top:10px"><b>💡 Teen Insight:</b> Top choice matters most to teens right now.</div>`; });
 }
-async function vote(id){ const {data}=await sb.from("polls").select("votes").eq("id",id).single(); await sb.from("polls").update({votes:(data?.votes||0)+1}).eq("id",id); alert("Vote counted!"); load(); }
 load(); setInterval(load,15000);
 </script></body></html>
