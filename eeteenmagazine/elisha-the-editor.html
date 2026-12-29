@@ -47,7 +47,7 @@
 <script>
 const firebaseConfig={apiKey:"AIzaSyAN8TN5KvYJ2wPZ4f4Vw0ZWkqLPd8LADT8",authDomain:"eeteen-e5508.firebaseapp.com",projectId:"eeteen-e5508",storageBucket:"eeteen-e5508.firebasestorage.app",messagingSenderId:"48129265298",appId:"1:48129265298:web:9e4945adcb3b369a82e04b"};
 firebase.initializeApp(firebaseConfig); const db=firebase.firestore();
-const CLOUD="mfnsqlac", PRESET="eeteen";
+const CLOUD="mfnsq1ac", PRESET="eeteen";
 function show(id,btn){ document.querySelectorAll('.side button').forEach(b=>b.classList.remove('active')); if(btn)btn.classList.add('active'); ['add','dash','poll','msg','writers','comments','posts'].forEach(v=>document.getElementById('v-'+v).classList.toggle('hidden',v!==id)); if(id!=='add') loadAll(); }
 function fmt(c,v=null){ document.execCommand(c,false,v); }
 function addOpt(){ let i=document.createElement('input'); i.placeholder='Another option'; pollOpts.appendChild(i); }
