@@ -1,29 +1,64 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EE Teen Mobicast</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#0f0f1a;color:white}
-.top{background:linear-gradient(90deg,#ff2e63,#8b00ff,#00d2ff);padding:12px;text-align:center;font-weight:900}
-.hero{padding:24px 16px;text-align:center}.hero h1{font-size:32px}.hero h1 span{color:#ffde59}
-.section{padding:16px;max-width:800px;margin:auto}.card{background:#1c1c2e;border:1px solid #333;border-radius:16px;padding:16px;margin-bottom:12px}
-.video-box{background:#000;border-radius:16px;aspect-ratio:16/9;overflow:hidden}.video-box iframe{width:100%;height:100%;border:0}
-.btn{display:inline-block;background:#25D366;color:#fff;padding:12px 18px;border-radius:999px;font-weight:900;text-decoration:none;margin-top:10px}
-</style></head><body>
-<div class="top">🔴 EE TEEN MOBICAST • BY TEENS, FOR TEENS</div>
-<div class="hero"><h1>EE TEEN<br><span>MOBICAST</span></h1><p>Real talk. Real talent. Real Kampala.</p></div>
-<div class="section"><div class="card">
-<h3 id="epTitle">▶ Now Playing</h3>
-<div class="video-box"><iframe id="player" src="" allowfullscreen></iframe></div>
-<p id="msg" style="margin-top:10px;color:#ccc">Loading episode...</p>
-<a class="btn" href="https://wa.me/256789698042?text=I%20want%20to%20join%20Mobicast">💬 Join Mobicast</a>
-</div></div>
-<script>
-// Read ?v=VIDEO_ID from link
-let params = new URLSearchParams(window.location.search);
-let id = params.get("v");
-if(id){
-  document.getElementById("player").src = "https://www.youtube.com/embed/" + id;
-  document.getElementById("msg").innerText = "Enjoy the episode! Share to your Status.";
-} else {
-  document.getElementById("msg").innerText = "New episode coming soon. Check back Friday!";
-}
-</script></body></html>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+  body{background:#0f0f1a;color:white}
+  .top{background:linear-gradient(90deg,#ff2e63,#8b00ff,#00d2ff);padding:12px;text-align:center;font-weight:900;font-size:14px}
+  .hero{padding:24px 16px;text-align:center}
+  .hero h1{font-size:34px;line-height:1.1}.hero h1 span{color:#ffde59}
+  .hero p{color:#ddd;margin-top:8px;font-size:15px}
+  .section{padding:16px;max-width:900px;margin:auto}
+  .card{background:#1c1c2e;border:1px solid #333;border-radius:16px;padding:16px;margin-bottom:14px}
+  .card h3{margin-bottom:6px}.card p{color:#ccc;font-size:14px;line-height:1.5}
+  .video-box{background:#000;border-radius:16px;overflow:hidden;aspect-ratio:16/9}
+  .video-box iframe{width:100%;height:100%;border:0}
+  .btn{display:inline-block;background:#25D366;color:#fff;padding:12px 18px;border-radius:999px;font-weight:900;text-decoration:none;margin-top:10px}
+  .tag{display:inline-block;background:#ffde59;color:#000;font-size:11px;font-weight:900;padding:4px 8px;border-radius:999px;margin-bottom:8px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:500px){.grid{grid-template-columns:1fr}}
+  .footer{text-align:center;padding:20px;color:#888;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="top">🔴 EE TEEN MOBICAST • NEW EPISODE EVERY FRIDAY</div>
+
+<div class="hero">
+  <h1>EE TEEN<br><span>MOBICAST</span></h1>
+  <p>By Teens, For Teens.<br>All episodes in one place | All at your comfort.</p>
+  <a class="btn" href="https://wa.me/256700000000?text=Hi!%20I%20want%20to%20join%20Mobicast">💬 Join Mobicast</a>
+</div>
+
+<div class="section">
+  <div class="card">
+    <span class="tag">▶ ALL EPISODES • AUTO UPDATES</span>
+    <h3>Watch Mobicast</h3>
+    <!-- 👇 REPLACE YOUR_PLAYLIST_ID BELOW ONLY ONCE -->
+    <div class="video-box">
+      <iframe src="https://www.youtube.com/embed/videoseries?list=YOUR_PLAYLIST_ID" allowfullscreen></iframe>
+    </div>
+    <p style="margin-top:10px">Latest episode plays first. Tap the playlist icon (top-right of video) to see all episodes. Don't miss out every Friday for new episodes • All added By EE Mobi. </p>
+  </div>
+
+  <h2 style="margin:10px 0">🎬 Inside Mobicast</h2>
+  <div class="grid">
+    <div class="card"><h3>🗣️ Teen Talk</h3><p>Phone vs Books. Pressure. Real talk, no lectures.</p></div>
+    <div class="card"><h3>🎤 Talent 2 Mins</h3><p>Singing, rap, poetry, drawing, football trick.</p></div>
+    <div class="card"><h3>🎮 Challenge</h3><p>Rolex, Luganda proverbs, Kampala quiz. Winner gets shoutout.</p></div>
+    <div class="card"><h3>💛 Shoutouts</h3><p>Birthday or big win? We shout you out. Send WhatsApp.</p></div>
+  </div>
+
+  <div class="card" style="border-color:#25D366">
+    <h3>🎤 Want To Be On Mobicast?</h3>
+    <p>Parent must say YES on WhatsApp first. First name only. No school name + full name together.</p>
+    <a class="btn" href="https://wa.me/256700000000?text=Hi!%20I%20want%20to%20join%20Mobicast">Apply On WhatsApp →</a>
+  </div>
+</div>
+
+<div class="footer">EE TEEN MOBICAST • A product of EE Ventures • Kampala</div>
+</body>
+</html>
