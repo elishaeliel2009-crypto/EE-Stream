@@ -1,63 +1,115 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EE Teen Mobicast</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-  body{background:#0f0f1a;color:white}
-  .top{background:linear-gradient(90deg,#ff2e63,#8b00ff,#00d2ff);padding:12px;text-align:center;font-weight:900;font-size:14px}
-  .hero{padding:24px 16px;text-align:center}
-  .hero h1{font-size:34px;line-height:1.1}.hero h1 span{color:#ffde59}
-  .hero p{color:#ddd;margin-top:8px;font-size:15px}
-  .section{padding:16px;max-width:900px;margin:auto}
-  .card{background:#1c1c2e;border:1px solid #333;border-radius:16px;padding:16px;margin-bottom:14px}
-  .card h3{margin-bottom:6px}.card p{color:#ccc;font-size:14px;line-height:1.5}
-  .video-box{background:#000;border-radius:16px;overflow:hidden;aspect-ratio:16/9}
-  .video-box iframe{width:100%;height:100%;border:0}
-  .btn{display:inline-block;background:#25D366;color:#fff;padding:12px 18px;border-radius:999px;font-weight:900;text-decoration:none;margin-top:10px}
-  .tag{display:inline-block;background:#ffde59;color:#000;font-size:11px;font-weight:900;padding:4px 8px;border-radius:999px;margin-bottom:8px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media(max-width:500px){.grid{grid-template-columns:1fr}}
-  .footer{text-align:center;padding:20px;color:#888;font-size:12px}
-</style>
-</head>
-<body>
-
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Teen Mobicast</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0f0f1a;color:#fff}
+.top{background:linear-gradient(90deg,#ff2e63,#8b00ff,#00d2ff);padding:10px;text-align:center;font-weight:900;font-size:13px}
+.hero{padding:22px 14px;text-align:center}.hero h1{font-size:34px;line-height:1;margin:0}.hero h1 span{color:#ffde59}.hero p{color:#ddd;font-size:14px}
+.wrap{max-width:900px;margin:auto;padding:0 14px 20px}
+.card{background:#1c1c2e;border:1px solid #333;border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer}
+.card h3{margin:4px 0}.card p{color:#ccc;font-size:14px;line-height:1.5;margin:4px 0}
+.btn{display:inline-block;background:#25D366;color:#fff;padding:11px 16px;border-radius:999px;font-weight:900;text-decoration:none;font-size:14px}
+.tag{display:inline-block;background:#ffde59;color:#000;font-size:11px;font-weight:900;padding:4px 8px;border-radius:999px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:90}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;background:#151524;border-radius:20px 20px 0 0;z-index:100;transform:translateY(100%);transition:.3s;overflow-y:auto}
+#sheet.open{transform:translateY(0)}#overlay.open{display:block}
+.sheetPad{padding:14px;padding-bottom:30px}.vidBox{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}.vidBox iframe{width:100%;height:100%;border:0}
+.vItem{display:flex;gap:10px;background:#1e1e30;border:1px solid #333;border-radius:12px;padding:8px;margin-top:8px;cursor:pointer;align-items:center}
+.vItem.active{border-color:#ffde59}.vItem img{width:110px;height:62px;object-fit:cover;border-radius:8px;background:#000}.vItem b{font-size:13px;line-height:1.3}.vItem span{font-size:11px;color:#aaa}
+.bday{background:linear-gradient(135deg,#ff2e63,#ff9a00);border-radius:14px;padding:14px;margin-bottom:10px}
+input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #333;background:#1e1e30;color:#fff;border-radius:10px}
+.smallBtn{background:#333;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer}
+</style></head><body>
 <div class="top">🔴 EE TEEN MOBICAST • NEW EPISODE EVERY FRIDAY</div>
+<div class="hero"><h1>EE TEEN<br><span>MOBICAST</span></h1><p>By Teens, For Teens.<br>Tap a show. Watch inside here. No YouTube jumping.</p><a href="index.html" style="color:#ffde59;font-size:13px">← Back to EE Teen</a></div>
 
-<div class="hero">
-  <h1>EE TEEN<br><span>MOBICAST</span></h1>
-  <p>By Teens, For Teens.<br>All episodes in one place | In your comfort.</p>
-  <a class="btn" href="https://wa.me/256789698042?text=Hi!%20I%20want%20to%20join%20Mobicast">💬 Join Mobicast • To have you on the big teen screen.</a>
+<div class="wrap">
+<div class="card" onclick="openShow('teenTalk')"><span class="tag">▶ TAP TO WATCH</span><h3>🗣️ Teen Talk</h3><p>Phone vs Books. Pressure. Real talk, no lectures.</p><b style="color:#ffde59">Watch Episodes →</b></div>
+<div class="grid">
+<div class="card" onclick="openShow('talent')"><span class="tag">▶ TAP TO WATCH</span><h3>🎤 Talent 2 Mins</h3><p>Singing, rap, poetry, drawing, football trick.</p><b style="color:#ffde59">Watch →</b></div>
+<div class="card" onclick="openShow('challenge')"><span class="tag">▶ TAP TO WATCH</span><h3>🎮 Challenge</h3><p>Rolex, Luganda proverbs, Kampala quiz.</p><b style="color:#ffde59">Watch →</b></div>
 </div>
-
-<div class="section">
-  <div class="card">
-    <span class="tag">▶ ALL EPISODES • AUTO UPDATES</span>
-    <h3>Watch Mobicast</h3>
-    <div class="video-box">
-      <iframe src="https://www.youtube.com/embed/videoseries?list=PLL4VuwJ_7gkg" allowfullscreen></iframe>
-    </div>
-    <p style="margin-top:10px">Latest episode plays first. Tap the playlist icon (top-right of video) to see all episodes. Don't miss out on our monthly new episodes, this one is hot, always on the last Friday of the month.</p>
-  </div>
-
-  <h2 style="margin:10px 0">🎬 Inside Mobicast</h2>
-  <div class="grid">
-    <div class="card"><h3>🗣️ Teen Talk</h3><p>Phone vs Books. Pressure. Real talk, no lectures.</p></div>
-    <div class="card"><h3>🎤 Talent 2 Mins</h3><p>Singing, rap, poetry, drawing, football trick.</p></div>
-    <div class="card"><h3>🎮 Challenge</h3><p>Rolex, Luganda proverbs, Kampala quiz. Winner gets shoutout.</p></div>
-    <div class="card"><h3>💛 Shoutouts</h3><p>Birthday or big win? We shout you out. Send WhatsApp.</p></div>
-  </div>
-
-  <div class="card" style="border-color:#25D366">
-    <h3>🎤 Want To Be On Mobicast?</h3>
-    <p>Parent must say YES on WhatsApp first. First name only. No school name + full name together.</p>
-    <a class="btn" href="https://wa.me/256789698042?text=Hi!%20I%20want%20to%20join%20Mobicast">Apply On WhatsApp →</a>
-  </div>
+<div class="card" style="border-color:#ffde59"><span class="tag">🎂 BIRTHDAYS + VIDEOS</span><h3>💛 Shoutouts</h3><p>Real birthdays added by EE Teen. Tap to see who is celebrating + shoutout videos.</p>
+<div id="bdayPreview"><p style="color:#aaa">Loading birthdays...</p></div>
+<button class="smallBtn" onclick="event.stopPropagation();openShow('shoutouts')">See All Shoutouts →</button>
+<button class="smallBtn" onclick="event.stopPropagation();askPin()" style="background:#ff2e63">+ Add Birthday (Admin)</button>
 </div>
+<div class="card" style="text-align:center"><h3>🎤 Want To Be On Mobicast?</h3><p>Parent must say YES on WhatsApp first. First name only.</p><a class="btn" href="https://wa.me/256700000000?text=Hi!%20I%20want%20to%20join%20Mobicast">Apply On WhatsApp →</a></div>
+</div>
+<div style="text-align:center;color:#888;font-size:12px;padding:10px">EE TEEN MOBICAST • EE Ventures • Kampala</div>
 
-<div class="footer">EE TEEN MOBICAST • EE Ventures • Kampala</div>
-</body>
-</html>
+<div id="overlay" onclick="closeSheet()"></div>
+<div id="sheet"><div class="sheetPad"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="sheetTitle" style="margin:0">Show</h2><button class="smallBtn" onclick="closeSheet()">✕ Close</button></div><div id="sheetBody" style="margin-top:12px"></div></div></div>
+
+<div id="bdayAdmin" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center;padding:16px"><div style="background:#1c1c2e;width:100%;max-width:420px;border-radius:16px;padding:18px"><h3>🎂 Add Birthday Shoutout</h3><input id="bdName" placeholder="First Name only e.g Sarah"><input id="bdDate" type="date"><textarea id="bdMsg" placeholder="Message e.g Happy 14th! We love your singing"></textarea><button class="btn" style="width:100%;background:#ff2e63" onclick="saveBirthday()">Save Birthday →</button><button class="smallBtn" style="width:100%;margin-top:8px" onclick="closeBdayAdmin()">Cancel</button><p id="bdOk" style="color:#7CFF8A"></p></div></div>
+
+<script>
+// ===== YOUR PLAYLISTS - YOU NEVER TOUCH THIS AGAIN =====
+const SHOWS={
+ teenTalk:{title:"🗣️ Teen Talk",playlist:"PLIv9L_loeKsM",desc:"Real talk, no lectures."},
+ talent:{title:"🎤 Talent 2 Mins",playlist:"PLL0yYVELBdmE",desc:"Singing, rap, poetry, drawing."},
+ challenge:{title:"🎮 Challenge",playlist:"PLV469_cqAr1U",desc:"Rolex, proverbs, Kampala quiz."},
+ shoutouts:{title:"💛 Shoutouts",playlist:"PLL4VuwJ_7gkg",desc:"Birthday + shoutout videos."}
+};
+const ADMIN_PIN="@Redemptor2009";
+const firebaseConfig={apiKey:"AIzaSyAN8TN5KvYJ2wPZ4f4Vw0ZWkqLPd8LADT8",authDomain:"eeteen-e5508.firebaseapp.com",projectId:"eeteen-e5508",storageBucket:"eeteen-e5508.firebasestorage.app",messagingSenderId:"48129265298",appId:"1:48129265298:web:9e4945adcb3b369a82e04b"};
+firebase.initializeApp(firebaseConfig); const db=firebase.firestore();
+
+// ===== AUTO LOAD FROM YOUTUBE - NO PASTING =====
+async function getVideosFromYouTube(playlistId){
+ try{
+  // YouTube gives us a free feed of your playlist - we read it, no API key
+  let url="https://www.youtube.com/feeds/videos.xml?playlist_id="+playlistId;
+  let res=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url));
+  let text=await res.text();
+  let xml=new DOMParser().parseFromString(text,"text/xml");
+  let entries=[...xml.querySelectorAll("entry")];
+  return entries.map(e=>{
+    let id=e.querySelector("videoId")?.textContent||"";
+    let title=e.querySelector("title")?.textContent||"Untitled";
+    return {id, title};
+  }).filter(v=>v.id);
+ }catch(e){ return []; }
+}
+
+async function openShow(key){
+ let s=SHOWS[key]; sheetTitle.innerText=s.title;
+ sheetBody.innerHTML=`<p style="color:#aaa">Loading episodes from YouTube...</p>`;
+ sheet.classList.add('open'); overlay.classList.add('open');
+ let list=await getVideosFromYouTube(s.playlist);
+ let html='';
+ if(key==='shoutouts'){ html+=`<div id="sheetBdays"></div>`; loadBirthdays('sheetBdays'); }
+ if(list.length>0){
+   html+=`<div class="vidBox"><iframe id="mainPlayer" src="https://www.youtube.com/embed/${list[0].id}?rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div><p style="color:#aaa;font-size:13px">${s.desc} • ${list.length} episodes</p><h3>📺 Episodes - Scroll, tap to watch here</h3>`;
+   html+=list.map((v,i)=>`<div class="vItem ${i===0?'active':''}" onclick="playVideo('${v.id}',this)"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg"><div><b>${v.title}</b><br><span>Tap to play • Stays in Mobicast</span></div></div>`).join('');
+ } else {
+   html+=`<div class="vidBox"><iframe src="https://www.youtube.com/embed/videoseries?list=${s.playlist}&rel=0" allowfullscreen></iframe></div><p style="color:#ffde59;font-size:13px">No videos in this playlist yet. Add a video on YouTube to this playlist, then refresh here.</p>`;
+ }
+ html+=`<a href="https://www.youtube.com/playlist?list=${s.playlist}" target="_blank" style="display:block;text-align:center;color:#aaa;font-size:13px;margin-top:14px">Open full playlist on YouTube → (optional)</a>`;
+ sheetBody.innerHTML=html;
+}
+function playVideo(id,el){
+ document.getElementById('mainPlayer').src=`https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+ document.querySelectorAll('.vItem').forEach(e=>e.classList.remove('active')); if(el) el.classList.add('active');
+ document.querySelector('.vidBox').scrollIntoView({behavior:'smooth'});
+}
+function closeSheet(){ sheet.classList.remove('open'); overlay.classList.remove('open'); sheetBody.innerHTML=''; }
+
+// ===== BIRTHDAYS - ONLY THING YOU ADD IN MOBICAST =====
+function askPin(){ let p=prompt("Enter Admin PIN:"); if(p===ADMIN_PIN){ document.getElementById('bdayAdmin').style.display='flex'; } else if(p!==null){ alert("Wrong PIN"); } }
+function closeBdayAdmin(){ document.getElementById('bdayAdmin').style.display='none'; }
+async function saveBirthday(){
+ if(!bdName.value||!bdDate.value) return alert("Name + Date needed");
+ await db.collection('shoutouts').add({name:bdName.value, date:bdDate.value, msg:bdMsg.value, created_at:new Date()});
+ bdOk.innerText="Saved! It will show on Mobicast."; bdName.value=''; bdMsg.value=''; loadBirthdays('bdayPreview'); setTimeout(closeBdayAdmin,1000);
+}
+async function loadBirthdays(target){
+ try{
+  let s=await db.collection('shoutouts').orderBy('date','asc').get();
+  let today=new Date().toISOString().slice(0,10);
+  let html=''; let count=0;
+  s.forEach(d=>{ let b=d.data(); if(b.date>=today){ count++; html+=`<div class="bday"><b>🎂 Happy Birthday ${b.name}!</b><br><span style="font-size:13px">${b.date} • ${b.msg||''}</span></div>`; } });
+  let el=document.getElementById(target); if(el) el.innerHTML= count? html : '<p style="color:#aaa">No upcoming birthdays yet.</p>';
+ }catch(e){ let el=document.getElementById(target); if(el) el.innerHTML='<p style="color:#aaa">Birthdays coming soon.</p>'; }
+}
+loadBirthdays('bdayPreview');
+</script></body></html>
