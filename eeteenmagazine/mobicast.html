@@ -3,6 +3,13 @@
   *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
   body{background:#0f0f1a;color:white}
   .top{background:linear-gradient(90deg,#ff2e63,#8b00ff,#00d2ff);padding:12px;text-align:center;font-weight:900;font-size:14px}
+  /* === ADDED 1: MARQUEE === */
+  .marqueeWrap{background:#ffde59;color:#000;overflow:hidden;white-space:nowrap;padding:6px 0;border-bottom:2px solid #000}
+  .marqueeTrack{display:inline-block;animation:scroll 22s linear infinite;will-change:transform}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .mqItem{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:3px 10px 3px 3px;margin-right:10px;font-size:13px;font-weight:800;cursor:pointer}
+  .mqItem img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+  .mqItem span{width:26px;height:26px;border-radius:50%;background:#ff2e63;display:flex;align-items:center;justify-content:center;font-size:14px}
   .hero{padding:24px 16px;text-align:center}
   .hero h1{font-size:34px;line-height:1.1}.hero h1 span{color:#ffde59}
   .hero p{color:#ddd;margin-top:8px;font-size:15px}
@@ -23,14 +30,24 @@
   .sheetPad{padding:14px;padding-bottom:30px}
   .vItem{display:flex;gap:10px;background:#1e1e30;border:1px solid #333;border-radius:12px;padding:8px;margin-top:8px;cursor:pointer;align-items:center}
   .vItem.active{border-color:#ffde59}.vItem img{width:110px;height:62px;object-fit:cover;border-radius:8px;background:#000}.vItem b{font-size:13px;line-height:1.3}.vItem span{font-size:11px;color:#aaa}
-  .bday{background:linear-gradient(135deg,#ff2e63,#ff9a00);border-radius:14px;padding:14px;margin-bottom:10px;color:#fff}
+  /* === ADDED 2: BDAY WITH PHOTO === */
+  .bday{background:linear-gradient(135deg,#ff2e63,#ff9a00);border-radius:14px;padding:14px;margin-bottom:10px;color:#fff;display:flex;gap:10px;align-items:flex-start}
+  .bday img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #fff;flex-shrink:0}
+  .bday .noPic{width:58px;height:58px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+  .wish{background:#fff;color:#000;border-radius:12px;padding:10px;margin-top:8px;font-size:13px}
+  .pending{background:#fff3cd;color:#000;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;border:1px dashed #ff9a00}
   input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #333;background:#1e1e30;color:#fff;border-radius:10px}
   .smallBtn{background:#333;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer}
+  .delBtn{background:#000;color:#fff;border:0;padding:5px 10px;border-radius:999px;font-size:11px;cursor:pointer}
+  .fileLabel{display:block;background:#333;text-align:center;padding:11px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head><body>
 
 <div class="top">🔴 EE TEEN MOBICAST • NEW EPISODE EVERY FRIDAY</div>
+
+<!-- === ADDED: MARQUEE WITH PHOTO === -->
+<div class="marqueeWrap"><div class="marqueeTrack" id="marqueeTrack"><span style="padding:0 10px">💛 Loading birthdays...</span></div></div>
 
 <div class="hero">
   <h1>EE TEEN<br><span>MOBICAST</span></h1>
@@ -70,7 +87,13 @@
 <div id="overlay" onclick="closeSheet()"></div>
 <div id="sheet"><div class="sheetPad"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="sheetTitle" style="margin:0">Show</h2><button class="smallBtn" onclick="closeSheet()">✕ Close</button></div><div id="sheetBody" style="margin-top:12px"></div></div></div>
 
-<div id="bdayAdmin" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center;padding:16px"><div style="background:#1c1c2e;width:100%;max-width:420px;border-radius:16px;padding:18px"><h3>🎂 Add Birthday Shoutout</h3><input id="bdName" placeholder="First Name only e.g Sarah"><input id="bdDate" type="date"><textarea id="bdMsg" placeholder="Message e.g Happy 14th!"></textarea><button class="btn" style="width:100%;background:#ff2e63" onclick="saveBirthday()">Save Birthday →</button><button class="smallBtn" style="width:100%;margin-top:8px" onclick="closeBdayAdmin()">Cancel</button><p id="bdOk" style="color:#7CFF8A"></p></div></div>
+<div id="bdayAdmin" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center;padding:16px"><div style="background:#1c1c2e;width:100%;max-width:420px;border-radius:16px;padding:18px;max-height:90vh;overflow:auto"><h3>🎂 Add Birthday Shoutout</h3><input id="bdName" placeholder="First Name only e.g Sarah"><input id="bdDate" type="date"><textarea id="bdMsg" placeholder="Message e.g Happy 14th!"></textarea>
+<!-- === ADDED: PHOTO OPTIONAL === -->
+<label class="fileLabel">📷 Add Photo - Optional<input type="file" id="bdPic" accept="image/*" style="display:none" onchange="previewPic(this)"></label><div id="picPreview" style="text-align:center;margin:6px"></div>
+<button class="btn" style="width:100%;background:#ff2e63" onclick="saveBirthday()">Save Birthday →</button><button class="smallBtn" style="width:100%;margin-top:8px" onclick="closeBdayAdmin()">Cancel</button><p id="bdOk" style="color:#7CFF8A"></p></div></div>
+
+<!-- === ADDED: SEND WISH POPUP === -->
+<div id="wishBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center;padding:16px"><div style="background:#1c1c2e;width:100%;max-width:420px;border-radius:16px;padding:18px"><h3 id="wishTitle">💌 Send a Wish</h3><input id="wishName" placeholder="Your first name"><textarea id="wishMsg" placeholder="Write a nice wish..."></textarea><button class="btn" style="width:100%" onclick="sendWish()">Send Wish →</button><button class="smallBtn" style="width:100%;margin-top:8px" onclick="closeWish()">Cancel</button><p id="wishOk" style="color:#7CFF8A"></p><p style="font-size:11px;color:#aaa">Your wish will show after EE Teen approves it.</p></div></div>
 
 <script>
 const SHOWS={
@@ -81,8 +104,13 @@ const SHOWS={
  shoutouts:{title:"💛 Shoutouts",playlist:"PLL4VuwJ_7gkg"}
 };
 const ADMIN_PIN="@Redemptor2009";
+let isAdmin=false; let currentWishBday=null; let tempPic=""; let allBirthdays=[];
 const firebaseConfig={apiKey:"AIzaSyAN8TN5KvYJ2wPZ4f4Vw0ZWkqLPd8LADT8",authDomain:"eeteen-e5508.firebaseapp.com",projectId:"eeteen-e5508",storageBucket:"eeteen-e5508.firebasestorage.app",messagingSenderId:"48129265298",appId:"1:48129265298:web:9e4945adcb3b369a82e04b"};
 firebase.initializeApp(firebaseConfig); const db=firebase.firestore();
+
+// === ADDED: PHOTO COMPRESS ===
+function previewPic(input){ let f=input.files[0]; if(!f) return; let r=new FileReader(); r.onload=e=>{ let img=new Image(); img.onload=()=>{ let c=document.createElement('canvas'); let max=400; let w=img.width,h=img.height; if(w>h){if(w>max){h=h*max/w;w=max}}else{if(h>max){w=w*max/h;h=max}} c.width=w;c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); tempPic=c.toDataURL('image/jpeg',0.7); document.getElementById('picPreview').innerHTML=`<img src="${tempPic}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #ffde59">`; }; img.src=e.target.result; }; r.readAsDataURL(f); }
+
 async function getVideosFromYouTube(playlistId){
  try{
   let url="https://www.youtube.com/feeds/videos.xml?playlist_id="+playlistId;
@@ -99,7 +127,7 @@ async function openShow(key){
  sheet.classList.add('open'); overlay.classList.add('open');
  let list=await getVideosFromYouTube(s.playlist);
  let html='';
- if(key==='shoutouts'){ html+=`<div id="sheetBdays"></div>`; loadBirthdays('sheetBdays'); }
+ if(key==='shoutouts'){ html+=`<div id="sheetBdays"></div>`; renderBirthdays('sheetBdays'); }
  if(list.length>0){
    html+=`<div class="video-box"><iframe id="mainPlayer" src="https://www.youtube.com/embed/${list[0].id}?rel=0" allowfullscreen></iframe></div><h3 style="margin-top:12px">📺 Episodes - Scroll, tap to watch here</h3>`;
    html+=list.map((v,i)=>`<div class="vItem ${i===0?'active':''}" onclick="playVideo('${v.id}',this)"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg"><div><b>${v.title}</b><br><span>Tap to play • Stays in Mobicast</span></div></div>`).join('');
@@ -111,9 +139,37 @@ async function openShow(key){
 }
 function playVideo(id,el){ document.getElementById('mainPlayer').src=`https://www.youtube.com/embed/${id}?autoplay=1&rel=0`; document.querySelectorAll('.vItem').forEach(e=>e.classList.remove('active')); if(el) el.classList.add('active'); }
 function closeSheet(){ sheet.classList.remove('open'); overlay.classList.remove('open'); sheetBody.innerHTML=''; }
-function askPin(){ let p=prompt("Enter Admin PIN:"); if(p===ADMIN_PIN){ document.getElementById('bdayAdmin').style.display='flex'; } else if(p!==null){ alert("Wrong PIN"); } }
-function closeBdayAdmin(){ document.getElementById('bdayAdmin').style.display='none'; }
-async function saveBirthday(){ if(!bdName.value||!bdDate.value) return alert("Name + Date needed"); await db.collection('shoutouts').add({name:bdName.value,date:bdDate.value,msg:bdMsg.value,created_at:new Date()}); bdOk.innerText="Saved!"; bdName.value=''; bdMsg.value=''; loadBirthdays('bdayPreview'); setTimeout(closeBdayAdmin,1000); }
-async function loadBirthdays(target){ try{ let s=await db.collection('shoutouts').orderBy('date','asc').get(); let today=new Date().toISOString().slice(0,10); let html=''; let c=0; s.forEach(d=>{ let b=d.data(); if(b.date>=today){ c++; html+=`<div class="bday"><b>🎂 Happy Birthday ${b.name}!</b><br><span style="font-size:13px">${b.date} • ${b.msg||''}</span></div>`; } }); let el=document.getElementById(target); if(el) el.innerHTML=c?html:'<p style="color:#aaa;font-size:13px">No upcoming birthdays yet.</p>'; }catch(e){} }
-loadBirthdays('bdayPreview');
+
+// === UPDATED ONLY: PIN + SAVE WITH PHOTO + DELETE + WISHES ===
+function askPin(){ let p=prompt("Enter Admin PIN:"); if(p===ADMIN_PIN){ isAdmin=true; document.getElementById('bdayAdmin').style.display='flex'; } else if(p!==null){ alert("Wrong PIN"); } }
+function closeBdayAdmin(){ document.getElementById('bdayAdmin').style.display='none'; tempPic=""; document.getElementById('picPreview').innerHTML=""; }
+async function saveBirthday(){ if(!bdName.value||!bdDate.value) return alert("Name + Date needed"); await db.collection('shoutouts').add({name:bdName.value,date:bdDate.value,msg:bdMsg.value,pic:tempPic||"",created_at:new Date()}); bdOk.innerText="Saved!"; bdName.value=''; bdMsg.value=''; tempPic=""; document.getElementById('picPreview').innerHTML=""; loadAll(); setTimeout(closeBdayAdmin,800); }
+async function deleteBirthday(id){ if(!isAdmin){ let p=prompt("Enter Admin PIN to delete:"); if(p!==ADMIN_PIN) return alert("Wrong PIN"); isAdmin=true; } if(!confirm("Delete this birthday?")) return; await db.collection('shoutouts').doc(id).delete(); let w=await db.collection('birthdayWishes').where('bdayId','==',id).get(); w.forEach(d=>d.ref.delete()); loadAll(); }
+async function loadAll(){
+  let s=await db.collection('shoutouts').orderBy('date','asc').get(); let today=new Date().toISOString().slice(0,10); allBirthdays=[];
+  s.forEach(d=>{ let b=d.data(); b.id=d.id; if(b.date>=today) allBirthdays.push(b); });
+  let track=document.getElementById('marqueeTrack');
+  if(allBirthdays.length===0){ track.innerHTML=`<span style="padding:0 10px">💛 No birthdays this week - Tap Shoutouts to send one!</span>`; }
+  else{ let items=allBirthdays.map(b=>`<span class="mqItem" onclick="openShow('shoutouts')">${b.pic?`<img src="${b.pic}">`:`<span>🎂</span>`} 🎂 Happy Birthday ${b.name}! • ${b.date}</span>`).join(''); track.innerHTML=items+items; }
+  renderBirthdays('bdayPreview'); renderBirthdays('sheetBdays');
+}
+async function renderBirthdays(target){
+  let el=document.getElementById(target); if(!el) return;
+  if(allBirthdays.length===0){ el.innerHTML='<p style="color:#aaa;font-size:13px">No upcoming birthdays yet.</p>'; return; }
+  let html='';
+  for(let b of allBirthdays){
+    let wishes=await db.collection('birthdayWishes').where('bdayId','==',b.id).get(); let approved=[], pending=[];
+    wishes.forEach(w=>{ let wd=w.data(); wd.id=w.id; if(wd.approved) approved.push(wd); else pending.push(wd); });
+    html+=`<div class="bday">${b.pic?`<img src="${b.pic}">`:`<div class="noPic">🎂</div>`}<div style="flex:1"><b>🎂 Happy Birthday ${b.name}!</b><br><span style="font-size:13px">${b.date} • ${b.msg||''}</span><br><button class="smallBtn" style="background:#fff;color:#000;margin-top:6px" onclick="openWishBox('${b.id}','${b.name}')">💌 Send a Wish</button>${isAdmin?`<button class="delBtn" onclick="deleteBirthday('${b.id}')">🗑️ Delete</button>`:''}${approved.map(w=>`<div class="wish">❤️ "${w.msg}"<br><b>- ${w.sender}</b> ${isAdmin?`<button class="delBtn" style="background:#ff2e63" onclick="deleteWish('${w.id}')">Delete</button>`:''}</div>`).join('')}${isAdmin&&pending.length?`<p style="font-size:12px;margin-top:8px;font-weight:900">⏳ Waiting for your approval:</p>`+pending.map(w=>`<div class="pending">"${w.msg}" - ${w.sender}<br><button class="smallBtn" style="background:#25D366" onclick="approveWish('${w.id}')">✅ Approve</button> <button class="smallBtn" style="background:#ff2e63" onclick="deleteWish('${w.id}')">❌ Delete</button></div>`).join(''):''}</div></div>`;
+  }
+  el.innerHTML=html;
+}
+function openWishBox(id,name){ currentWishBday=id; wishTitle.innerText=`💌 Send a Wish to ${name}`; document.getElementById('wishBox').style.display='flex'; }
+function closeWish(){ document.getElementById('wishBox').style.display='none'; }
+async function sendWish(){ if(!wishName.value||!wishMsg.value) return alert("Name + wish needed"); await db.collection('birthdayWishes').add({bdayId:currentWishBday,sender:wishName.value,msg:wishMsg.value,approved:false,created_at:new Date()}); wishOk.innerText="Sent! EE Teen will approve it."; wishName.value=''; wishMsg.value=''; setTimeout(()=>{closeWish(); wishOk.innerText=""; loadAll();},1000); }
+async function approveWish(id){ await db.collection('birthdayWishes').doc(id).update({approved:true}); loadAll(); }
+async function deleteWish(id){ if(!confirm("Delete this wish?")) return; await db.collection('birthdayWishes').doc(id).delete(); loadAll(); }
+// Keep old name working too
+async function loadBirthdays(target){ loadAll(); }
+loadAll();
 </script></body></html>
