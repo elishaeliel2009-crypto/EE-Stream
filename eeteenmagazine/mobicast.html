@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE Teen Mobicast</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#0f0f1a;color:white}
+.top{background:linear-gradient(90deg,#ff2e63,#8b00ff,#00d2ff);padding:12px;text-align:center;font-weight:900}
+.hero{padding:24px 16px;text-align:center}.hero h1{font-size:32px}.hero h1 span{color:#ffde59}
+.section{padding:16px;max-width:800px;margin:auto}.card{background:#1c1c2e;border:1px solid #333;border-radius:16px;padding:16px;margin-bottom:12px}
+.video-box{background:#000;border-radius:16px;aspect-ratio:16/9;overflow:hidden}.video-box iframe{width:100%;height:100%;border:0}
+.btn{display:inline-block;background:#25D366;color:#fff;padding:12px 18px;border-radius:999px;font-weight:900;text-decoration:none;margin-top:10px}
+</style></head><body>
+<div class="top">🔴 EE TEEN MOBICAST • BY TEENS, FOR TEENS</div>
+<div class="hero"><h1>EE TEEN<br><span>MOBICAST</span></h1><p>Real talk. Real talent. Real Kampala.</p></div>
+<div class="section"><div class="card">
+<h3 id="epTitle">▶ Now Playing</h3>
+<div class="video-box"><iframe id="player" src="" allowfullscreen></iframe></div>
+<p id="msg" style="margin-top:10px;color:#ccc">Loading episode...</p>
+<a class="btn" href="https://wa.me/256789698042?text=I%20want%20to%20join%20Mobicast">💬 Join Mobicast</a>
+</div></div>
+<script>
+// Read ?v=VIDEO_ID from link
+let params = new URLSearchParams(window.location.search);
+let id = params.get("v");
+if(id){
+  document.getElementById("player").src = "https://www.youtube.com/embed/" + id;
+  document.getElementById("msg").innerText = "Enjoy the episode! Share to your Status.";
+} else {
+  document.getElementById("msg").innerText = "New episode coming soon. Check back Friday!";
+}
+</script></body></html>
