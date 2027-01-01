@@ -3,48 +3,51 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EE Venduc - Learn • Grow • Succeed</title>
+<script src="content.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#f7f8fa;color:#111;overflow-x:hidden}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#fff;position:sticky;top:0;z-index:20}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fff;position:sticky;top:0;z-index:30}
 .btn{padding:11px 18px;border:0;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer}
 .btn-green{background:#0b6e4f;color:#fff}.btn-dark{background:#111;color:#fff}.btn-white{background:#fff;color:#111;border:1px solid #ddd}
-.hero{padding:22px 16px 0;background:linear-gradient(180deg,#fff 0%,#eef7f2 55%,#f7f8fa 100%);position:relative;overflow:hidden}
-.hero h1{font-size:32px;line-height:1.15;letter-spacing:-1px}.hero h1 span{color:#0b6e4f}
-.hero p{color:#555;font-size:14px;line-height:1.6;margin:10px 0 16px}
-/* BLEND - NO SOLID BOUNDARY */
-.blend-wrap{position:relative;margin:10px 0}
-.blend-img{width:100%;display:block;border:0;outline:none;border-radius:32px;
-  -webkit-mask-image:radial-gradient(ellipse 90% 90% at 50% 50%, black 58%, transparent 99%);
-  mask-image:radial-gradient(ellipse 90% 90% at 50% 50%, black 58%, transparent 99%);
-  filter:drop-shadow(0 12px 24px rgba(11,110,79,.18));
+.bell{width:44px;height:44px;border-radius:50%;background:#0b6e4f;color:#fff;border:0;font-size:20px;cursor:pointer;position:relative;box-shadow:0 4px 12px rgba(11,110,79,.35)}
+.bell b{position:absolute;top:-4px;right:-4px;background:#ff3b30;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+/* ===== PERFECT BLEND - NO BOX, NO BORDER ===== */
+.slideshow{position:relative;width:100%;overflow:hidden;background:#f7f8fa}
+.slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;
+  -webkit-mask-image:radial-gradient(ellipse 105% 105% at 50% 50%, black 52%, transparent 82%);
+  mask-image:radial-gradient(ellipse 105% 105% at 50% 50%, black 52%, transparent 82%);
 }
-.blend-video{width:100%;border-radius:28px;display:block;
-  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
-  mask-image:linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+.slide.active{opacity:1;z-index:1}
+.slideshow::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:linear-gradient(to bottom, #f7f8fa 0%, transparent 18%, transparent 78%, #f7f8fa 100%),
+             linear-gradient(to right, #f7f8fa 0%, transparent 18%, transparent 82%, #f7f8fa 100%);
 }
-.float-card{position:absolute;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.12);font-size:12px;font-weight:700}
-.section{padding:20px 16px}
-.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mini{border-radius:20px;overflow:hidden;position:relative}
-.mini img{width:100%;height:130px;object-fit:cover;display:block;
-  -webkit-mask-image:linear-gradient(to bottom, black 70%, transparent 100%);
-  mask-image:linear-gradient(to bottom, black 70%, transparent 100%);
+.dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5}
+.dot{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid #0b6e4f;cursor:pointer}
+.dot.active{background:#0b6e4f;width:22px}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);border:0;font-size:16px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.videoBlend{width:100%;display:block;border:0;outline:none;
+  -webkit-mask-image:radial-gradient(ellipse 110% 110% at 50% 50%, black 55%, transparent 88%);
+  mask-image:radial-gradient(ellipse 110% 110% at 50% 50%, black 55%, transparent 88%);
 }
-/* POPUP FORM */
+.hero{padding:18px 16px 0;background:linear-gradient(180deg,#fff,#eef7f2 60%,#f7f8fa)}
+.hero h1{font-size:34px;line-height:1.12;letter-spacing:-1px}.hero h1 span{color:#0b6e4f}
+.hero p{color:#555;font-size:14px;line-height:1.6;margin:10px 0 14px}
+.section{padding:16px}.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.float{position:absolute;background:#fff;border-radius:12px;padding:9px 11px;box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:12px;font-weight:700;z-index:6}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:100;align-items:flex-end;justify-content:center}
 .modal.open{display:flex}
-.modalBox{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px;padding-bottom:30px;animation:up .25s ease}
+.modalBox{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:18px;padding-bottom:30px;max-height:88vh;overflow-y:auto;animation:up .25s ease}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
 input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:8px;font-size:14px;outline:none}
-textarea{min-height:70px}
+.updateItem{border-left:4px solid #0b6e4f;background:#eef7f2;padding:12px;border-radius:0 10px 10px 0;margin-bottom:10px}
 </style>
 </head>
 <body>
 <header>
-<div style="display:flex;align-items:center;gap:10px"><div style="width:42px;height:42px;background:#0b6e4f;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900">EE</div><div><b style="font-size:17px">EE <span style="color:#0b6e4f">Venduc</span></b><div style="font-size:10px;color:#888;letter-spacing:1px">LEARN • GROW • SUCCEED</div></div></div>
-<button class="btn btn-green" style="padding:8px 14px;font-size:13px" onclick="openForm('General Enquiry')">Enquire Now</button>
+<div style="display:flex;align-items:center;gap:10px"><div style="width:42px;height:42px;background:#0b6e4f;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900">EE</div><div><b>EE <span style="color:#0b6e4f">Venduc</span></b><div style="font-size:10px;color:#888;letter-spacing:1px">LEARN • GROW • SUCCEED</div></div></div>
+<div style="display:flex;gap:8px;align-items:center"><button class="bell" onclick="openUpdates()">🔔<b id="bellCount">0</b></button><button class="btn btn-green" style="padding:8px 13px;font-size:13px" onclick="openForm('General Enquiry')">Enquire Now</button></div>
 </header>
 
 <div class="hero">
@@ -53,77 +56,108 @@ textarea{min-height:70px}
 <p>Diploma • Degree • Certificate. Online first on Google Meet, then Physical Classes in Kampala. Small batches, real teachers, real results.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-green" onclick="location.href='register.html'">Register Now →</button><button class="btn btn-white" onclick="location.href='login.html'">Login</button><button class="btn btn-dark" onclick="openAbout()">About Us</button></div>
 
-<!-- BLENDED HERO IMAGE - NO BORDER -->
-<div class="blend-wrap">
-<img class="blend-img" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&q=80" alt="Students learning">
-<div class="float-card" style="top:12px;right:10px">🎓 98% Success Rate</div>
-<div class="float-card" style="bottom:14px;left:10px">👥 500+ Students • ⭐ 4.9/5</div>
+<!-- HERO SLIDESHOW - BLENDED, NO BOX -->
+<div class="slideshow" id="heroSlideshow" style="height:290px;margin-top:10px">
+<div class="float" style="top:12px;right:10px">🎓 98% Success</div>
+<div class="float" style="bottom:14px;left:10px">👥 500+ Students • ⭐ 4.9/5</div>
 </div>
 </div>
 
 <div class="section">
-<div class="grid2">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <div class="card" style="text-align:center"><b style="font-size:20px">👩‍🏫</b><br><b>Expert Faculty</b><p style="font-size:12px;color:#666">Real teachers</p></div>
 <div class="card" style="text-align:center"><b style="font-size:20px">🎥</b><br><b>Live on Meet</b><p style="font-size:12px;color:#666">Google Meet first</p></div>
 <div class="card" style="text-align:center"><b style="font-size:20px">📚</b><br><b>Small Batches</b><p style="font-size:12px;color:#666">Personal attention</p></div>
 <div class="card" style="text-align:center"><b style="font-size:20px">🏆</b><br><b>Top Results</b><p style="font-size:12px;color:#666">Proven</p></div>
 </div>
 
-<!-- ABOUT - TAP OPENS FORM POPUP -->
-<div class="card" id="aboutCard" style="cursor:pointer" onclick="openAbout()">
-<h2>ABOUT US</h2>
-<h2 style="font-size:22px;line-height:1.3;margin-top:6px">A Place Where<br><span style="color:#0b6e4f">Learning</span><br>Comes to Life.</h2>
-<p style="font-size:13px;color:#555;line-height:1.6;margin-top:8px">At EE Venduc, we combine concept clarity, disciplined practice and personal attention. Tap here to ask us anything →</p>
-<div class="blend-wrap"><img class="blend-img" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=900&q=80" alt="About"></div>
-<div style="background:#0b6e4f;color:#fff;border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:22px">10+ Years</b><br><span style="font-size:12px">of Excellence</span></div><span style="background:#fff;color:#0b6e4f;padding:8px 12px;border-radius:999px;font-weight:700;font-size:13px">Know More →</span></div>
+<!-- ABOUT SLIDESHOW -->
+<div class="card" style="cursor:pointer" onclick="openAbout()">
+<h2>ABOUT US</h2><h2 style="font-size:22px;line-height:1.3;margin-top:6px">A Place Where<br><span style="color:#0b6e4f">Learning</span><br>Comes to Life.</h2>
+<p style="font-size:13px;color:#555;line-height:1.6;margin:8px 0">At EE Venduc, we combine concept clarity, disciplined practice and personal attention. Tap here to ask us anything →</p>
+<div class="slideshow" id="aboutSlideshow" style="height:230px"></div>
+<div style="background:#0b6e4f;color:#fff;border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-top:8px"><div><b style="font-size:22px">10+ Years</b><br><span style="font-size:12px">of Excellence</span></div><span style="background:#fff;color:#0b6e4f;padding:8px 12px;border-radius:999px;font-weight:700;font-size:13px">Know More →</span></div>
 <p style="font-size:13px;color:#0b6e4f;font-weight:700;margin-top:10px">Tap About to open Enquiry Form ↑</p>
 </div>
 
-<!-- BLENDED VIDEO - NO BORDER -->
-<div class="card"><h2>🎥 Watch Our Campus</h2>
-<video class="blend-video" controls poster="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=900&q=80"><source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4"></video>
-<p style="font-size:12px;color:#777;margin-top:8px">Replace video link with your own YouTube / MP4 later. Blend stays same.</p></div>
+<!-- VIDEOS - BLENDED -->
+<div class="card" style="background:transparent;padding:0"><h2 style="padding:0 4px">🎥 Watch Our Campus</h2><div style="position:relative"><video id="mainVideo" class="videoBlend" controls playsinline></video><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap" id="videoBtns"></div><p style="font-size:12px;color:#777;padding:0 4px" id="videoTitle"></p></div></div>
 
-<div class="grid2">
-<div class="mini"><img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600&q=80"><div style="position:absolute;bottom:8px;left:10px;color:#fff;font-weight:700">Diploma</div></div>
-<div class="mini"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=600&q=80"><div style="position:absolute;bottom:8px;left:10px;color:#fff;font-weight:700">Degree</div></div>
-</div>
+<!-- GALLERY SLIDESHOW -->
+<div class="card" style="background:transparent;padding:0"><h2 style="padding:0 4px">📸 Gallery</h2><div class="slideshow" id="gallerySlideshow" style="height:200px;margin-top:6px"></div></div>
+
 <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-green" style="flex:1" onclick="location.href='register.html'">Register</button><button class="btn btn-dark" style="flex:1" onclick="openForm('General Enquiry')">Ask Office 💬</button></div>
 </div>
 
-<!-- FORM POPUP - APPEARS WHEN TAP ABOUT -->
-<div class="modal" id="formModal" onclick="if(event.target===this) closeForm()">
-<div class="modalBox">
-<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="formTitle">Enquire Now</h2><button onclick="closeForm()" style="border:0;background:none;font-size:24px">×</button></div>
-<p style="font-size:13px;color:#666;margin-top:6px">Fill this form - it goes straight to Office as an Inquiry. Office will reply in your Student / Inquiries page.</p>
-<input id="fName" placeholder="Your Full Name *">
-<input id="fPhone" placeholder="Phone / WhatsApp *">
-<select id="fSubject"><option>General Enquiry</option><option>Fees / Payment</option><option>Program - Diploma</option><option>Program - Degree</option><option>Program - Certificate</option><option>Online Classes - Google Meet</option><option>Physical Classes</option><option>Other</option></select>
-<textarea id="fMsg" placeholder="Your question... e.g. I want Diploma in Computer Science, when is next Meet class?"></textarea>
-<button class="btn btn-green" style="width:100%;margin-top:12px" onclick="sendForm()">Send to Office →</button>
-<p style="font-size:12px;color:#888;text-align:center;margin-top:8px">Or WhatsApp Office directly after sending.</p>
-</div>
-</div>
+<div class="modal" id="updatesModal" onclick="if(event.target===this) closeUpdates()"><div class="modalBox"><div style="display:flex;justify-content:space-between"><h2>🔔 Updates</h2><button onclick="closeUpdates()" style="border:0;background:none;font-size:24px">×</button></div><p style="color:#666;font-size:13px;margin:6px 0">Latest from EE Venduc Office</p><div id="updatesList"></div></div></div>
+
+<div class="modal" id="formModal" onclick="if(event.target===this) closeForm()"><div class="modalBox"><div style="display:flex;justify-content:space-between"><h2 id="formTitle">Enquire Now</h2><button onclick="closeForm()" style="border:0;background:none;font-size:24px">×</button></div><p style="font-size:13px;color:#666;margin-top:6px">Fill this form - it goes straight to Office as an Inquiry.</p><input id="fName" placeholder="Your Full Name *"><input id="fPhone" placeholder="Phone / WhatsApp *"><select id="fSubject"><option>General Enquiry</option><option>Fees / Payment</option><option>Program - Diploma</option><option>Program - Degree</option><option>Program - Certificate</option><option>Online Classes - Google Meet</option><option>Physical Classes</option><option>Other</option></select><textarea id="fMsg" placeholder="Your question..."></textarea><button class="btn btn-green" style="width:100%;margin-top:12px" onclick="sendForm()">Send to Office →</button></div></div>
 
 <script type="module">
 import './firebase.js';
 const F = window.fs; const db = window.db;
-window.openAbout=function(){ openForm('About EE Venduc - I want to know more'); }
-window.openForm=function(title){
-  document.getElementById('formTitle').textContent = title || 'Enquire Now';
-  document.getElementById('fSubject').value = title && title.includes('Meet') ? 'Online Classes - Google Meet' : 'General Enquiry';
-  document.getElementById('formModal').classList.add('open');
+const C = window.EE_CONTENT || {};
+
+// --- SLIDESHOW BUILDER - Works for all slideshows ---
+function makeSlideshow(id, images){
+  let box = document.getElementById(id); if(!box || !images || !images.length) return;
+  let current = 0;
+  box.innerHTML = images.map((src,i)=>`<img class="slide ${i===0?'active':''}" src="${src}">`).join('')
+    + `<button class="arrow" style="left:8px" onclick="event.stopPropagation(); slideMove('${id}',-1)">‹</button><button class="arrow" style="right:8px" onclick="event.stopPropagation(); slideMove('${id}',1)">›</button>`
+    + `<div class="dots">${images.map((_,i)=>`<span class="dot ${i===0?'active':''}" onclick="event.stopPropagation(); slideGo('${id}',${i})"></span>`).join('')}</div>`;
+  box.dataset.current = 0;
+  // Auto-play every 4 seconds
+  setInterval(()=>{
+    if(!document.getElementById(id)) return;
+    let slides = box.querySelectorAll('.slide'); let dots = box.querySelectorAll('.dot');
+    if(!slides.length) return;
+    slides[current].classList.remove('active'); dots[current].classList.remove('active');
+    current = (current+1) % slides.length;
+    slides[current].classList.add('active'); dots[current].classList.add('active');
+    box.dataset.current = current;
+  }, 4000);
+  // Save for arrows
+  box.dataset.total = images.length;
 }
+window.slideMove=function(id, dir){
+  let box=document.getElementById(id); let slides=box.querySelectorAll('.slide'); let dots=box.querySelectorAll('.dot');
+  let cur=Number(box.dataset.current||0); slides[cur].classList.remove('active'); dots[cur].classList.remove('active');
+  cur = (cur+dir+slides.length)%slides.length;
+  slides[cur].classList.add('active'); dots[cur].classList.add('active'); box.dataset.current=cur;
+}
+window.slideGo=function(id, i){
+  let box=document.getElementById(id); let slides=box.querySelectorAll('.slide'); let dots=box.querySelectorAll('.dot');
+  let cur=Number(box.dataset.current||0); slides[cur].classList.remove('active'); dots[cur].classList.remove('active');
+  slides[i].classList.add('active'); dots[i].classList.add('active'); box.dataset.current=i;
+}
+makeSlideshow('heroSlideshow', C.heroSlides || []);
+makeSlideshow('aboutSlideshow', C.aboutSlides || []);
+makeSlideshow('gallerySlideshow', C.gallerySlides || []);
+
+// --- VIDEOS ---
+let vids = C.videos || [];
+let vIdx = 0;
+function loadVideo(i){
+  vIdx=i; let v=document.getElementById('mainVideo'); if(!vids.length) return;
+  v.src=vids[i].src; v.poster=vids[i].poster||'';
+  document.getElementById('videoTitle').textContent=vids[i].title||'';
+  document.getElementById('videoBtns').innerHTML=vids.map((x,idx)=>`<button class="btn ${idx===i?'btn-green':'btn-white'}" style="padding:6px 12px;font-size:12px" onclick="loadVideo(${idx})">▶ ${x.title||('Video '+(idx+1))}</button>`).join('');
+}
+window.loadVideo=loadVideo; loadVideo(0);
+
+// --- BELL + UPDATES ---
+document.getElementById('bellCount').textContent=(C.updates||[]).length;
+document.getElementById('updatesList').innerHTML=(C.updates||[]).map(u=>`<div class="updateItem"><b>${u.title}</b><br><span style="font-size:13px;color:#333">${u.text}</span><br><span style="font-size:11px;color:#888">${u.date||''}</span></div>`).join('')||'No updates yet.';
+window.openUpdates=function(){ document.getElementById('updatesModal').classList.add('open'); }
+window.closeUpdates=function(){ document.getElementById('updatesModal').classList.remove('open'); }
+window.openAbout=function(){ openForm('About EE Venduc - I want to know more'); }
+window.openForm=function(t){ document.getElementById('formTitle').textContent=t||'Enquire Now'; document.getElementById('formModal').classList.add('open'); }
 window.closeForm=function(){ document.getElementById('formModal').classList.remove('open'); }
 window.sendForm=async function(){
-  let name=document.getElementById('fName').value.trim();
-  let phone=document.getElementById('fPhone').value.trim();
-  let subj=document.getElementById('fSubject').value;
-  let msg=document.getElementById('fMsg').value.trim();
+  let name=document.getElementById('fName').value.trim(), phone=document.getElementById('fPhone').value.trim(), subj=document.getElementById('fSubject').value, msg=document.getElementById('fMsg').value.trim();
   if(!name||!phone||!msg) return alert('Please fill Name, Phone, Message');
   await F.addDoc(F.collection(db,'inquiries'), {name, phone, regNo:'GUEST - '+phone, subject:subj, message:msg, at:new Date().toISOString()});
-  alert('✅ Sent to Office! Office will reply. You can also Register to get full Student account.');
-  closeForm(); location.href='register.html';
+  alert('✅ Sent to Office!'); closeForm(); location.href='register.html';
 }
 </script>
 </body>
