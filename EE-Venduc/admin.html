@@ -12,7 +12,7 @@ body{background:#f7f8fa}
 header{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;position:sticky;top:0;z-index:20}
 .logo{font-weight:800}.logo span{color:#2ecc71}
 .btn{padding:8px 12px;border:1px solid #ddd;border-radius:999px;background:#fff;font-size:12.5px;font-weight:600;cursor:pointer}
-.btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}.btn-dark{background:#111;color:#fff;border-color:#111}.btn-red{background:#c00;color:#fff;border-color:#c00}.btn-gold{background:#b7791f;color:#fff;border-color:#b7791f}
+.btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}.btn-dark{background:#111;color:#fff;border-color:#111}.btn-red{background:#c00;color:#fff;border-color:#c00}.btn-gold{background:#b7791f;color:#fff;border-color:#b7791f}.btn-blue{background:#1a73e8;color:#fff;border-color:#1a73e8}
 .wrap{padding:14px;max-width:900px;margin:0 auto}
 .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:16px;margin-bottom:12px}
 h2{font-size:16px;margin-bottom:8px}h3{font-size:14px;margin:12px 0 6px}
@@ -25,7 +25,7 @@ textarea{min-height:60px}
 .tabs button.active{background:#111;color:#fff}
 .sec{display:none}.sec.active{display:block}
 .badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:700}
-.badge-yellow{background:#fff3cd}.badge-green{background:#eef7f2;color:#0b6e4f}.badge-red{background:#ffecec;color:#c00}.badge-grey{background:#eee}
+.badge-yellow{background:#fff3cd}.badge-green{background:#eef7f2;color:#0b6e4f}.badge-red{background:#ffecec;color:#c00}.badge-grey{background:#eee}.badge-blue{background:#e8f0fe;color:#1a73e8}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px;text-align:center}
 .stat b{font-size:22px;display:block}
@@ -89,7 +89,22 @@ label.lbl{font-size:12px;font-weight:700;display:block;margin-top:10px}
 <div class="card"><h2>All Staff</h2><div id="staffList"></div></div></div>
 
 <div class="sec" id="sec-finance"><div class="card"><h2>Finance - All Payments</h2><p class="small">To add: Students → Tap Student → Add Payment. To reverse: Tap student → Reverse.</p><div id="financeList"></div></div></div>
-<div class="sec" id="sec-lessons"><div class="card"><h2>Lessons - All Teachers</h2><div id="lessonsList"></div></div></div>
+
+<div class="sec" id="sec-lessons">
+<div class="card"><h2>🎥 Create Lesson - Office Can Also Create</h2>
+<p class="small">First Plan: Online on Google Meet. Later: Physical.<br>1. Go to meet.google.com → New Meeting → Copy link → Paste below.</p>
+<input id="adminLessonTitle" placeholder="Lesson Title e.g. Intro to Computing">
+<select id="adminLessonProg"><option value="">All Programs</option></select>
+<select id="adminLessonMode"><option value="Online - Google Meet">Online - Google Meet (First Plan)</option><option value="Physical">Physical - In Classroom</option><option value="Hybrid">Hybrid - Meet + Physical</option></select>
+<input id="adminLessonMeet" placeholder="Google Meet Link e.g. https://meet.google.com/abc-defg-hij">
+<input id="adminLessonTeacher" placeholder="Teacher Name">
+<input id="adminLessonDate" type="date"><input id="adminLessonTime" type="time">
+<button class="btn btn-green" style="margin-top:10px" onclick="adminCreateLesson()">Create Lesson with Meet</button>
+<button class="btn btn-blue" onclick="window.open('https://meet.google.com','_blank')">📹 Open Google Meet ↗</button>
+</div>
+<div class="card"><h2>Lessons - All Teachers</h2><div id="lessonsList"></div></div>
+</div>
+
 <div class="sec" id="sec-attendance"><div class="card"><h2>Attendance</h2><div id="attendanceList"></div></div></div>
 <div class="sec" id="sec-inquiries"><div class="card"><h2>Inquiries - Reply Here</h2><div id="inquiriesList"></div></div></div>
 <div class="sec" id="sec-reports"><div class="card"><h2>Reports - With Institution Name</h2><p class="small">Set Institution Name in Settings first.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-dark" onclick="downloadAllStudentsPDF()">Students PDF</button><button class="btn btn-dark" onclick="downloadAllStudentsExcel()">Students Excel</button><button class="btn btn-dark" onclick="downloadFinancePDF()">Finance PDF</button><button class="btn btn-dark" onclick="downloadFinanceExcel()">Finance Excel</button><button class="btn btn-dark" onclick="downloadAttendanceExcel()">Attendance Excel</button></div></div></div>
@@ -114,7 +129,7 @@ window.logout=function(){ localStorage.removeItem('ee_admin'); location.href='lo
 window.closeModal=function(){ document.getElementById('studentModal').classList.remove('open'); }
 async function logAudit(action, detail){ try{ await F.addDoc(F.collection(db,'auditLogs'), {action, detail, by:'Admin', at:new Date().toISOString(), ts:F.serverTimestamp()}); }catch(e){} }
 F.onSnapshot(F.collection(db,'students'), snap=>{ students=snap.docs.map(d=>({id:d.id, ...d.data()})); renderAll(); });
-F.onSnapshot(F.collection(db,'programs'), snap=>{ programs=snap.docs.map(d=>({id:d.id, ...d.data()})); renderPrograms(); renderAll(); });
+F.onSnapshot(F.collection(db,'programs'), snap=>{ programs=snap.docs.map(d=>({id:d.id, ...d.data()})); renderPrograms(); renderAll(); document.getElementById('adminLessonProg').innerHTML='<option value="">All Programs</option>'+programs.map(p=>`<option value="${p.name}">${p.level} in ${p.name}</option>`).join(''); });
 F.onSnapshot(F.collection(db,'staff'), snap=>{ staffList=snap.docs.map(d=>({id:d.id, ...d.data()})); renderStaff(); });
 F.onSnapshot(F.collection(db,'payments'), snap=>{ payments=snap.docs.map(d=>({id:d.id, ...d.data()})); renderFinance(); renderAll(); });
 F.onSnapshot(F.collection(db,'lessons'), snap=>{ lessons=snap.docs.map(d=>({id:d.id, ...d.data()})); renderLessons(); renderAttendance(); });
@@ -207,8 +222,23 @@ window.addStaff=async function(){
 function renderStaff(){ document.getElementById('staffList').innerHTML=staffList.map(s=>`<div class="row"><span><b>${s.name}</b> • ${s.staffId} • ${s.role}<br><span style="color:#777">Perms: ${s.perms? Object.entries(s.perms).filter(([k,v])=>v).map(([k])=>k).join(', ')||'None':'None'}</span></span><button class="btn btn-red" onclick="deleteStaff('${s.id}')">Delete</button></div>`).join('')||'No staff yet.'; }
 window.deleteStaff=async function(id){ if(!confirm('Delete staff?')) return; await F.deleteDoc(F.doc(db,'staff',id)); logAudit('Delete Staff', id); }
 function renderFinance(){ document.getElementById('financeList').innerHTML=payments.slice().sort((a,b)=>(b.at||'').localeCompare(a.at||'')).slice(0,50).map(p=>`<div class="row"><span><b>${p.name}</b> • ${p.regNo} • UGX ${Number(p.amount).toLocaleString()} • ${p.method} • ${p.date} ${p.status==='Reversed'?'<b style="color:#c00">REVERSED</b>':''}</span></div>`).join('')||'No payments.'; }
-function renderLessons(){ document.getElementById('lessonsList').innerHTML=lessons.map(l=>`<div class="row"><span><b>${l.title||''}</b> • ${l.course||''} • Teacher: ${l.teacher||''} • ${l.status||''} • Duration: ${l.duration||'-'}<br><span style="color:#777">Present: ${(l.attendance||[]).length}</span></span></div>`).join('')||'No lessons.'; }
-function renderAttendance(){ let html=''; lessons.forEach(l=>{ html+=`<h3>${l.title||''} - ${l.date||''}</h3>`; (l.attendanceDetail||[]).forEach(a=>{ html+=`<div class="row"><span>${a.name} (${a.regNo})</span><b style="color:#0b6e4f">PRESENT at ${a.joinedAt||''}</b></div>`; }); }); document.getElementById('attendanceList').innerHTML=html||'No attendance yet.'; }
+window.adminCreateLesson=async function(){
+  let title=document.getElementById('adminLessonTitle').value.trim(); if(!title) return alert('Enter Lesson Title');
+  let mode=document.getElementById('adminLessonMode').value;
+  let meetLink=document.getElementById('adminLessonMeet').value.trim();
+  if(mode!=='Physical' && !meetLink){ if(!confirm('No Meet link. Continue?')) return; }
+  await F.addDoc(F.collection(db,'lessons'), {title, programName:document.getElementById('adminLessonProg').value, course:document.getElementById('adminLessonProg').value, teacher:document.getElementById('adminLessonTeacher').value||'Office', teacherId:'ADMIN', date:document.getElementById('adminLessonDate').value, time:document.getElementById('adminLessonTime').value, status:'Scheduled', mode, meetLink, meet:meetLink, attendanceDetail:[], createdAt:new Date().toISOString()});
+  logAudit('Create Lesson - Admin', title+' - '+mode+' '+meetLink);
+  alert('Lesson Created ✅'); document.getElementById('adminLessonTitle').value=''; document.getElementById('adminLessonMeet').value='';
+}
+function renderLessons(){
+  document.getElementById('lessonsList').innerHTML=lessons.map(l=>{
+    let meet=l.meetLink||l.meet||''; let mode=l.mode||(meet?'Online - Google Meet':'Physical');
+    return `<div class="row"><span><b>${l.title||''}</b> • ${l.course||''} • Teacher: ${l.teacher||''} • ${l.status||''} • <span class="badge ${mode.includes('Meet')?'badge-blue':'badge-green'}">${mode}</span> • Duration: ${l.duration||'-'}<br><span style="color:#777">Present: ${(l.attendance||[]).length} ${meet?`• 📹 <a href="${meet}" target="_blank" style="color:#1a73e8;font-weight:700">Join Meet ↗</a>`:''}</span></span><span><button class="btn btn-blue" onclick="window.open('${meet||'https://meet.google.com'}','_blank')">Meet</button> <button class="btn btn-red" onclick="deleteLesson('${l.id}')">Delete</button></span></div>`;
+  }).join('')||'No lessons.';
+}
+window.deleteLesson=async function(id){ if(!confirm('Delete lesson?')) return; await F.deleteDoc(F.doc(db,'lessons',id)); logAudit('Delete Lesson', id); }
+function renderAttendance(){ let html=''; lessons.forEach(l=>{ html+=`<h3>${l.title||''} - ${l.date||''} ${l.mode||''}</h3>`; (l.attendanceDetail||[]).forEach(a=>{ html+=`<div class="row"><span>${a.name} (${a.regNo})</span><b style="color:#0b6e4f">PRESENT at ${a.joinedAt||''} - ${a.mode||'Meet / Physical'}</b></div>`; }); }); document.getElementById('attendanceList').innerHTML=html||'No attendance yet.'; }
 function renderInquiries(){ document.getElementById('inquiriesList').innerHTML=inquiries.map(q=>`<div class="card" style="margin-bottom:8px"><b>${q.subject||''}</b> - ${q.name} (${q.regNo})<br><span class="small">${q.message||''}</span><br>${q.reply?`<b style="color:#0b6e4f">Reply: ${q.reply}</b>`:`<div style="display:flex;gap:6px;margin-top:6px"><input id="reply-${q.id}" placeholder="Type reply..."><button class="btn btn-green" onclick="replyInquiry('${q.id}')">Reply</button></div>`}</div>`).join('')||'No inquiries.'; }
 window.replyInquiry=async function(id){ let txt=document.getElementById('reply-'+id).value.trim(); if(!txt) return; await F.updateDoc(F.doc(db,'inquiries',id), {reply:txt, repliedAt:new Date().toISOString()}); }
 function renderAudit(){ document.getElementById('auditList').innerHTML=audit.slice(0,100).map(a=>`<div class="row"><span><b>${a.action}</b> - ${a.detail}</span><span style="color:#777">${a.at? new Date(a.at).toLocaleString():''}</span></div>`).join('')||'No logs.'; }
@@ -217,7 +247,7 @@ window.downloadAllStudentsPDF=async function(){ const {jsPDF}=window.jspdf; cons
 window.downloadAllStudentsExcel=function(){ let data=students.map(s=>({Name:s.name, RegNo:s.regNo, Program:s.programName||s.courseName, Semester:s.semester, Status:s.status, Phone:s.phone, LastLogin:s.lastLogin? new Date(s.lastLogin).toLocaleString():'Never', TotalFees:s.totalFees||0})); let ws=XLSX.utils.json_to_sheet(data); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Students'); XLSX.writeFile(wb,'EE-Venduc-Students.xlsx'); }
 window.downloadFinancePDF=async function(){ const {jsPDF}=window.jspdf; const doc=new jsPDF(); instHeader(doc); doc.setFontSize(13); doc.text('FINANCE REPORT',14,44); let y=52; payments.forEach((p,i)=>{ if(y>270){doc.addPage(); y=20;} doc.setFontSize(10); doc.text(`${i+1}. ${p.name} - ${p.regNo} - UGX ${Number(p.amount).toLocaleString()} - ${p.method} - ${p.status}`,14,y); y+=7; }); doc.save('EE-Venduc-Finance.pdf'); }
 window.downloadFinanceExcel=function(){ let data=payments.map(p=>({Name:p.name, RegNo:p.regNo, Amount:p.amount, Method:p.method, Status:p.status, Date:p.date})); let ws=XLSX.utils.json_to_sheet(data); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Finance'); XLSX.writeFile(wb,'EE-Venduc-Finance.xlsx'); }
-window.downloadAttendanceExcel=function(){ let rows=[]; lessons.forEach(l=>{ (l.attendanceDetail||[]).forEach(a=> rows.push({Lesson:l.title, Date:l.date, Name:a.name, RegNo:a.regNo, JoinedAt:a.joinedAt, Status:'Present'})); }); let ws=XLSX.utils.json_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Attendance'); XLSX.writeFile(wb,'EE-Venduc-Attendance.xlsx'); }
+window.downloadAttendanceExcel=function(){ let rows=[]; lessons.forEach(l=>{ (l.attendanceDetail||[]).forEach(a=> rows.push({Lesson:l.title, Date:l.date, Mode:l.mode||'', Name:a.name, RegNo:a.regNo, JoinedAt:a.joinedAt, Status:'Present'})); }); let ws=XLSX.utils.json_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Attendance'); XLSX.writeFile(wb,'EE-Venduc-Attendance.xlsx'); }
 window.downloadOneStudentPDF=async function(id){ let s=students.find(x=>x.id===id); const {jsPDF}=window.jspdf; const doc=new jsPDF(); instHeader(doc); doc.setFontSize(14); doc.text('STUDENT REPORT',14,44); doc.setFontSize(11); doc.text(`Name: ${s.name}`,14,54); doc.text(`Reg No: ${s.regNo}`,14,61); doc.text(`Program: ${s.programName||s.courseName} (${s.level||''})`,14,68); doc.text(`Semester: ${s.semester} | Status: ${s.status} | Year: ${new Date().getFullYear()}`,14,75); let y=85; Object.entries(s.units||{}).forEach(([code,u])=>{ doc.text(`${code} - ${u.name} - Marks: ${u.marks??'-'} - Grade: ${u.grade||'-'} - ${u.status||''}`,14,y); y+=7; }); doc.text('Director Signature: ____________________',14,y+15); doc.save(`Report-${s.regNo.replaceAll('/','-')}.pdf`); }
 presetRole();
 </script>
