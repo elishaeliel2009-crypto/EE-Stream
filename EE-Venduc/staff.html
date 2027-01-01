@@ -19,17 +19,16 @@ header{background:#111;color:#fff;display:flex;justify-content:space-between;ali
 .btn{padding:9px 14px;border:1px solid #ddd;border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
 .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
 .btn-dark{background:#111;color:#fff;border-color:#111}
-.btn-gold{background:#b7791f;color:#fff;border-color:#b7791f}
 input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
 textarea{min-height:60px}
 .sec{display:none}.sec.active{display:block}
 .drawer{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:50}
 .drawer.open{display:block}
-.drawerBox{background:#fff;width:260px;height:100%;padding:18px}
+.drawerBox{background:#fff;width:260px;height:100%;padding:18px;overflow-y:auto}
 .drawerBox a{display:block;padding:11px 8px;border-bottom:1px solid #f0f0f0;text-decoration:none;color:#111;font-size:14px;font-weight:600;cursor:pointer}
 .small{font-size:12.5px;color:#666;line-height:1.6}
 .badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:700}
-.badge-green{background:#eef7f2;color:#0b6e4f}.badge-red{background:#ffecec;color:#c00}.badge-yellow{background:#fff3cd}
+.badge-green{background:#eef7f2;color:#0b6e4f}.badge-yellow{background:#fff3cd}
 .locked{background:#fff3cd;border:1px solid #f0c040;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:12px}
 </style>
 </head>
@@ -48,7 +47,7 @@ textarea{min-height:60px}
 <a id="menuExams" onclick="showSec('exams');toggleDrawer(false)">📝 Exams</a>
 <a id="menuFinance" onclick="showSec('finance');toggleDrawer(false)">💰 Finance</a>
 <a id="menuStudents" onclick="showSec('students');toggleDrawer(false)">👥 My Students</a>
-<a onclick="showSec('thumb');toggleDrawer(false)">👆 Thumbprint Login Settings</a>
+<a onclick="showSec('thumb');toggleDrawer(false)">👆 Thumbprint Login</a>
 <a onclick="logout()" style="color:#c00">🚪 Logout</a>
 </div>
 </div>
@@ -60,7 +59,7 @@ textarea{min-height:60px}
 
 <div class="wrap">
 <div class="sec active" id="sec-home">
-<div class="card"><h3>👋 Welcome</h3><p class="small" id="homeMsg">Your menu shows only what Office allowed you to do. If a button is missing, Office has not given you that permission.</p></div>
+<div class="card"><h3>👋 Welcome</h3><p class="small" id="homeMsg">Your menu shows only what Office allowed you.</p></div>
 <div class="card"><h3>⚡ Quick Actions</h3><div style="display:flex;gap:8px;flex-wrap:wrap" id="quickActions"></div></div>
 <div class="card"><h3>🎥 My Lessons Today</h3><div id="myLessonsPreview"></div></div>
 </div>
@@ -68,7 +67,7 @@ textarea{min-height:60px}
 <div class="sec" id="sec-lessons">
 <div class="card"><h3>🎥 Create Lesson</h3>
 <input id="lessonTitle" placeholder="Lesson Title e.g. Intro to Computing">
-<select id="lessonProg"><option value="">Select Program (or All)</option></select>
+<select id="lessonProg"><option value="">All Programs</option></select>
 <input id="lessonDate" type="date"><input id="lessonTime" type="time">
 <button class="btn btn-green" style="margin-top:8px" onclick="createLesson()">Create Lesson</button>
 </div>
@@ -88,9 +87,9 @@ textarea{min-height:60px}
 
 <div class="sec" id="sec-marks">
 <div class="card"><h3>📊 Upload Marks</h3>
-<div id="marksLocked" class="locked" style="display:none">🔒 <b>Marks Upload is LOCKED.</b><br>Office has NOT allowed you to upload marks. Ask Office to tick "Allow Upload Marks" for you in Admin → Staff.</div>
+<div id="marksLocked" class="locked" style="display:none">🔒 <b>Marks Upload is LOCKED.</b><br>Office has NOT allowed you. Ask Office to tick "Allow Upload Marks" in Admin → Staff.</div>
 <div id="marksAllowed">
-<p class="small">Select Student → Enter Marks for Unit → Save. Office can still edit/reverse your marks. Your name + time is logged.</p>
+<p class="small">Select Student → Select Unit → Enter Marks → Save. Logged with your name + time.</p>
 <select id="markStudent"><option value="">Select Student</option></select>
 <select id="markUnit"><option value="">Select Unit Code</option></select>
 <input id="markVal" type="number" placeholder="Marks e.g. 75">
@@ -101,30 +100,29 @@ textarea{min-height:60px}
 </div>
 
 <div class="sec" id="sec-homework">
-<div class="card"><h3>📚 Give Homework</h3><input id="hwTitle" placeholder="Homework Title"><textarea id="hwDesc" placeholder="Description / Instructions"></textarea><input id="hwDue" type="date"><button class="btn btn-green" style="margin-top:8px" onclick="giveHomework()">Give Homework</button></div>
+<div class="card"><h3>📚 Give Homework</h3><input id="hwTitle" placeholder="Homework Title"><textarea id="hwDesc" placeholder="Description"></textarea><input id="hwDue" type="date"><button class="btn btn-green" style="margin-top:8px" onclick="giveHomework()">Give Homework</button></div>
 <div class="card"><h3>All Homework</h3><div id="hwList"></div></div>
 </div>
 
 <div class="sec" id="sec-exams">
-<div class="card"><h3>📝 Exams</h3><p class="small">Exam Officer / Teacher can create exam. Only Office / Exam Officer can Unlock/Lock.</p><input id="examTitle" placeholder="Exam Title e.g. Midterm - ICT 101"><button class="btn btn-green" style="margin-top:8px" onclick="createExam()">Create Exam (Locked by default)</button><div id="examsList" style="margin-top:10px"></div></div>
+<div class="card"><h3>📝 Exams</h3><input id="examTitle" placeholder="Exam Title e.g. Midterm - ICT 101"><button class="btn btn-green" style="margin-top:8px" onclick="createExam()">Create Exam (Locked)</button><div id="examsList" style="margin-top:10px"></div></div>
 </div>
 
 <div class="sec" id="sec-finance">
-<div class="card"><h3>💰 Finance - Only if Office Allows</h3><div id="financeLocked" class="locked" style="display:none">🔒 <b>Finance is LOCKED.</b><br>Office has NOT allowed you to see Finance. Only Accountant / Admin can see Finance.</div><div id="financeAllowed"><div id="financeList"></div></div></div>
+<div class="card"><h3>💰 Finance - Only if Office Allows</h3><div id="financeLocked" class="locked" style="display:none">🔒 <b>Finance is LOCKED.</b><br>Office has NOT allowed you to see Finance.</div><div id="financeAllowed"><div id="financeList"></div></div></div>
 </div>
 
 <div class="sec" id="sec-students">
-<div class="card"><h3>👥 My Students - View Only (Cannot Edit Unless Allowed)</h3><div id="studentsList"></div></div>
+<div class="card"><h3>👥 My Students - View Only</h3><div id="studentsList"></div></div>
 </div>
 
 <div class="sec" id="sec-thumb">
-<div class="card"><h3>👆 Thumbprint / Fingerprint Login - Optional</h3>
-<p class="small">Enable this to login next time with your fingerprint, without typing password.<br><br><b>How it works:</b> Your fingerprint is saved on THIS phone only, not on server, not in Firestore. Safe.<br>Works on Android + iPhone with fingerprint / Face ID.<br>If you change phone, login with password once and enable again.</p>
+<div class="card"><h3>👆 Thumbprint Login - Optional - Staff</h3>
+<p class="small">Enable to login with fingerprint next time, without typing Staff ID + Password.<br><br><b>How it works:</b> Fingerprint saved on THIS phone only, not on server. Safe.<br>Works on Android + iPhone.<br>If you change phone, login with password once and enable again.</p>
 <div id="thumbStatus" style="margin:12px 0"></div>
 <button class="btn btn-green" onclick="enableThumbprint()">👆 Enable Thumbprint Login</button>
-<button class="btn" onclick="testThumbprint()">Test Thumbprint Login Now</button>
+<button class="btn" onclick="testThumbprint()">Test Thumbprint Now</button>
 <button class="btn" onclick="disableThumbprint()">Remove Thumbprint</button>
-<p class="small" style="margin-top:10px">Note: If your phone does not support fingerprint, this button will say "Not Supported" - just use password login, it still works.</p>
 </div>
 </div>
 </div>
@@ -140,7 +138,7 @@ window.toggleDrawer=function(o){ document.getElementById('drawer').classList.tog
 window.showSec=function(id){ document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active')); document.getElementById('sec-'+id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
 window.logout=function(){ localStorage.removeItem('ee_staff'); location.href='login.html'; }
 
-// PERMISSIONS - Hide menu if not allowed
+// PERMISSIONS - Hide menu if not allowed - matches admin.html perms
 function applyPerms(){
   let p=me.perms||{};
   let isAdmin = me.role==='Admin';
@@ -149,67 +147,57 @@ function applyPerms(){
   document.getElementById('pRole').textContent=me.role||'';
   document.getElementById('bigAv').textContent=(me.name||'T')[0].toUpperCase();
   document.getElementById('topName').textContent=me.name||'Staff';
-  let permText = isAdmin? 'All Permissions (Admin)' : (Object.entries(p).filter(([k,v])=>v).map(([k])=>k).join(', ')||'View Only - No special permissions');
+  document.getElementById('pLast').textContent=me.loginAt? new Date(me.loginAt).toLocaleString():'-';
+  let permText = isAdmin? 'All Permissions (Admin)' : (Object.entries(p).filter(([k,v])=>v).map(([k])=>k).join(', ')||'View Only');
   document.getElementById('pPerms').textContent=permText;
   document.getElementById('drawerInfo').innerHTML=`<b>${me.name}</b><br>${me.staffId}<br>Role: ${me.role}<br>${permText}`;
-  // Show / Hide menu based on role + perms
-  // Teacher: Lessons, Attendance, Homework, Students - Marks only if allowed, Finance only if allowed
-  // Accountant: Finance only + Students view
-  // Registrar: Students, Attendance, Finance? only if allowed
-  // Exam Officer: Exams only + Students
   if(!isAdmin){
-    if(me.role==='Accountant'){ hide(['menuLessons','menuAttend','menuMarks','menuHomework','menuExams']); }
-    if(me.role==='Exam Officer'){ hide(['menuFinance','menuMarks','menuHomework']); }
-    if(me.role==='Teacher'){ if(!p.marks) hide(['menuMarks']); if(!p.finance) hide(['menuFinance']); }
-    if(me.role==='Registrar'){ hide(['menuMarks','menuExams']); if(!p.finance) hide(['menuFinance']); }
+    if(me.role==='Accountant'){ ['menuLessons','menuAttend','menuMarks','menuHomework','menuExams'].forEach(id=>{let e=document.getElementById(id); if(e) e.style.display='none';}); }
+    if(me.role==='Exam Officer'){ ['menuFinance','menuMarks','menuHomework'].forEach(id=>{let e=document.getElementById(id); if(e) e.style.display='none';}); }
+    if(me.role==='Teacher'){ if(!p.marks){let e=document.getElementById('menuMarks'); if(e) e.style.display='none';} if(!p.finance){let e=document.getElementById('menuFinance'); if(e) e.style.display='none';} }
+    if(me.role==='Registrar'){ ['menuMarks','menuExams'].forEach(id=>{let e=document.getElementById(id); if(e) e.style.display='none';}); if(!p.finance){let e=document.getElementById('menuFinance'); if(e) e.style.display='none';} }
   }
-  function hide(ids){ ids.forEach(id=>{ let el=document.getElementById(id); if(el) el.style.display='none'; }); }
-  // Marks section lock
   let canMarks = isAdmin || !!p.marks;
   document.getElementById('marksLocked').style.display = canMarks? 'none':'block';
   document.getElementById('marksAllowed').style.display = canMarks? 'block':'none';
   let canFinance = isAdmin || !!p.finance;
   document.getElementById('financeLocked').style.display = canFinance? 'none':'block';
   document.getElementById('financeAllowed').style.display = canFinance? 'block':'none';
-  // Quick Actions
   let qa='';
   if(isAdmin || me.role==='Teacher' || me.role==='Registrar') qa+=`<button class="btn btn-green" onclick="showSec('lessons')">+ Create Lesson</button><button class="btn" onclick="showSec('attendance')">Take Attendance</button>`;
-  if(canMarks) qa+=`<button class="btn btn-gold" onclick="showSec('marks')">Upload Marks</button>`;
+  if(canMarks) qa+=`<button class="btn" onclick="showSec('marks')">Upload Marks</button>`;
   if(canFinance) qa+=`<button class="btn" onclick="showSec('finance')">View Finance</button>`;
-  document.getElementById('quickActions').innerHTML=qa||'No quick actions - Ask Office to give you permission.';
-  document.getElementById('homeMsg').textContent = `You are logged in as ${me.role}. ${canMarks?'You CAN upload marks.':'You CANNOT upload marks (Office locked it).'} ${canFinance?'You CAN see Finance.':'You CANNOT see Finance.'}`;
+  document.getElementById('quickActions').innerHTML=qa||'No quick actions - Ask Office for permission.';
+  document.getElementById('homeMsg').textContent = `You are ${me.role}. ${canMarks?'You CAN upload marks.':'You CANNOT upload marks (locked).'} ${canFinance?'You CAN see Finance.':'You CANNOT see Finance.'}`;
 }
 
-// THUMBPRINT - WebAuthn Passkey (Optional)
-function thumbKey(){ return 'ee_thumb_'+me.staffId; }
+// THUMBPRINT - STAFF - Key MUST match login.html: ee_thumb_staff_
+function thumbKey(){ return 'ee_thumb_staff_'+me.staffId; }
 window.enableThumbprint=async function(){
-  if(!window.PublicKeyCredential){ alert('Your phone/browser does not support Thumbprint login. Use password login - it still works.'); return; }
+  if(!window.PublicKeyCredential){ alert('Phone does not support Thumbprint. Use password.'); return; }
   try{
-    // Create a simple passkey credential - stored on device, not on server
     let challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
     let cred = await navigator.credentials.create({publicKey:{challenge, rp:{name:'EE Venduc', id:location.hostname}, user:{id:new TextEncoder().encode(me.staffId), name:me.staffId, displayName:me.name}, pubKeyCredParams:[{type:'public-key', alg:-7},{type:'public-key', alg:-257}], authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required'}, timeout:60000}});
     if(cred){
-      localStorage.setItem(thumbKey(), JSON.stringify({staffId:me.staffId, name:me.name, role:me.role, perms:me.perms, enabledAt:new Date().toISOString()}));
-      alert('✅ Thumbprint Enabled! Next time, on Login page tap "Login with Thumbprint" or here tap Test.');
+      localStorage.setItem(thumbKey(), JSON.stringify({staffId:me.staffId, name:me.name, role:me.role, perms:me.perms||{}, enabledAt:new Date().toISOString()}));
+      alert('✅ Thumbprint Enabled! Next time on Login page tap "Login with Thumbprint".');
       updateThumbStatus();
     }
-  }catch(e){ alert('Thumbprint cancelled or not supported on this device. Password login still works.'); }
+  }catch(e){ alert('Thumbprint cancelled. Password still works.'); }
 }
 window.testThumbprint=async function(){
-  let saved = localStorage.getItem(thumbKey());
-  if(!saved) return alert('Thumbprint not enabled yet. Tap Enable first.');
+  if(!localStorage.getItem(thumbKey())) return alert('Not enabled yet. Tap Enable first.');
   try{
     let challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-    // This triggers fingerprint / Face ID prompt on phone
-    let assertion = await navigator.credentials.get({publicKey:{challenge, timeout:60000, userVerification:'required'}});
-    if(assertion){ alert('✅ Thumbprint Verified! You are logged in as '+me.name); }
-  }catch(e){ alert('Thumbprint failed / cancelled. Try password login.'); }
+    let a = await navigator.credentials.get({publicKey:{challenge, userVerification:'required'}});
+    if(a) alert('✅ Thumbprint Verified! '+me.name);
+  }catch(e){ alert('Thumbprint failed / cancelled.'); }
 }
-window.disableThumbprint=function(){ localStorage.removeItem(thumbKey()); alert('Thumbprint removed. Password login still works.'); updateThumbStatus(); }
-function updateThumbStatus(){ let s=localStorage.getItem(thumbKey()); document.getElementById('thumbStatus').innerHTML = s? '<span class="badge badge-green">✅ Thumbprint ENABLED on this phone</span> - You can login with fingerprint next time.' : '<span class="badge badge-yellow">Not Enabled</span> - Tap Enable to use fingerprint.'; }
+window.disableThumbprint=function(){ localStorage.removeItem(thumbKey()); alert('Thumbprint removed.'); updateThumbStatus(); }
+function updateThumbStatus(){ let s=localStorage.getItem(thumbKey()); document.getElementById('thumbStatus').innerHTML = s? '<span class="badge badge-green">✅ Thumbprint ENABLED on this phone</span>' : '<span class="badge badge-yellow">Not Enabled</span> - Tap Enable.'; }
 
-// DATA - Live
-F.onSnapshot(F.collection(db,'students'), snap=>{ students=snap.docs.map(d=>({id:d.id, ...d.data()})); renderStudents(); renderAttProg(); });
+// DATA - Live - Same collections as admin.html
+F.onSnapshot(F.collection(db,'students'), snap=>{ students=snap.docs.map(d=>({id:d.id, ...d.data()})); renderStudents(); });
 F.onSnapshot(F.collection(db,'programs'), snap=>{ programs=snap.docs.map(d=>({id:d.id, ...d.data()})); let opts=programs.map(p=>`<option value="${p.name}">${p.level} in ${p.name}</option>`).join(''); document.getElementById('lessonProg').innerHTML='<option value="">All Programs</option>'+opts; document.getElementById('attProg').innerHTML='<option value="">Select Program</option>'+opts; });
 F.onSnapshot(F.collection(db,'lessons'), snap=>{ lessons=snap.docs.map(d=>({id:d.id, ...d.data()})); renderLessons(); });
 F.onSnapshot(F.collection(db,'homework'), snap=>{ homework=snap.docs.map(d=>({id:d.id, ...d.data()})); renderHW(); });
@@ -219,9 +207,8 @@ F.onSnapshot(F.collection(db,'payments'), snap=>{ payments=snap.docs.map(d=>({id
 async function logAudit(action, detail){ try{ await F.addDoc(F.collection(db,'auditLogs'), {action, detail, by:me.name+' ('+me.staffId+')', at:new Date().toISOString()}); }catch(e){} }
 function renderStudents(){
   document.getElementById('studentsList').innerHTML=students.map(s=>`<div class="row"><span><b>${s.name}</b> • ${s.regNo} • ${s.programName||s.courseName} • ${s.semester} • ${s.status}</span></div>`).join('')||'No students.';
-  let sel=document.getElementById('markStudent'); sel.innerHTML='<option value="">Select Student</option>'+students.map(s=>`<option value="${s.id}">${s.name} - ${s.regNo}</option>`).join('');
+  document.getElementById('markStudent').innerHTML='<option value="">Select Student</option>'+students.map(s=>`<option value="${s.id}">${s.name} - ${s.regNo}</option>`).join('');
 }
-function renderAttProg(){}
 window.loadAttendanceList=function(){
   let prog=document.getElementById('attProg').value, sem=document.getElementById('attSem').value;
   let list=students.filter(s=> (!prog|| s.programName===prog) && (!sem|| s.semester===sem));
@@ -238,32 +225,29 @@ window.saveAttendance=async function(){
   alert('Attendance Saved ✅ Office can see it.');
 }
 function renderLessons(){
-  document.getElementById('lessonsList').innerHTML=lessons.map(l=>`<div class="card" style="margin-bottom:8px"><b>${l.title}</b> - ${l.status}<br><span class="small">${l.programName||'All'} • ${l.date} ${l.time||''} • Present: ${(l.attendanceDetail||[]).length}</span><br><div style="display:flex;gap:6px;margin-top:8px">${l.status!=='Live'?`<button class="btn btn-green" onclick="setLessonStatus('${l.id}','Live')">▶ Start Lesson</button>`:''}<button class="btn btn-dark" onclick="setLessonStatus('${l.id}','Ended')">■ End Lesson</button></div></div>`).join('')||'No lessons.';
+  document.getElementById('lessonsList').innerHTML=lessons.map(l=>`<div class="card" style="margin-bottom:8px"><b>${l.title}</b> - ${l.status}<br><span class="small">${l.programName||'All'} • ${l.date} ${l.time||''} • Present: ${(l.attendanceDetail||[]).length}</span><br><div style="display:flex;gap:6px;margin-top:8px">${l.status!=='Live'?`<button class="btn btn-green" onclick="setLessonStatus('${l.id}','Live')">▶ Start</button>`:''}<button class="btn btn-dark" onclick="setLessonStatus('${l.id}','Ended')">■ End</button></div></div>`).join('')||'No lessons.';
   document.getElementById('myLessonsPreview').innerHTML=lessons.slice(0,3).map(l=>`<div class="row"><span>${l.title}</span><b>${l.status}</b></div>`).join('')||'No lessons.';
 }
 window.createLesson=async function(){
   let title=document.getElementById('lessonTitle').value.trim(); if(!title) return alert('Enter title');
-  let prog=document.getElementById('lessonProg').value, date=document.getElementById('lessonDate').value, time=document.getElementById('lessonTime').value;
-  await F.addDoc(F.collection(db,'lessons'), {title, programName:prog, course:prog, teacher:me.name, teacherId:me.staffId, date, time, status:'Scheduled', attendanceDetail:[], createdAt:new Date().toISOString()});
-  logAudit('Create Lesson', `${me.name} created lesson: ${title}`);
-  alert('Lesson Created ✅ Students can see it.');
-  document.getElementById('lessonTitle').value='';
+  await F.addDoc(F.collection(db,'lessons'), {title, programName:document.getElementById('lessonProg').value, course:document.getElementById('lessonProg').value, teacher:me.name, teacherId:me.staffId, date:document.getElementById('lessonDate').value, time:document.getElementById('lessonTime').value, status:'Scheduled', attendanceDetail:[], createdAt:new Date().toISOString()});
+  logAudit('Create Lesson', `${me.name} created: ${title}`);
+  alert('Lesson Created ✅'); document.getElementById('lessonTitle').value='';
 }
 window.setLessonStatus=async function(id, status){
-  let start= status==='Live'? new Date().toISOString():null;
-  await F.updateDoc(F.doc(db,'lessons',id), {status, startedAt:start});
+  await F.updateDoc(F.doc(db,'lessons',id), {status, startedAt: status==='Live'? new Date().toISOString():null});
   if(status==='Ended'){ let l=lessons.find(x=>x.id===id); let dur = l && l.startedAt? Math.round((Date.now()-new Date(l.startedAt).getTime())/60000)+' mins':'-'; await F.updateDoc(F.doc(db,'lessons',id), {duration:dur}); }
   logAudit('Lesson '+status, `${me.name} ${status} lesson ${id}`);
 }
 window.saveMark=async function(){
   let sid=document.getElementById('markStudent').value; if(!sid) return alert('Select student');
   let s=students.find(x=>x.id===sid);
-  let unit=document.getElementById('markUnit').value; if(!unit) return alert('Select Unit - type code e.g. ICT 101');
+  let unit=document.getElementById('markUnit').value; if(!unit) return alert('Select Unit');
   let marks=document.getElementById('markVal').value, grade=document.getElementById('markGrade').value;
   let units=s.units||{}; units[unit]={...(units[unit]||{name:unit}), marks:Number(marks), grade, status:'Marked'};
   await F.updateDoc(F.doc(db,'students',sid), {units});
   logAudit('Upload Mark', `${me.name} gave ${s.name} ${marks} in ${unit}`);
-  alert('Mark Saved ✅ Office can see it. Logged with your name.');
+  alert('Mark Saved ✅ Logged.');
 }
 window.giveHomework=async function(){
   let title=document.getElementById('hwTitle').value.trim(); if(!title) return alert('Enter title');
@@ -274,7 +258,7 @@ function renderHW(){ document.getElementById('hwList').innerHTML=homework.map(h=
 window.createExam=async function(){
   let title=document.getElementById('examTitle').value.trim(); if(!title) return alert('Enter title');
   await F.addDoc(F.collection(db,'exams'), {title, status:'Locked', teacher:me.name, at:new Date().toISOString()});
-  alert('Exam Created - Locked. Office / Exam Officer can Unlock.'); document.getElementById('examTitle').value='';
+  alert('Exam Created - Locked.'); document.getElementById('examTitle').value='';
 }
 function renderExams(){ document.getElementById('examsList').innerHTML=exams.map(e=>`<div class="row"><span>${e.title}</span><b>${e.status}</b></div>`).join('')||'No exams.'; }
 function renderFinance(){
@@ -282,12 +266,14 @@ function renderFinance(){
   if(!can) return;
   document.getElementById('financeList').innerHTML=payments.slice(0,30).map(p=>`<div class="row"><span>${p.name} - ${p.regNo}</span><b>UGX ${Number(p.amount).toLocaleString()} ${p.status}</b></div>`).join('')||'No payments.';
 }
-// For Mark Unit dropdown - allow free typing via prompt if needed
-document.getElementById('markStudent')?.addEventListener('change', function(){
+document.getElementById('markStudent').addEventListener('change', function(){
   let s=students.find(x=>x.id===this.value); if(!s) return;
   let units=s.units||{};
-  document.getElementById('markUnit').innerHTML='<option value="">Select Unit</option>'+Object.keys(units).map(c=>`<option value="${c}">${c} - ${units[c].name}</option>`).join('');
-  if(!Object.keys(units).length){ document.getElementById('markUnit').innerHTML='<option value="">No units - Type code manually in prompt</option>'; let code=prompt('Enter Unit Code e.g. ICT 101'); if(code) document.getElementById('markUnit').innerHTML=`<option value="${code}">${code}</option>`; }
+  if(Object.keys(units).length){
+    document.getElementById('markUnit').innerHTML='<option value="">Select Unit</option>'+Object.keys(units).map(c=>`<option value="${c}">${c} - ${units[c].name}</option>`).join('');
+  } else {
+    let code=prompt('Enter Unit Code e.g. ICT 101'); if(code) document.getElementById('markUnit').innerHTML=`<option value="${code}">${code}</option>`;
+  }
 });
 applyPerms(); updateThumbStatus();
 </script>
