@@ -17,6 +17,7 @@ label{font-size:13px;font-weight:700;display:block;margin-top:12px}
 input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
 .btn{width:100%;padding:12px;border:0;border-radius:10px;background:#0b6e4f;color:#fff;font-weight:700;font-size:15px;margin-top:16px;cursor:pointer}
 .btn:disabled{opacity:.6}
+.btn-black{background:#111;margin-top:8px}
 .err{background:#ffecec;border:1px solid #ff9a9a;border-radius:10px;padding:12px;font-size:13.5px;margin-top:14px;display:none}
 .ok{background:#eef7f2;border:1px solid #0b6e4f;border-radius:10px;padding:12px;font-size:13.5px;margin-top:14px;display:none}
 .link{text-align:center;margin-top:14px;font-size:13px}
@@ -45,6 +46,7 @@ input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size
 <div id="okBox" class="ok"></div>
 
 <button class="btn" id="loginBtn" onclick="doLogin()">Login</button>
+<button class="btn btn-black" onclick="thumbLogin()">👆 Login with Thumbprint / Face ID</button>
 
 <div class="hint" id="hintText">Student: Use Reg No from Registration.<br>e.g. EE/2027/001 + your password</div>
 
@@ -53,7 +55,8 @@ input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size
 
 <script type="module">
 import './firebase.js';
-const F = window.fs; const db = window.db;
+const F = window.fs;
+const db = window.db;
 let role = 'student';
 
 window.setRole = function(r){
@@ -61,9 +64,21 @@ window.setRole = function(r){
   document.getElementById('tabStudent').classList.toggle('active', r==='student');
   document.getElementById('tabStaff').classList.toggle('active', r==='staff');
   document.getElementById('tabOffice').classList.toggle('active', r==='admin');
-  if(r==='student'){ document.getElementById('idLabel').textContent='Registration No *'; document.getElementById('loginId').placeholder='e.g. EE/2027/001'; document.getElementById('hintText').innerHTML='Student: Use Reg No from Registration.<br>e.g. EE/2027/001 + your password'; }
-  if(r==='staff'){ document.getElementById('idLabel').textContent='Staff ID *'; document.getElementById('loginId').placeholder='e.g. STF001'; document.getElementById('hintText').innerHTML='Staff: Use Staff ID given by Office.<br>e.g. STF001 + your password'; }
-  if(r==='admin'){ document.getElementById('idLabel').textContent='Admin ID *'; document.getElementById('loginId').placeholder='e.g. ADMIN'; document.getElementById('hintText').innerHTML='Office / Admin: Use Admin ID.<br>Default for now: ADMIN / 1234<br>Change it in Admin Settings later.'; }
+  if(r==='student'){
+    document.getElementById('idLabel').textContent='Registration No *';
+    document.getElementById('loginId').placeholder='e.g. EE/2027/001';
+    document.getElementById('hintText').innerHTML='Student: Use Reg No from Registration.<br>e.g. EE/2027/001 + your password';
+  }
+  if(r==='staff'){
+    document.getElementById('idLabel').textContent='Staff ID *';
+    document.getElementById('loginId').placeholder='e.g. STF001';
+    document.getElementById('hintText').innerHTML='Staff: Use Staff ID given by Office.<br>e.g. STF001 + your password';
+  }
+  if(r==='admin'){
+    document.getElementById('idLabel').textContent='Admin ID *';
+    document.getElementById('loginId').placeholder='e.g. ADMIN';
+    document.getElementById('hintText').innerHTML='Office / Admin: Use Admin ID.<br>For now: ADMIN / 1234<br>You can change later in Admin Settings.';
+  }
 }
 
 async function logAudit(action, detail){
@@ -81,22 +96,18 @@ window.doLogin = async function(){
   btn.disabled=true; btn.textContent='Checking... Please wait...';
 
   try{
-    // ============ ADMIN / OFFICE ============
-    // File is admin.html, but user sees "Office" - trick for professionalism
+    // ===== OFFICE / ADMIN - File is admin.html, user sees "Office" =====
     if(role==='admin'){
-      // For now: ADMIN / 1234 - you will change this later in Admin Settings
-      // Also check Firestore staff collection if you added an Admin there
-      let ok = false;
-      if(id.toUpperCase()==='ADMIN' && pass==='1234'){ ok=true; }
+      let okk = false;
+      if(id.toUpperCase()==='ADMIN' && pass==='1234'){ okk=true; }
       else {
-        // Check if admin is in staff collection with role Admin
         const snap = await F.getDoc(F.doc(db,'staff', id));
         if(snap.exists()){
-          const s=snap.data();
-          if(s.password===pass && s.role==='Admin'){ ok=true; }
+          const s = snap.data();
+          if(s.password===pass && s.role==='Admin'){ okk=true; }
         }
       }
-      if(!ok){ throw new Error('Wrong Admin ID or Password.'); }
+      if(!okk) throw new Error('Wrong Admin ID or Password.');
       localStorage.setItem('ee_admin', JSON.stringify({id, role:'Admin', loginAt:new Date().toISOString()}));
       await logAudit('Admin Login', 'Admin logged in: '+id);
       okBox.innerHTML='✅ Welcome, Office Admin. Redirecting to Office...';
@@ -105,13 +116,12 @@ window.doLogin = async function(){
       return;
     }
 
-    // ============ STAFF ============
+    // ===== STAFF =====
     if(role==='staff'){
       const snap = await F.getDoc(F.doc(db,'staff', id));
       if(!snap.exists()) throw new Error('Staff ID not found. Ask Office to add you.');
       const s = snap.data();
       if(s.password!==pass) throw new Error('Wrong password.');
-      // Track staff login
       await F.updateDoc(F.doc(db,'staff', id), {lastLogin:new Date().toISOString(), loginCount:(s.loginCount||0)+1});
       localStorage.setItem('ee_staff', JSON.stringify({staffId:id, name:s.name, role:s.role, perms:s.perms||{}, loginAt:new Date().toISOString()}));
       await logAudit('Staff Login', `${s.name} (${id}) - Role: ${s.role} logged in`);
@@ -121,48 +131,78 @@ window.doLogin = async function(){
       return;
     }
 
-    // ============ STUDENT ============
-    // Reg No EE/2027/001 -> doc id EE-2027-001
+    // ===== STUDENT =====
+    // Reg No EE/2027/001 -> doc id EE-2027-001 (Firestore cannot use / in doc id)
     const docId = id.replaceAll('/','-');
     const snap = await F.getDoc(F.doc(db,'students', docId));
+    let s = null, realId = docId;
     if(!snap.exists()){
-      // Try searching by regNo field in case docId different
       const q = await F.getDocs(F.query(F.collection(db,'students'), F.where('regNo','==', id)));
       if(q.empty) throw new Error('Reg No not found. Check your Reg No or Register again.');
-      const d = q.docs[0];
-      const s = d.data();
-      if(s.password!==pass) throw new Error('Wrong password.');
-      if(s.status==='Pending'){ throw new Error('Your account is still Pending. Wait for Office to Approve you. Send your Reg No to Office on WhatsApp.'); }
-      // Login Tracking - THIS IS THE TRACKING YOU ASKED FOR
-      await F.updateDoc(F.doc(db,'students', d.id), {lastLogin:new Date().toISOString(), loginCount:(s.loginCount||0)+1});
-      // Also save to loginLogs collection for full history
-      await F.addDoc(F.collection(db,'loginLogs'), {regNo:s.regNo, name:s.name, at:new Date().toISOString(), type:'Student Login'});
-      localStorage.setItem('ee_current_student', JSON.stringify({...s, id:d.id, lastLogin:new Date().toISOString()}));
-      await logAudit('Student Login', `${s.name} (${s.regNo}) logged in`);
-      okBox.innerHTML=`✅ Welcome, ${s.name}. Redirecting to your Student Page...`;
-      okBox.style.display='block';
-      setTimeout(()=>{ location.href='student.html'; }, 700);
-      return;
+      realId = q.docs[0].id;
+      s = q.docs[0].data();
+    } else {
+      s = snap.data();
     }
-    const s = snap.data();
     if(s.password!==pass) throw new Error('Wrong password.');
-    if(s.status==='Pending'){ throw new Error('Your account is still Pending. Wait for Office to Approve you. Send your Reg No to Office on WhatsApp.'); }
-    if(s.status==='Dead Year'){ throw new Error('Your account is on Dead Year. Contact Office.'); }
-    // Login Tracking
-    await F.updateDoc(F.doc(db,'students', docId), {lastLogin:new Date().toISOString(), loginCount:(s.loginCount||0)+1});
+    if(s.status==='Pending') throw new Error('Your account is still Pending. Wait for Office to Approve you. Send your Reg No to Office on WhatsApp.');
+    if(s.status==='Dead Year') throw new Error('Your account is on Dead Year. Contact Office.');
+
+    // Login Tracking - saves Last Login + Count + History
+    await F.updateDoc(F.doc(db,'students', realId), {lastLogin:new Date().toISOString(), loginCount:(s.loginCount||0)+1});
     await F.addDoc(F.collection(db,'loginLogs'), {regNo:s.regNo, name:s.name, at:new Date().toISOString(), type:'Student Login'});
-    localStorage.setItem('ee_current_student', JSON.stringify({...s, id:docId, lastLogin:new Date().toISOString()}));
+    localStorage.setItem('ee_current_student', JSON.stringify({...s, id:realId, lastLogin:new Date().toISOString()}));
     await logAudit('Student Login', `${s.name} (${s.regNo}) logged in`);
-    okBox.innerHTML=`✅ Welcome, ${s.name}. Redirecting...`;
+    okBox.innerHTML=`✅ Welcome, ${s.name}. Redirecting to your Student Page...`;
     okBox.style.display='block';
     setTimeout(()=>{ location.href='student.html'; }, 700);
 
   }catch(e){
-    console.error(e);
     errBox.textContent = e.message || 'Login failed. Check ID and Password.';
     errBox.style.display='block';
     btn.disabled=false; btn.textContent='Login';
   }
+}
+
+// ===== THUMBPRINT LOGIN - Works for BOTH Staff and Student =====
+window.thumbLogin = async function(){
+  let staffKeys = Object.keys(localStorage).filter(k=>k.startsWith('ee_thumb_staff_'));
+  let studentKeys = Object.keys(localStorage).filter(k=>k.startsWith('ee_thumb_student_'));
+  if(!staffKeys.length && !studentKeys.length){
+    return alert('No thumbprint saved on this phone yet.\n\nLogin with password once, then go to:\nStaff → Thumbprint Settings → Enable\nOR\nStudent → ☰ Menu → Thumbprint Settings → Enable');
+  }
+  try{
+    let challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+    let a = await navigator.credentials.get({publicKey:{challenge, userVerification:'required', timeout:60000}});
+    if(a){
+      if(staffKeys.length && studentKeys.length){
+        let choice = confirm('Two thumbprints found on this phone.\n\nOK = Staff Login\nCancel = Student Login');
+        if(choice){
+          let saved = JSON.parse(localStorage.getItem(staffKeys[0]));
+          localStorage.setItem('ee_staff', JSON.stringify(saved));
+          alert('✅ Thumbprint Verified! Welcome '+saved.name);
+          location.href='staff.html';
+        } else {
+          let saved = JSON.parse(localStorage.getItem(studentKeys[0]));
+          localStorage.setItem('ee_current_student', JSON.stringify(saved));
+          alert('✅ Thumbprint Verified! Welcome '+saved.name);
+          location.href='student.html';
+        }
+        return;
+      }
+      if(staffKeys.length){
+        let saved = JSON.parse(localStorage.getItem(staffKeys[0]));
+        localStorage.setItem('ee_staff', JSON.stringify(saved));
+        alert('✅ Thumbprint Verified! Welcome '+saved.name);
+        location.href='staff.html';
+      } else {
+        let saved = JSON.parse(localStorage.getItem(studentKeys[0]));
+        localStorage.setItem('ee_current_student', JSON.stringify(saved));
+        alert('✅ Thumbprint Verified! Welcome '+saved.name);
+        location.href='student.html';
+      }
+    }
+  }catch(e){ alert('Thumbprint cancelled / failed. Use password login.'); }
 }
 </script>
 </body>
