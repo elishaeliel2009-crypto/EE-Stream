@@ -21,12 +21,15 @@
   .tabs button{flex:1;padding:8px;border:0;border-radius:999px;font-size:13px;font-weight:700;background:transparent;cursor:pointer}
   .tabs button.active{background:#111;color:#fff}
   .tag{font-size:11px;background:#eef7f2;color:#0b6e4f;padding:4px 8px;border-radius:999px;font-weight:700;display:inline-block;margin-bottom:8px}
-  .tag-gray{background:#f1f2f4;color:#555}
   .tag-soon{background:#fff3cd;color:#7a5a00}
   .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .price{font-size:18px;font-weight:800}
   .price small{font-size:12px;color:#777;font-weight:400}
   .list{font-size:13.5px;color:#555;line-height:1.7;margin:8px 0;padding-left:16px}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+  .info-box{background:#f7f8fa;border-radius:10px;padding:9px;text-align:center}
+  .info-box span{font-size:11px;color:#777;display:block}.info-box b{font-size:13px;display:block;margin-top:2px}
+  .sem-box{background:#f7f8fa;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6;margin-top:8px}
   footer{padding:18px;text-align:center;font-size:12px;color:#777}
 </style>
 </head>
@@ -43,6 +46,7 @@
 <div class="wrap">
   <h1>Our Courses</h1>
   <p class="small" style="margin-top:6px">Certificate courses only for now. All classes are online on Google Meet. Learn from home.</p>
+  <p class="small" style="margin-top:6px"><b>How it works:</b> Finish ALL semesters + ALL units → You Graduate → You get Certificate.</p>
 
   <div class="tabs">
     <button id="tabAll" class="active" onclick="setFilter('all')">All</button>
@@ -53,8 +57,13 @@
   <div id="coursesList"></div>
 
   <div class="card">
-    <h2>Not sure which course to pick?</h2>
-    <p class="small">Talk to Office. We will help you choose based on what you want to do after.</p>
+    <h2>What happens when your course ends?</h2>
+    <p class="small">
+      <b>1. Semester ends:</b> Your page stays open. You can see results, but classes pause until Office moves you to next semester or extends you.<br><br>
+      <b>2. You finish ALL semesters + ALL units:</b> You become <b>Graduated 🎓</b><br><br>
+      <b>3. Certificate:</b> Office issues your Certificate. You download / print it from your page.<br><br>
+      <b>4. Want another course?</b> You can register for a new course with same account and get another certificate.
+    </p>
     <div class="row">
       <a class="btn-small btn-green" href="contact.html">Contact Office</a>
       <a class="btn-small" href="register.html">Register Now</a>
@@ -65,73 +74,103 @@
 <footer>© 2027 EE Venduc • Certificate courses only for now</footer>
 
 <script>
-// Default courses - Office can add / edit / hide in Office later
 let defaultCourses = [
   {
     code: 'INT',
     name: 'Computer / Internet Basics',
     type: 'cert',
-    duration: '3 Months • Certificate',
+    duration: '3 Months',
+    semesters: 1,
+    units: 5,
     price: 150000,
     desc: 'Perfect if you are starting from zero.',
-    topics: ['What is a computer + Internet','Gmail, Google Docs & Drive','Typing, WhatsApp & Safety online','Create your own 1-page website','Final project + Certificate'],
+    topics: ['Unit 1: What is a computer + Internet','Unit 2: Gmail, Google Docs & Drive','Unit 3: Typing, WhatsApp & Safety online','Unit 4: Create your own 1-page website','Unit 5: Final project + Exam'],
     badge: 'MOST POPULAR',
-    badgeClass: ''
+    badgeClass: '',
+    semestersDetail: [
+      { name: 'Semester 1', start: '2027-02-02', end: '2027-04-30', units: 'Unit 1 - Unit 5' }
+    ]
   },
   {
     code: 'COD',
     name: 'Coding Basics - HTML, CSS, JavaScript',
     type: 'cert',
-    duration: '4 Months • Certificate',
+    duration: '4 Months',
+    semesters: 2,
+    units: 8,
     price: 250000,
     desc: 'Learn to build real websites from scratch.',
-    topics: ['HTML - Structure of a website','CSS - Make it beautiful','JavaScript - Make it work','Build 3 real projects','Final project + Certificate'],
+    topics: ['Semester 1: HTML + CSS - Build 2 websites','Semester 2: JavaScript - Make it work','Build 3 real projects','Final project + Exam'],
     badge: 'CERTIFICATE',
-    badgeClass: ''
+    badgeClass: '',
+    semestersDetail: [
+      { name: 'Semester 1', start: '2027-02-02', end: '2027-03-31', units: 'Unit 1 - Unit 4 (HTML + CSS)' },
+      { name: 'Semester 2', start: '2027-04-05', end: '2027-06-05', units: 'Unit 5 - Unit 8 (JavaScript + Projects)' }
+    ]
   },
   {
     code: 'BUS',
     name: 'Business & Digital Marketing Basics',
     type: 'cert',
-    duration: '3 Months • Certificate',
+    duration: '3 Months',
+    semesters: 1,
+    units: 5,
     price: 180000,
     desc: 'Learn how to sell online using phone.',
-    topics: ['Business ideas + Pricing','WhatsApp Business','Facebook & TikTok marketing','Canva designs','Final project + Certificate'],
+    topics: ['Unit 1: Business ideas + Pricing','Unit 2: WhatsApp Business','Unit 3: Facebook & TikTok marketing','Unit 4: Canva designs','Unit 5: Final project + Exam'],
     badge: 'CERTIFICATE',
-    badgeClass: ''
+    badgeClass: '',
+    semestersDetail: [
+      { name: 'Semester 1', start: '2027-02-02', end: '2027-04-30', units: 'Unit 1 - Unit 5' }
+    ]
   },
   {
     code: 'ENG',
     name: 'English + Communication Skills',
     type: 'cert',
-    duration: '2 Months • Certificate',
+    duration: '2 Months',
+    semesters: 1,
+    units: 4,
     price: 120000,
     desc: 'Speak and write with confidence.',
-    topics: ['Speaking practice','Writing emails & CV','Interview practice','Presentation skills','Final test + Certificate'],
+    topics: ['Unit 1: Speaking practice','Unit 2: Writing emails & CV','Unit 3: Interview practice','Unit 4: Presentation + Final test'],
     badge: 'CERTIFICATE',
-    badgeClass: ''
+    badgeClass: '',
+    semestersDetail: [
+      { name: 'Semester 1', start: '2027-02-02', end: '2027-04-02', units: 'Unit 1 - Unit 4' }
+    ]
   },
   {
     code: 'ACC',
     name: 'Accounting Basics',
     type: 'soon',
-    duration: 'Coming Soon • Certificate',
+    duration: '3 Months',
+    semesters: 1,
+    units: 5,
     price: 200000,
     desc: 'Coming soon. Register interest now.',
     topics: ['Money & Records','Excel for business','QuickBooks basics','Final project + Certificate'],
     badge: 'COMING SOON',
-    badgeClass: 'tag-soon'
+    badgeClass: 'tag-soon',
+    semestersDetail: [
+      { name: 'Semester 1', start: 'To be announced', end: 'To be announced', units: 'Unit 1 - Unit 5' }
+    ]
   },
   {
     code: 'GRD',
     name: 'Graphic Design Basics',
     type: 'soon',
-    duration: 'Coming Soon • Certificate',
+    duration: '3 Months',
+    semesters: 1,
+    units: 5,
     price: 200000,
     desc: 'Coming soon. Register interest now.',
     topics: ['Canva + Photoshop basics','Logos & Posters','Social media designs','Portfolio + Certificate'],
     badge: 'COMING SOON',
-    badgeClass: 'tag-soon'
+    badgeClass: 'tag-soon',
+    semestersDetail: [
+      { name: 'Semester 1', start: 'To be announced', end: 'To be announced', units: 'Unit 1 - Unit 5' }
+    ]
   }
 ];
 
@@ -144,29 +183,48 @@ function setFilter(f){
   renderCourses();
 }
 function renderCourses(){
-  // Office courses override defaults if Office saved any
   let officeCourses = JSON.parse(localStorage.getItem('ee_courses')||'null');
   let list = officeCourses && officeCourses.length ? officeCourses : defaultCourses;
+  // Office can also set semester dates - they override defaults
+  let officeSemesters = JSON.parse(localStorage.getItem('ee_semesters')||'{}');
+
   let show = list.filter(c=>{
     if(filter==='all') return true;
     if(filter==='cert') return c.type==='cert';
     if(filter==='soon') return c.type==='soon';
     return true;
   });
-  document.getElementById('coursesList').innerHTML = show.map(c=>`
+
+  document.getElementById('coursesList').innerHTML = show.map(c=>{
+    // If Office set dates, use them
+    let semDetailHtml = '';
+    if(officeSemesters[c.code]){
+      let s = officeSemesters[c.code];
+      semDetailHtml = `<div class="sem-box"><b>📅 ${s.semester||'Semester 1'}</b><br>Start: ${s.start||'-'}<br>End: ${s.end||'-'}<br><span style="color:#0b6e4f;font-weight:700">Set by Office - Current Semester</span></div>`;
+    } else if(c.semestersDetail){
+      semDetailHtml = c.semestersDetail.map(sd=>`<div class="sem-box"><b>📅 ${sd.name}</b><br>Start: ${sd.start}<br>End: ${sd.end}<br>Units: ${sd.units}</div>`).join('');
+    }
+    return `
     <div class="card">
       <span class="tag ${c.badgeClass||''}">${c.badge||'CERTIFICATE'}</span>
       <h2>${c.name}</h2>
-      <p class="small">${c.duration} • Code: ${c.code}</p>
-      <p class="small" style="margin-top:6px">${c.desc||''}</p>
+      <p class="small">Code: ${c.code}</p>
+      <div class="info-grid">
+        <div class="info-box"><span>Duration</span><b>${c.duration||'-'}</b></div>
+        <div class="info-box"><span>Semesters</span><b>${c.semesters||1}</b></div>
+        <div class="info-box"><span>Units</span><b>${c.units||'-'}</b></div>
+      </div>
+      <p class="small">${c.desc||''}</p>
       <ul class="list">${(c.topics||[]).map(t=>`<li>${t}</li>`).join('')}</ul>
-      <div class="price">UGX ${Number(c.price||0).toLocaleString()} <small>total / ${c.duration}</small></div>
+      <p class="small"><b>To Graduate:</b> Pass all ${c.units||'-'} units + Finish all ${c.semesters||1} semester(s) + Clear fees / Agreement</p>
+      ${semDetailHtml}
+      <div class="price" style="margin-top:10px">UGX ${Number(c.price||0).toLocaleString()} <small>total / ${c.duration}</small></div>
       <div class="row">
         <a class="btn-small btn-green" href="register.html?course=${c.code}">Register for ${c.code}</a>
         <a class="btn-small" href="contact.html">Ask Office</a>
       </div>
-    </div>
-  `).join('') || '<div class="card"><p class="small">No courses in this category yet.</p></div>';
+    </div>`;
+  }).join('') || '<div class="card"><p class="small">No courses in this category yet.</p></div>';
 }
 renderCourses();
 </script>
