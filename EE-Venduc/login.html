@@ -1,84 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login - EE Venduc</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f7f8fa}.wrap{max-width:400px;margin:40px auto;padding:16px}
-.card{background:#fff;border:1px solid #eee;border-radius:14px;padding:20px}
-h1{font-size:22px} p.small{font-size:13px;color:#555;line-height:1.6}
-input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:8px;font-size:14px}
-.btn{width:100%;padding:12px;border:0;border-radius:999px;background:#0b6e4f;color:#fff;font-weight:700;margin-top:14px;cursor:pointer;font-size:15px}
-.tabs{display:flex;gap:6px;background:#f1f2f4;padding:4px;border-radius:999px;margin:12px 0}
-.tabs button{flex:1;padding:9px;border:0;border-radius:999px;font-weight:700;cursor:pointer;background:transparent}
+body{background:#f7f8fa;padding:16px}
+.box{max-width:430px;margin:30px auto;background:#fff;border-radius:14px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.logo{font-weight:800;font-size:22px;text-align:center}.logo span{color:#0b6e4f}
+.sub{font-size:13px;color:#555;text-align:center;margin:6px 0 16px;line-height:1.6}
+.tabs{display:flex;gap:6px;background:#f1f2f4;padding:4px;border-radius:999px;margin-bottom:14px}
+.tabs button{flex:1;padding:9px;border:0;border-radius:999px;font-size:13px;font-weight:700;background:transparent;cursor:pointer}
 .tabs button.active{background:#111;color:#fff}
+label{font-size:13px;font-weight:700;display:block;margin-top:12px}
+input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;background:#0b6e4f;color:#fff;font-weight:700;font-size:15px;margin-top:16px;cursor:pointer}
+.btn:disabled{opacity:.6}
+.err{background:#ffecec;border:1px solid #ff9a9a;border-radius:10px;padding:12px;font-size:13.5px;margin-top:14px;display:none}
+.ok{background:#eef7f2;border:1px solid #0b6e4f;border-radius:10px;padding:12px;font-size:13.5px;margin-top:14px;display:none}
+.link{text-align:center;margin-top:14px;font-size:13px}
+.link a{color:#0b6e4f;font-weight:700}
+.hint{font-size:12px;color:#777;text-align:center;margin-top:10px;line-height:1.6}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="card">
-<h1>Login to EE Venduc</h1>
-<p class="small">Choose who you are. Students use Reg No. Staff use Email. Office uses Office Password.</p>
+<div class="box">
+<div class="logo">EE <span>Venduc</span></div>
+<p class="sub">Login to continue.<br>Students, Staff & Office all login here.</p>
+
 <div class="tabs">
-<button id="tStu" class="active" onclick="setRole('student')">Student</button>
-<button id="tStaff" onclick="setRole('staff')">Staff</button>
-<button id="tOffice" onclick="setRole('office')">Office</button>
+<button id="tabStudent" class="active" onclick="setRole('student')">Student</button>
+<button id="tabStaff" onclick="setRole('staff')">Staff</button>
+<button id="tabOffice" onclick="setRole('admin')">Office</button>
 </div>
-<div id="studentFields">
-<input id="regNo" placeholder="Reg No e.g. EE/2027/001" />
-<input id="stuPass" type="password" placeholder="Password" />
+
+<label id="idLabel">Registration No *</label>
+<input id="loginId" placeholder="e.g. EE/2027/001" />
+
+<label>Password *</label>
+<input id="loginPass" type="password" placeholder="Your password" />
+
+<div id="errBox" class="err"></div>
+<div id="okBox" class="ok"></div>
+
+<button class="btn" id="loginBtn" onclick="doLogin()">Login</button>
+
+<div class="hint" id="hintText">Student: Use Reg No from Registration.<br>e.g. EE/2027/001 + your password</div>
+
+<div class="link">New student? <a href="register.html">Register here</a><br><br><a href="index.html">← Back Home</a></div>
 </div>
-<div id="staffFields" style="display:none">
-<input id="staffEmail" placeholder="Staff Email" />
-<input id="staffPass" type="password" placeholder="Staff Password" />
-</div>
-<div id="officeFields" style="display:none">
-<input id="officePass" type="password" placeholder="Office Password" />
-</div>
-<button class="btn" onclick="doLogin()">Login</button>
-<p class="small" style="margin-top:12px;text-align:center">No account? <a href="register.html" style="color:#0b6e4f;font-weight:700">Register as Student</a></p>
-<p class="small" style="margin-top:8px;text-align:center"><a href="index.html">← Back to Home</a></p>
-</div>
-</div>
-<script>
-let role='student';
-function setRole(r){
-  role=r;
-  document.getElementById('tStu').className = r==='student'?'active':'';
-  document.getElementById('tStaff').className = r==='staff'?'active':'';
-  document.getElementById('tOffice').className = r==='office'?'active':'';
-  document.getElementById('studentFields').style.display = r==='student'?'block':'none';
-  document.getElementById('staffFields').style.display = r==='staff'?'block':'none';
-  document.getElementById('officeFields').style.display = r==='office'?'block':'none';
+
+<script type="module">
+import './firebase.js';
+const F = window.fs; const db = window.db;
+let role = 'student';
+
+window.setRole = function(r){
+  role = r;
+  document.getElementById('tabStudent').classList.toggle('active', r==='student');
+  document.getElementById('tabStaff').classList.toggle('active', r==='staff');
+  document.getElementById('tabOffice').classList.toggle('active', r==='admin');
+  if(r==='student'){ document.getElementById('idLabel').textContent='Registration No *'; document.getElementById('loginId').placeholder='e.g. EE/2027/001'; document.getElementById('hintText').innerHTML='Student: Use Reg No from Registration.<br>e.g. EE/2027/001 + your password'; }
+  if(r==='staff'){ document.getElementById('idLabel').textContent='Staff ID *'; document.getElementById('loginId').placeholder='e.g. STF001'; document.getElementById('hintText').innerHTML='Staff: Use Staff ID given by Office.<br>e.g. STF001 + your password'; }
+  if(r==='admin'){ document.getElementById('idLabel').textContent='Admin ID *'; document.getElementById('loginId').placeholder='e.g. ADMIN'; document.getElementById('hintText').innerHTML='Office / Admin: Use Admin ID.<br>Default for now: ADMIN / 1234<br>Change it in Admin Settings later.'; }
 }
-function doLogin(){
-  if(role==='student'){
-    let reg=document.getElementById('regNo').value.trim();
-    let pass=document.getElementById('stuPass').value.trim();
-    let students=JSON.parse(localStorage.getItem('ee_students')||'[]');
-    let s=students.find(x=>x.regNo===reg && x.password===pass);
-    if(!s) return alert('Wrong Reg No or Password. If you forgot, contact Office. Office can see your password.');
-    if(s.status==='Pending') return alert('Your account is still waiting for Office approval. Contact Office.');
-    localStorage.setItem('ee_current_student',JSON.stringify(s));
-    window.location.href='student.html';
-  }
-  if(role==='staff'){
-    let email=document.getElementById('staffEmail').value.trim();
-    let pass=document.getElementById('staffPass').value.trim();
-    let staff=JSON.parse(localStorage.getItem('ee_staff')||'[]');
-    let s=staff.find(x=>x.email===email && x.password===pass);
-    if(!s) return alert('Wrong Staff Email or Password. Ask Office to check your password in Office > Staff.');
-    localStorage.setItem('ee_current_staff',JSON.stringify(s));
-    window.location.href='staff.html';
-  }
-  if(role==='office'){
-    let pass=document.getElementById('officePass').value.trim();
-    let saved=localStorage.getItem('ee_office_pass') || 'Office2027';
-    if(pass!==saved) return alert('Wrong Office Password. Authorized Personel only');
-    sessionStorage.setItem('ee_office_ok','yes');
-    localStorage.setItem('ee_current_office',JSON.stringify({name:'Office',role:'Office'}));
-    window.location.href='admin.html';
+
+async function logAudit(action, detail){
+  try{ await F.addDoc(F.collection(db,'auditLogs'), {action, detail, by:role, at:new Date().toISOString(), ts:F.serverTimestamp()}); }catch(e){}
+}
+
+window.doLogin = async function(){
+  const id = document.getElementById('loginId').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  const errBox = document.getElementById('errBox');
+  const okBox = document.getElementById('okBox');
+  const btn = document.getElementById('loginBtn');
+  errBox.style.display='none'; okBox.style.display='none';
+  if(!id || !pass){ errBox.textContent='Please fill ID and Password.'; errBox.style.display='block'; return; }
+  btn.disabled=true; btn.textContent='Checking... Please wait...';
+
+  try{
+    // ============ ADMIN / OFFICE ============
+    // File is admin.html, but user sees "Office" - trick for professionalism
+    if(role==='admin'){
+      // For now: ADMIN / 1234 - you will change this later in Admin Settings
+      // Also check Firestore staff collection if you added an Admin there
+      let ok = false;
+      if(id.toUpperCase()==='ADMIN' && pass==='1234'){ ok=true; }
+      else {
+        // Check if admin is in staff collection with role Admin
+        const snap = await F.getDoc(F.doc(db,'staff', id));
+        if(snap.exists()){
+          const s=snap.data();
+          if(s.password===pass && s.role==='Admin'){ ok=true; }
+        }
+      }
+      if(!ok){ throw new Error('Wrong Admin ID or Password.'); }
+      localStorage.setItem('ee_admin', JSON.stringify({id, role:'Admin', loginAt:new Date().toISOString()}));
+      await logAudit('Admin Login', 'Admin logged in: '+id);
+      okBox.innerHTML='✅ Welcome, Office Admin. Redirecting to Office...';
+      okBox.style.display='block';
+      setTimeout(()=>{ location.href='admin.html'; }, 700);
+      return;
+    }
+
+    // ============ STAFF ============
+    if(role==='staff'){
+      const snap = await F.getDoc(F.doc(db,'staff', id));
+      if(!snap.exists()) throw new Error('Staff ID not found. Ask Office to add you.');
+      const s = snap.data();
+      if(s.password!==pass) throw new Error('Wrong password.');
+      // Track staff login
+      await F.updateDoc(F.doc(db,'staff', id), {lastLogin:new Date().toISOString(), loginCount:(s.loginCount||0)+1});
+      localStorage.setItem('ee_staff', JSON.stringify({staffId:id, name:s.name, role:s.role, perms:s.perms||{}, loginAt:new Date().toISOString()}));
+      await logAudit('Staff Login', `${s.name} (${id}) - Role: ${s.role} logged in`);
+      okBox.innerHTML=`✅ Welcome, ${s.name} (${s.role}). Redirecting...`;
+      okBox.style.display='block';
+      setTimeout(()=>{ location.href='staff.html'; }, 700);
+      return;
+    }
+
+    // ============ STUDENT ============
+    // Reg No EE/2027/001 -> doc id EE-2027-001
+    const docId = id.replaceAll('/','-');
+    const snap = await F.getDoc(F.doc(db,'students', docId));
+    if(!snap.exists()){
+      // Try searching by regNo field in case docId different
+      const q = await F.getDocs(F.query(F.collection(db,'students'), F.where('regNo','==', id)));
+      if(q.empty) throw new Error('Reg No not found. Check your Reg No or Register again.');
+      const d = q.docs[0];
+      const s = d.data();
+      if(s.password!==pass) throw new Error('Wrong password.');
+      if(s.status==='Pending'){ throw new Error('Your account is still Pending. Wait for Office to Approve you. Send your Reg No to Office on WhatsApp.'); }
+      // Login Tracking - THIS IS THE TRACKING YOU ASKED FOR
+      await F.updateDoc(F.doc(db,'students', d.id), {lastLogin:new Date().toISOString(), loginCount:(s.loginCount||0)+1});
+      // Also save to loginLogs collection for full history
+      await F.addDoc(F.collection(db,'loginLogs'), {regNo:s.regNo, name:s.name, at:new Date().toISOString(), type:'Student Login'});
+      localStorage.setItem('ee_current_student', JSON.stringify({...s, id:d.id, lastLogin:new Date().toISOString()}));
+      await logAudit('Student Login', `${s.name} (${s.regNo}) logged in`);
+      okBox.innerHTML=`✅ Welcome, ${s.name}. Redirecting to your Student Page...`;
+      okBox.style.display='block';
+      setTimeout(()=>{ location.href='student.html'; }, 700);
+      return;
+    }
+    const s = snap.data();
+    if(s.password!==pass) throw new Error('Wrong password.');
+    if(s.status==='Pending'){ throw new Error('Your account is still Pending. Wait for Office to Approve you. Send your Reg No to Office on WhatsApp.'); }
+    if(s.status==='Dead Year'){ throw new Error('Your account is on Dead Year. Contact Office.'); }
+    // Login Tracking
+    await F.updateDoc(F.doc(db,'students', docId), {lastLogin:new Date().toISOString(), loginCount:(s.loginCount||0)+1});
+    await F.addDoc(F.collection(db,'loginLogs'), {regNo:s.regNo, name:s.name, at:new Date().toISOString(), type:'Student Login'});
+    localStorage.setItem('ee_current_student', JSON.stringify({...s, id:docId, lastLogin:new Date().toISOString()}));
+    await logAudit('Student Login', `${s.name} (${s.regNo}) logged in`);
+    okBox.innerHTML=`✅ Welcome, ${s.name}. Redirecting...`;
+    okBox.style.display='block';
+    setTimeout(()=>{ location.href='student.html'; }, 700);
+
+  }catch(e){
+    console.error(e);
+    errBox.textContent = e.message || 'Login failed. Check ID and Password.';
+    errBox.style.display='block';
+    btn.disabled=false; btn.textContent='Login';
   }
 }
 </script>
