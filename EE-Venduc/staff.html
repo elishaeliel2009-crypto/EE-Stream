@@ -5,222 +5,291 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Staff - EE Venduc</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-  body{background:#f7f8fa;color:#1a1a1a}
-  a{text-decoration:none;color:inherit}
-  header{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;position:sticky;top:0;z-index:20}
-  .logo{font-weight:800;font-size:18px}.logo span{color:#2ecc71}
-  .menu-btn{font-size:22px;background:none;border:0;cursor:pointer;color:#fff;padding:4px 8px}
-  .btn-small{padding:7px 12px;border:1px solid #ddd;border-radius:999px;font-size:12.5px;background:#fff;font-weight:600;cursor:pointer}
-  .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
-  .btn-dark{background:#111;color:#fff;border-color:#111}
-  .btn-red{background:#c00;color:#fff;border-color:#c00}
-  .wrap{padding:16px;max-width:560px;margin:0 auto}
-  .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:16px;margin-bottom:12px}
-  h2{font-size:16px;margin-bottom:8px}
-  p.small{font-size:13px;color:#555;line-height:1.6}
-  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:30}
-  .drawer{position:fixed;top:0;right:0;width:290px;max-width:85%;height:100%;background:#fff;z-index:40;transform:translateX(100%);transition:.25s;padding:16px;overflow-y:auto}
-  .drawer.open{transform:translateX(0)}
-  .overlay.show{display:block}
-  .menu-item{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;font-size:14px;font-weight:600;cursor:pointer;color:#111}
-  .section{display:none}.section.active{display:block}
-  .row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:13.5px;align-items:center}
-  input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
-  textarea{min-height:60px}
-  .tabs{display:flex;gap:6px;background:#f1f2f4;padding:4px;border-radius:999px;margin:10px 0}
-  .tabs button{flex:1;padding:8px;border:0;border-radius:999px;font-size:12px;font-weight:700;background:transparent;cursor:pointer}
-  .tabs button.active{background:#111;color:#fff}
-  .notif{background:#fffbe6;border:1px solid #ffe58a;border-radius:10px;padding:10px;font-size:13px;line-height:1.6;margin-bottom:10px}
-  .lesson-card{border:1px solid #0b6e4f;border-radius:12px;padding:12px;margin-bottom:10px;background:#eef7f2}
-  label.lbl{font-size:13px;font-weight:700;display:block;margin-top:10px}
-  .badge{font-size:10px;background:#fff3cd;padding:3px 7px;border-radius:999px}
-  .badge-green{background:#eef7f2;color:#0b6e4f}.badge-red{background:#ffecec;color:#c00}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f7f8fa}
+header{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;position:sticky;top:0;z-index:20}
+.logo{font-weight:800}.logo span{color:#2ecc71}
+.menuBtn{font-size:22px;background:none;border:0;color:#fff;cursor:pointer}
+.profileCard{background:#fff;margin:14px;border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center}
+.bigAv{width:60px;height:60px;border-radius:50%;background:#0b6e4f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
+.wrap{padding:0 14px 20px;max-width:700px;margin:0 auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+.card h3{font-size:14px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:13.5px;flex-wrap:wrap}
+.btn{padding:9px 14px;border:1px solid #ddd;border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+.btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
+.btn-dark{background:#111;color:#fff;border-color:#111}
+.btn-gold{background:#b7791f;color:#fff;border-color:#b7791f}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
+textarea{min-height:60px}
+.sec{display:none}.sec.active{display:block}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:50}
+.drawer.open{display:block}
+.drawerBox{background:#fff;width:260px;height:100%;padding:18px}
+.drawerBox a{display:block;padding:11px 8px;border-bottom:1px solid #f0f0f0;text-decoration:none;color:#111;font-size:14px;font-weight:600;cursor:pointer}
+.small{font-size:12.5px;color:#666;line-height:1.6}
+.badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:700}
+.badge-green{background:#eef7f2;color:#0b6e4f}.badge-red{background:#ffecec;color:#c00}.badge-yellow{background:#fff3cd}
+.locked{background:#fff3cd;border:1px solid #f0c040;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:12px}
 </style>
 </head>
 <body>
-<header><a href="index.html" class="logo">EE <span>Venduc</span> • STAFF</a><button class="menu-btn" onclick="openMenu()">☰</button></header>
-<div class="overlay" id="overlay" onclick="closeMenu()"></div>
-<div class="drawer" id="drawer">
-  <div style="display:flex;justify-content:space-between;align-items:center"><b>Staff Menu</b><button onclick="closeMenu()" style="border:0;background:none;font-size:20px;cursor:pointer">×</button></div>
-  <p class="small" id="staffMenuName" style="margin:6px 0 10px"></p>
-  <div class="menu-item" onclick="showSection('home')">🏠 Dashboard <span>›</span></div>
-  <div class="menu-item" onclick="showSection('lessons')">🎥 My Lessons <span>›</span></div>
-  <div class="menu-item" onclick="showSection('students')">👥 My Students <span>›</span></div>
-  <div class="menu-item" onclick="showSection('homework')">📝 Homework & Marks <span>›</span></div>
-  <div class="menu-item" onclick="showSection('timetable')">🗓️ Timetable <span>›</span></div>
-  <div class="menu-item" onclick="logout()" style="color:#c00">🚪 Logout <span>›</span></div>
-  <p class="small" style="margin-top:12px;text-align:center">Staff CANNOT see money, fees, or approve students.<br>Office sees everything you do.</p>
+<header><div class="logo">EE <span>Venduc</span> - STAFF</div><div><span id="topName" style="font-size:13px">Staff</span> <button class="menuBtn" onclick="toggleDrawer(true)">☰</button></div></header>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this) toggleDrawer(false)">
+<div class="drawerBox">
+<div style="font-weight:800">EE <span style="color:#0b6e4f">Venduc</span> <button style="float:right;border:0;background:none;font-size:20px" onclick="toggleDrawer(false)">×</button></div>
+<p class="small" id="drawerInfo" style="margin:8px 0 12px"></p>
+<a onclick="showSec('home');toggleDrawer(false)">🏠 Home</a>
+<a id="menuLessons" onclick="showSec('lessons');toggleDrawer(false)">🎥 My Lessons</a>
+<a id="menuAttend" onclick="showSec('attendance');toggleDrawer(false)">✅ Take Attendance</a>
+<a id="menuMarks" onclick="showSec('marks');toggleDrawer(false)">📊 Upload Marks</a>
+<a id="menuHomework" onclick="showSec('homework');toggleDrawer(false)">📚 Homework</a>
+<a id="menuExams" onclick="showSec('exams');toggleDrawer(false)">📝 Exams</a>
+<a id="menuFinance" onclick="showSec('finance');toggleDrawer(false)">💰 Finance</a>
+<a id="menuStudents" onclick="showSec('students');toggleDrawer(false)">👥 My Students</a>
+<a onclick="showSec('thumb');toggleDrawer(false)">👆 Thumbprint Login Settings</a>
+<a onclick="logout()" style="color:#c00">🚪 Logout</a>
+</div>
+</div>
+
+<div class="profileCard">
+<div class="bigAv" id="bigAv">T</div>
+<div style="flex:1"><h2 id="pName">Loading...</h2><p class="small"><span id="pId">-</span> • Role: <b id="pRole">-</b><br>Permissions: <span id="pPerms">-</span><br>Last Login: <span id="pLast">-</span></p></div>
 </div>
 
 <div class="wrap">
-  <!-- HOME -->
-  <div class="section active" id="sec-home">
-    <div class="card"><h2 id="welcomeStaff">Welcome, Teacher 👋</h2><p class="small" id="staffInfo"></p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn-small btn-green" onclick="showSection('lessons')">+ Create Lesson</button><button class="btn-small" onclick="showSection('students')">My Students</button><button class="btn-small" onclick="showSection('homework')">Give Homework</button></div>
-    </div>
-    <div class="card"><h2>🎥 Live / Today's Lessons</h2><div id="todayLessons"></div></div>
-    <div class="card"><h2>📝 Recent Homework</h2><div id="recentHW"></div></div>
-  </div>
-
-  <!-- LESSONS -->
-  <div class="section" id="sec-lessons">
-    <div class="card"><h2>🎥 Create Lesson</h2><p class="small">Create lesson → Office gets a copy of link automatically → Students see Join → Attendance auto recorded → You End Lesson → Duration saved.</p>
-      <label class="lbl">Lesson Title</label><input id="lesTitle" placeholder="e.g. Unit 2 - Gmail & Google Drive" />
-      <label class="lbl">Course Code</label><select id="lesCourse"><option value="INT">INT - Internet Basics</option><option value="COD">COD - Coding</option><option value="BUS">BUS - Business</option><option value="ENG">ENG - English</option></select>
-      <label class="lbl">Google Meet Link for THIS Lesson</label><input id="lesMeet" placeholder="https://meet.google.com/xxx-yyyy-zzz" />
-      <p class="small" style="margin-top:6px">Tip: Go to meet.google.com → New Meeting → Copy link → Paste here.</p>
-      <label class="lbl">Date</label><input id="lesDate" type="date" />
-      <label class="lbl">Start Time (e.g. 7:00 PM)</label><input id="lesTime" placeholder="7:00 PM" />
-      <button class="btn-small btn-green" style="margin-top:12px" onclick="createLesson()">Create Lesson + Send to Office</button>
-      <p class="small" style="margin-top:8px">After creating, tap <b>Start Lesson</b> when you are ready to teach. Tap <b>End Lesson</b> when finished. Duration will be calculated.</p>
-    </div>
-    <div class="card"><h2>My Lessons - All</h2><div id="myLessons"></div></div>
-  </div>
-
-  <!-- STUDENTS -->
-  <div class="section" id="sec-students">
-    <div class="card"><h2>👥 My Students</h2><p class="small">Only students in your course. You can mark Unit Passed / Failed and Attendance. You cannot see fees.</p>
-      <input id="searchStu" placeholder="Search student..." oninput="renderStudents()" />
-      <div id="studentsList"></div></div>
-  </div>
-
-  <!-- HOMEWORK -->
-  <div class="section" id="sec-homework">
-    <div class="card"><h2>📝 Give Homework / Marks</h2>
-      <label class="lbl">Student Reg No</label><input id="hwReg" placeholder="e.g. EE/2027/001" />
-      <label class="lbl">Unit / Title</label><input id="hwTitle" placeholder="e.g. Unit 2 Homework" />
-      <label class="lbl">Homework / Instructions</label><textarea id="hwDesc" placeholder="What should student do?"></textarea>
-      <label class="lbl">Marks (out of 100) - Leave empty if just homework</label><input id="hwMarks" type="number" placeholder="e.g. 85" />
-      <button class="btn-small btn-green" style="margin-top:10px" onclick="giveHomework()">Send Homework / Marks</button>
-      <h2 style="margin-top:16px">All Homework You Gave</h2><div id="hwList"></div></div>
-  </div>
-
-  <!-- TIMETABLE -->
-  <div class="section" id="sec-timetable">
-    <div class="card"><h2>🗓️ Timetable (Set by Office)</h2><div id="ttList"></div></div>
-  </div>
+<div class="sec active" id="sec-home">
+<div class="card"><h3>👋 Welcome</h3><p class="small" id="homeMsg">Your menu shows only what Office allowed you to do. If a button is missing, Office has not given you that permission.</p></div>
+<div class="card"><h3>⚡ Quick Actions</h3><div style="display:flex;gap:8px;flex-wrap:wrap" id="quickActions"></div></div>
+<div class="card"><h3>🎥 My Lessons Today</h3><div id="myLessonsPreview"></div></div>
 </div>
 
-<script>
-let staff = JSON.parse(localStorage.getItem('ee_current_staff')||'null');
-if(!staff){
-  // For testing, allow demo teacher - in real use, must login
-  staff = {name:'Demo Teacher', email:'teacher@eevenduc.com', courseCode:'INT', courseName:'Internet Basics'};
-  // Uncomment next line to force login:
-  // window.location.href='login.html';
-}
-document.getElementById('welcomeStaff').textContent='Welcome, '+staff.name+' 👋';
-document.getElementById('staffMenuName').textContent=staff.name+' • '+ (staff.courseCode||'')+' • '+staff.email;
-document.getElementById('staffInfo').textContent='You teach: '+(staff.courseName||staff.courseCode||'All Courses')+' • Office sees all your lessons and attendance.';
+<div class="sec" id="sec-lessons">
+<div class="card"><h3>🎥 Create Lesson</h3>
+<input id="lessonTitle" placeholder="Lesson Title e.g. Intro to Computing">
+<select id="lessonProg"><option value="">Select Program (or All)</option></select>
+<input id="lessonDate" type="date"><input id="lessonTime" type="time">
+<button class="btn btn-green" style="margin-top:8px" onclick="createLesson()">Create Lesson</button>
+</div>
+<div class="card"><h3>My Lessons</h3><div id="lessonsList"></div></div>
+</div>
 
-function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show');}
-function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
-function showSection(n){closeMenu();document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('sec-'+n).classList.add('active');window.scrollTo(0,0);renderAll();}
-function logout(){localStorage.removeItem('ee_current_staff');window.location.href='login.html';}
-function getStudents(){return JSON.parse(localStorage.getItem('ee_students')||'[]');}
-function getLessons(){return JSON.parse(localStorage.getItem('ee_lessons')||'[]');}
-function saveLessons(l){localStorage.setItem('ee_lessons',JSON.stringify(l));}
+<div class="sec" id="sec-attendance">
+<div class="card"><h3>✅ Take Class Attendance</h3>
+<p class="small">Select Program + Semester, tick Present / Absent / Late, Save. Office will see it.</p>
+<select id="attProg"><option value="">Select Program</option></select>
+<select id="attSem"><option>Semester 1</option><option>Semester 2</option><option>Semester 3</option><option>Semester 4</option></select>
+<button class="btn btn-dark" style="margin-top:8px" onclick="loadAttendanceList()">Load Students</button>
+<div id="attList" style="margin-top:10px"></div>
+<button class="btn btn-green" style="margin-top:8px;display:none" id="saveAttBtn" onclick="saveAttendance()">Save Attendance</button>
+</div>
+</div>
 
-function renderAll(){
-  renderLessons(); renderStudents(); renderHomework(); renderTimetable();
-  let lessons=getLessons().filter(l=>l.teacher===staff.name || l.teacher==='Demo Teacher' || l.course===staff.courseCode);
-  document.getElementById('todayLessons').innerHTML=lessons.slice(-3).reverse().map(l=>`<div class="notif"><b>${l.title}</b> - ${l.course}<br>${l.date} • ${l.start||''} • ${l.duration||'Ongoing'}<br>Present: ${(l.attendance||[]).length}</div>`).join('')||'No lessons today. Create one.';
-  let hw=JSON.parse(localStorage.getItem('ee_homework')||'[]').filter(h=>h.teacher===staff.name);
-  document.getElementById('recentHW').innerHTML=hw.slice(-3).reverse().map(h=>`<div class="row"><span><b>${h.title}</b><br><span style="color:#777">${h.regNo}</span></span><b>${h.marks||'-'}</b></div>`).join('')||'No homework yet.';
-  document.getElementById('lesDate').value=new Date().toISOString().slice(0,10);
-  // Default meet link from Office settings
-  let set=JSON.parse(localStorage.getItem('ee_settings')||'{}');
-  if(set.meetLink && !document.getElementById('lesMeet').value) document.getElementById('lesMeet').value=set.meetLink;
+<div class="sec" id="sec-marks">
+<div class="card"><h3>📊 Upload Marks</h3>
+<div id="marksLocked" class="locked" style="display:none">🔒 <b>Marks Upload is LOCKED.</b><br>Office has NOT allowed you to upload marks. Ask Office to tick "Allow Upload Marks" for you in Admin → Staff.</div>
+<div id="marksAllowed">
+<p class="small">Select Student → Enter Marks for Unit → Save. Office can still edit/reverse your marks. Your name + time is logged.</p>
+<select id="markStudent"><option value="">Select Student</option></select>
+<select id="markUnit"><option value="">Select Unit Code</option></select>
+<input id="markVal" type="number" placeholder="Marks e.g. 75">
+<input id="markGrade" placeholder="Grade e.g. A, B, C">
+<button class="btn btn-green" style="margin-top:8px" onclick="saveMark()">Save Mark</button>
+</div>
+</div>
+</div>
+
+<div class="sec" id="sec-homework">
+<div class="card"><h3>📚 Give Homework</h3><input id="hwTitle" placeholder="Homework Title"><textarea id="hwDesc" placeholder="Description / Instructions"></textarea><input id="hwDue" type="date"><button class="btn btn-green" style="margin-top:8px" onclick="giveHomework()">Give Homework</button></div>
+<div class="card"><h3>All Homework</h3><div id="hwList"></div></div>
+</div>
+
+<div class="sec" id="sec-exams">
+<div class="card"><h3>📝 Exams</h3><p class="small">Exam Officer / Teacher can create exam. Only Office / Exam Officer can Unlock/Lock.</p><input id="examTitle" placeholder="Exam Title e.g. Midterm - ICT 101"><button class="btn btn-green" style="margin-top:8px" onclick="createExam()">Create Exam (Locked by default)</button><div id="examsList" style="margin-top:10px"></div></div>
+</div>
+
+<div class="sec" id="sec-finance">
+<div class="card"><h3>💰 Finance - Only if Office Allows</h3><div id="financeLocked" class="locked" style="display:none">🔒 <b>Finance is LOCKED.</b><br>Office has NOT allowed you to see Finance. Only Accountant / Admin can see Finance.</div><div id="financeAllowed"><div id="financeList"></div></div></div>
+</div>
+
+<div class="sec" id="sec-students">
+<div class="card"><h3>👥 My Students - View Only (Cannot Edit Unless Allowed)</h3><div id="studentsList"></div></div>
+</div>
+
+<div class="sec" id="sec-thumb">
+<div class="card"><h3>👆 Thumbprint / Fingerprint Login - Optional</h3>
+<p class="small">Enable this to login next time with your fingerprint, without typing password.<br><br><b>How it works:</b> Your fingerprint is saved on THIS phone only, not on server, not in Firestore. Safe.<br>Works on Android + iPhone with fingerprint / Face ID.<br>If you change phone, login with password once and enable again.</p>
+<div id="thumbStatus" style="margin:12px 0"></div>
+<button class="btn btn-green" onclick="enableThumbprint()">👆 Enable Thumbprint Login</button>
+<button class="btn" onclick="testThumbprint()">Test Thumbprint Login Now</button>
+<button class="btn" onclick="disableThumbprint()">Remove Thumbprint</button>
+<p class="small" style="margin-top:10px">Note: If your phone does not support fingerprint, this button will say "Not Supported" - just use password login, it still works.</p>
+</div>
+</div>
+</div>
+
+<script type="module">
+import './firebase.js';
+const F = window.fs; const db = window.db;
+let me = JSON.parse(localStorage.getItem('ee_staff')||'null');
+if(!me){ location.href='login.html'; }
+let students=[], lessons=[], homework=[], exams=[], payments=[], programs=[];
+
+window.toggleDrawer=function(o){ document.getElementById('drawer').classList.toggle('open', o); }
+window.showSec=function(id){ document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active')); document.getElementById('sec-'+id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+window.logout=function(){ localStorage.removeItem('ee_staff'); location.href='login.html'; }
+
+// PERMISSIONS - Hide menu if not allowed
+function applyPerms(){
+  let p=me.perms||{};
+  let isAdmin = me.role==='Admin';
+  document.getElementById('pName').textContent=me.name||'Staff';
+  document.getElementById('pId').textContent=me.staffId||'';
+  document.getElementById('pRole').textContent=me.role||'';
+  document.getElementById('bigAv').textContent=(me.name||'T')[0].toUpperCase();
+  document.getElementById('topName').textContent=me.name||'Staff';
+  let permText = isAdmin? 'All Permissions (Admin)' : (Object.entries(p).filter(([k,v])=>v).map(([k])=>k).join(', ')||'View Only - No special permissions');
+  document.getElementById('pPerms').textContent=permText;
+  document.getElementById('drawerInfo').innerHTML=`<b>${me.name}</b><br>${me.staffId}<br>Role: ${me.role}<br>${permText}`;
+  // Show / Hide menu based on role + perms
+  // Teacher: Lessons, Attendance, Homework, Students - Marks only if allowed, Finance only if allowed
+  // Accountant: Finance only + Students view
+  // Registrar: Students, Attendance, Finance? only if allowed
+  // Exam Officer: Exams only + Students
+  if(!isAdmin){
+    if(me.role==='Accountant'){ hide(['menuLessons','menuAttend','menuMarks','menuHomework','menuExams']); }
+    if(me.role==='Exam Officer'){ hide(['menuFinance','menuMarks','menuHomework']); }
+    if(me.role==='Teacher'){ if(!p.marks) hide(['menuMarks']); if(!p.finance) hide(['menuFinance']); }
+    if(me.role==='Registrar'){ hide(['menuMarks','menuExams']); if(!p.finance) hide(['menuFinance']); }
+  }
+  function hide(ids){ ids.forEach(id=>{ let el=document.getElementById(id); if(el) el.style.display='none'; }); }
+  // Marks section lock
+  let canMarks = isAdmin || !!p.marks;
+  document.getElementById('marksLocked').style.display = canMarks? 'none':'block';
+  document.getElementById('marksAllowed').style.display = canMarks? 'block':'none';
+  let canFinance = isAdmin || !!p.finance;
+  document.getElementById('financeLocked').style.display = canFinance? 'none':'block';
+  document.getElementById('financeAllowed').style.display = canFinance? 'block':'none';
+  // Quick Actions
+  let qa='';
+  if(isAdmin || me.role==='Teacher' || me.role==='Registrar') qa+=`<button class="btn btn-green" onclick="showSec('lessons')">+ Create Lesson</button><button class="btn" onclick="showSec('attendance')">Take Attendance</button>`;
+  if(canMarks) qa+=`<button class="btn btn-gold" onclick="showSec('marks')">Upload Marks</button>`;
+  if(canFinance) qa+=`<button class="btn" onclick="showSec('finance')">View Finance</button>`;
+  document.getElementById('quickActions').innerHTML=qa||'No quick actions - Ask Office to give you permission.';
+  document.getElementById('homeMsg').textContent = `You are logged in as ${me.role}. ${canMarks?'You CAN upload marks.':'You CANNOT upload marks (Office locked it).'} ${canFinance?'You CAN see Finance.':'You CANNOT see Finance.'}`;
 }
 
-function createLesson(){
-  let title=document.getElementById('lesTitle').value.trim();
-  let course=document.getElementById('lesCourse').value;
-  let meet=document.getElementById('lesMeet').value.trim();
-  let date=document.getElementById('lesDate').value;
-  let time=document.getElementById('lesTime').value.trim();
-  if(!title) return alert('Enter lesson title');
-  if(!meet || !meet.includes('meet.google.com')){ if(!confirm('Meet link looks empty or not a Google Meet link. Continue anyway?')) return; }
-  let lessons=getLessons();
-  lessons.push({title:title, course:course, teacher:staff.name, meet:meet, date:date||new Date().toLocaleDateString(), time:time, start:'', end:'', duration:'', attendance:[], attendanceDetail:[], status:'Created'});
-  saveLessons(lessons);
-  alert('Lesson created! Office now has a copy. Students can see it. Tap Start Lesson when you start teaching.');
-  document.getElementById('lesTitle').value=''; document.getElementById('lesTime').value='';
-  renderAll(); showSection('lessons');
+// THUMBPRINT - WebAuthn Passkey (Optional)
+function thumbKey(){ return 'ee_thumb_'+me.staffId; }
+window.enableThumbprint=async function(){
+  if(!window.PublicKeyCredential){ alert('Your phone/browser does not support Thumbprint login. Use password login - it still works.'); return; }
+  try{
+    // Create a simple passkey credential - stored on device, not on server
+    let challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+    let cred = await navigator.credentials.create({publicKey:{challenge, rp:{name:'EE Venduc', id:location.hostname}, user:{id:new TextEncoder().encode(me.staffId), name:me.staffId, displayName:me.name}, pubKeyCredParams:[{type:'public-key', alg:-7},{type:'public-key', alg:-257}], authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required'}, timeout:60000}});
+    if(cred){
+      localStorage.setItem(thumbKey(), JSON.stringify({staffId:me.staffId, name:me.name, role:me.role, perms:me.perms, enabledAt:new Date().toISOString()}));
+      alert('✅ Thumbprint Enabled! Next time, on Login page tap "Login with Thumbprint" or here tap Test.');
+      updateThumbStatus();
+    }
+  }catch(e){ alert('Thumbprint cancelled or not supported on this device. Password login still works.'); }
 }
+window.testThumbprint=async function(){
+  let saved = localStorage.getItem(thumbKey());
+  if(!saved) return alert('Thumbprint not enabled yet. Tap Enable first.');
+  try{
+    let challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+    // This triggers fingerprint / Face ID prompt on phone
+    let assertion = await navigator.credentials.get({publicKey:{challenge, timeout:60000, userVerification:'required'}});
+    if(assertion){ alert('✅ Thumbprint Verified! You are logged in as '+me.name); }
+  }catch(e){ alert('Thumbprint failed / cancelled. Try password login.'); }
+}
+window.disableThumbprint=function(){ localStorage.removeItem(thumbKey()); alert('Thumbprint removed. Password login still works.'); updateThumbStatus(); }
+function updateThumbStatus(){ let s=localStorage.getItem(thumbKey()); document.getElementById('thumbStatus').innerHTML = s? '<span class="badge badge-green">✅ Thumbprint ENABLED on this phone</span> - You can login with fingerprint next time.' : '<span class="badge badge-yellow">Not Enabled</span> - Tap Enable to use fingerprint.'; }
 
-function renderLessons(){
-  let lessons=getLessons().filter(l=>l.teacher===staff.name || l.course===staff.courseCode);
-  // Show newest first, but keep real index for actions
-  let all=getLessons();
-  document.getElementById('myLessons').innerHTML=lessons.slice().reverse().map(l=>{
-    let idx=all.indexOf(l);
-    let isLive = l.status==='Live';
-    return `<div class="lesson-card"><b>🎥 ${l.title}</b> • ${l.course}<br><span class="small">Date: ${l.date} • Time: ${l.time||''}<br>Meet: <a href="${l.meet}" target="_blank" style="color:#0b6e4f;text-decoration:underline">${l.meet}</a><br>Status: <b>${l.status||'Created'}</b> • Start: ${l.start||'-'} • End: ${l.end||'-'} • Duration: <b>${l.duration||'-'}</b><br>Attendance: <b>${(l.attendance||[]).length} present</b> - ${(l.attendance||[]).join(', ')||'None yet'}<br><span style="color:#777">Office has copy of this link. You cannot hide it from Office.</span></span><br><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${l.status!=='Live' && l.status!=='Ended' ? `<button class="btn-small btn-green" onclick="startLesson(${idx})">▶ Start Lesson</button>` : ''}${isLive ? `<button class="btn-small btn-red" onclick="endLesson(${idx})">⏹ End Lesson</button>` : ''}<button class="btn-small btn-dark" onclick="window.open('${l.meet}','_blank')">Join Meet</button><button class="btn-small" onclick="copyLink('${l.meet}')">Copy Link</button><button class="btn-small" onclick="manualAttendance(${idx})">+ Manual Attendance</button></div></div>`;
-  }).join('')||'<p class="small">No lessons yet. Create your first lesson above.</p>';
-}
-function startLesson(idx){
-  let lessons=getLessons(); let l=lessons[idx]; let now=new Date();
-  l.start=now.toLocaleTimeString(); l.startTime=now.getTime(); l.status='Live';
-  saveLessons(lessons); alert('Lesson STARTED at '+l.start+'. Students joining now will be marked present.'); renderAll();
-}
-function endLesson(idx){
-  let lessons=getLessons(); let l=lessons[idx]; let now=new Date();
-  l.end=now.toLocaleTimeString();
-  if(l.startTime){
-    let mins=Math.round((now.getTime()-l.startTime)/60000);
-    l.duration = mins<1 ? 'Less than 1 min' : mins+' minutes';
-  } else { l.duration='Ended (start not recorded)'; }
-  l.status='Ended';
-  saveLessons(lessons); alert('Lesson ENDED. Duration: '+l.duration+'. Office can now see duration + attendance.'); renderAll();
-}
-function copyLink(link){ if(navigator.clipboard) navigator.clipboard.writeText(link); alert('Link copied. Share to students.'); }
-function manualAttendance(idx){
-  let reg=prompt('Enter student Reg No to mark PRESENT manually (for network problem):');
-  if(!reg) return;
-  let lessons=getLessons(); let l=lessons[idx];
-  if(!l.attendance) l.attendance=[];
-  if(l.attendance.includes(reg)) return alert('Already present');
-  l.attendance.push(reg); if(!l.attendanceDetail) l.attendanceDetail=[]; l.attendanceDetail.push({regNo:reg, joinedAt:new Date().toLocaleTimeString(), type:'Manual by Teacher'});
-  saveLessons(lessons); alert(reg+' marked present manually.'); renderAll();
-}
+// DATA - Live
+F.onSnapshot(F.collection(db,'students'), snap=>{ students=snap.docs.map(d=>({id:d.id, ...d.data()})); renderStudents(); renderAttProg(); });
+F.onSnapshot(F.collection(db,'programs'), snap=>{ programs=snap.docs.map(d=>({id:d.id, ...d.data()})); let opts=programs.map(p=>`<option value="${p.name}">${p.level} in ${p.name}</option>`).join(''); document.getElementById('lessonProg').innerHTML='<option value="">All Programs</option>'+opts; document.getElementById('attProg').innerHTML='<option value="">Select Program</option>'+opts; });
+F.onSnapshot(F.collection(db,'lessons'), snap=>{ lessons=snap.docs.map(d=>({id:d.id, ...d.data()})); renderLessons(); });
+F.onSnapshot(F.collection(db,'homework'), snap=>{ homework=snap.docs.map(d=>({id:d.id, ...d.data()})); renderHW(); });
+F.onSnapshot(F.collection(db,'exams'), snap=>{ exams=snap.docs.map(d=>({id:d.id, ...d.data()})); renderExams(); });
+F.onSnapshot(F.collection(db,'payments'), snap=>{ payments=snap.docs.map(d=>({id:d.id, ...d.data()})); renderFinance(); });
 
+async function logAudit(action, detail){ try{ await F.addDoc(F.collection(db,'auditLogs'), {action, detail, by:me.name+' ('+me.staffId+')', at:new Date().toISOString()}); }catch(e){} }
 function renderStudents(){
-  let students=getStudents().filter(s=> !staff.courseCode || s.courseCode===staff.courseCode || s.courseName===staff.courseName);
-  let q=(document.getElementById('searchStu')?.value||'').toLowerCase();
-  let units=JSON.parse(localStorage.getItem('ee_units')||'{}');
-  let filtered=students.filter(s=>!q||s.name.toLowerCase().includes(q)||s.regNo.toLowerCase().includes(q));
-  document.getElementById('studentsList').innerHTML=filtered.map(s=>{
-    let u=units[s.regNo]||{};
-    return `<div class="notif"><b>${s.name}</b> - ${s.regNo}<br><span class="small">${s.courseName} • ${s.semester||'Semester 1'} • Status: ${s.status}<br>Units: ${JSON.stringify(u)||'No units yet'}</span><br><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn-small btn-green" onclick="markUnit('${s.regNo}','Passed')">Mark Unit Passed</button><button class="btn-small btn-red" onclick="markUnit('${s.regNo}','Failed')">Mark Failed</button></div></div>`;
-  }).join('')||'<p class="small">No students in your course yet. Office must approve them first.</p>';
+  document.getElementById('studentsList').innerHTML=students.map(s=>`<div class="row"><span><b>${s.name}</b> • ${s.regNo} • ${s.programName||s.courseName} • ${s.semester} • ${s.status}</span></div>`).join('')||'No students.';
+  let sel=document.getElementById('markStudent'); sel.innerHTML='<option value="">Select Student</option>'+students.map(s=>`<option value="${s.id}">${s.name} - ${s.regNo}</option>`).join('');
 }
-function markUnit(reg, result){
-  let unit=prompt('Which Unit? e.g. Unit 1, Unit 2');
-  if(!unit) return;
-  let units=JSON.parse(localStorage.getItem('ee_units')||'{}');
-  if(!units[reg]) units[reg]={};
-  units[reg][unit]=result; localStorage.setItem('ee_units',JSON.stringify(units));
-  alert(reg+' - '+unit+' marked '+result); renderAll();
+function renderAttProg(){}
+window.loadAttendanceList=function(){
+  let prog=document.getElementById('attProg').value, sem=document.getElementById('attSem').value;
+  let list=students.filter(s=> (!prog|| s.programName===prog) && (!sem|| s.semester===sem));
+  if(!list.length) return alert('No students in this Program + Semester');
+  document.getElementById('attList').innerHTML=list.map(s=>`<div class="row"><span>${s.name} - ${s.regNo}</span><select id="att-${s.id}"><option value="Present">✅ Present</option><option value="Absent">❌ Absent</option><option value="Late">⏰ Late</option></select></div>`).join('');
+  document.getElementById('saveAttBtn').style.display='block';
+  document.getElementById('saveAttBtn').dataset.list=JSON.stringify(list.map(s=>s.id));
 }
-function giveHomework(){
-  let reg=document.getElementById('hwReg').value.trim(); let title=document.getElementById('hwTitle').value.trim(); let desc=document.getElementById('hwDesc').value.trim(); let marks=document.getElementById('hwMarks').value.trim();
-  if(!reg||!title) return alert('Fill Reg No and Title');
-  let hw=JSON.parse(localStorage.getItem('ee_homework')||'[]');
-  hw.push({regNo:reg, title:title, desc:desc, marks:marks, teacher:staff.name, date:new Date().toLocaleDateString()});
-  localStorage.setItem('ee_homework',JSON.stringify(hw));
-  alert('Homework sent to '+reg); renderAll();
+window.saveAttendance=async function(){
+  let ids=JSON.parse(document.getElementById('saveAttBtn').dataset.list||'[]');
+  let records=ids.map(id=>{ let s=students.find(x=>x.id===id); return {regNo:s.regNo, name:s.name, status:document.getElementById('att-'+id).value}; });
+  await F.addDoc(F.collection(db,'attendance'), {teacher:me.name, teacherId:me.staffId, program:document.getElementById('attProg').value, semester:document.getElementById('attSem').value, date:new Date().toLocaleDateString(), at:new Date().toISOString(), records});
+  logAudit('Take Attendance', `${me.name} took attendance for ${records.length} students`);
+  alert('Attendance Saved ✅ Office can see it.');
 }
-function renderHomework(){
-  let hw=JSON.parse(localStorage.getItem('ee_homework')||'[]').filter(h=>h.teacher===staff.name);
-  document.getElementById('hwList').innerHTML=hw.slice().reverse().map(h=>`<div class="row"><span><b>${h.title}</b> → ${h.regNo}<br><span style="color:#777">${h.desc||''}</span></span><b>${h.marks||'-'}</b></div>`).join('')||'No homework yet.';
+function renderLessons(){
+  document.getElementById('lessonsList').innerHTML=lessons.map(l=>`<div class="card" style="margin-bottom:8px"><b>${l.title}</b> - ${l.status}<br><span class="small">${l.programName||'All'} • ${l.date} ${l.time||''} • Present: ${(l.attendanceDetail||[]).length}</span><br><div style="display:flex;gap:6px;margin-top:8px">${l.status!=='Live'?`<button class="btn btn-green" onclick="setLessonStatus('${l.id}','Live')">▶ Start Lesson</button>`:''}<button class="btn btn-dark" onclick="setLessonStatus('${l.id}','Ended')">■ End Lesson</button></div></div>`).join('')||'No lessons.';
+  document.getElementById('myLessonsPreview').innerHTML=lessons.slice(0,3).map(l=>`<div class="row"><span>${l.title}</span><b>${l.status}</b></div>`).join('')||'No lessons.';
 }
-function renderTimetable(){
-  let tt=JSON.parse(localStorage.getItem('ee_timetable')||'[]');
-  document.getElementById('ttList').innerHTML=tt.map(t=>`<div class="row"><span><b>${t.day}</b> - ${t.subject}<br><span style="color:#777">${t.time}</span></span><a class="btn-small btn-green" href="${t.meet}" target="_blank">Join</a></div>`).join('')||'No timetable set by Office yet.';
+window.createLesson=async function(){
+  let title=document.getElementById('lessonTitle').value.trim(); if(!title) return alert('Enter title');
+  let prog=document.getElementById('lessonProg').value, date=document.getElementById('lessonDate').value, time=document.getElementById('lessonTime').value;
+  await F.addDoc(F.collection(db,'lessons'), {title, programName:prog, course:prog, teacher:me.name, teacherId:me.staffId, date, time, status:'Scheduled', attendanceDetail:[], createdAt:new Date().toISOString()});
+  logAudit('Create Lesson', `${me.name} created lesson: ${title}`);
+  alert('Lesson Created ✅ Students can see it.');
+  document.getElementById('lessonTitle').value='';
 }
-renderAll();
+window.setLessonStatus=async function(id, status){
+  let start= status==='Live'? new Date().toISOString():null;
+  await F.updateDoc(F.doc(db,'lessons',id), {status, startedAt:start});
+  if(status==='Ended'){ let l=lessons.find(x=>x.id===id); let dur = l && l.startedAt? Math.round((Date.now()-new Date(l.startedAt).getTime())/60000)+' mins':'-'; await F.updateDoc(F.doc(db,'lessons',id), {duration:dur}); }
+  logAudit('Lesson '+status, `${me.name} ${status} lesson ${id}`);
+}
+window.saveMark=async function(){
+  let sid=document.getElementById('markStudent').value; if(!sid) return alert('Select student');
+  let s=students.find(x=>x.id===sid);
+  let unit=document.getElementById('markUnit').value; if(!unit) return alert('Select Unit - type code e.g. ICT 101');
+  let marks=document.getElementById('markVal').value, grade=document.getElementById('markGrade').value;
+  let units=s.units||{}; units[unit]={...(units[unit]||{name:unit}), marks:Number(marks), grade, status:'Marked'};
+  await F.updateDoc(F.doc(db,'students',sid), {units});
+  logAudit('Upload Mark', `${me.name} gave ${s.name} ${marks} in ${unit}`);
+  alert('Mark Saved ✅ Office can see it. Logged with your name.');
+}
+window.giveHomework=async function(){
+  let title=document.getElementById('hwTitle').value.trim(); if(!title) return alert('Enter title');
+  await F.addDoc(F.collection(db,'homework'), {title, desc:document.getElementById('hwDesc').value, due:document.getElementById('hwDue').value, teacher:me.name, at:new Date().toISOString()});
+  alert('Homework Given ✅'); document.getElementById('hwTitle').value='';
+}
+function renderHW(){ document.getElementById('hwList').innerHTML=homework.map(h=>`<div class="row"><span>${h.title} - Due ${h.due||''}</span></div>`).join('')||'No homework.'; }
+window.createExam=async function(){
+  let title=document.getElementById('examTitle').value.trim(); if(!title) return alert('Enter title');
+  await F.addDoc(F.collection(db,'exams'), {title, status:'Locked', teacher:me.name, at:new Date().toISOString()});
+  alert('Exam Created - Locked. Office / Exam Officer can Unlock.'); document.getElementById('examTitle').value='';
+}
+function renderExams(){ document.getElementById('examsList').innerHTML=exams.map(e=>`<div class="row"><span>${e.title}</span><b>${e.status}</b></div>`).join('')||'No exams.'; }
+function renderFinance(){
+  let can = me.role==='Admin' || !!(me.perms||{}).finance;
+  if(!can) return;
+  document.getElementById('financeList').innerHTML=payments.slice(0,30).map(p=>`<div class="row"><span>${p.name} - ${p.regNo}</span><b>UGX ${Number(p.amount).toLocaleString()} ${p.status}</b></div>`).join('')||'No payments.';
+}
+// For Mark Unit dropdown - allow free typing via prompt if needed
+document.getElementById('markStudent')?.addEventListener('change', function(){
+  let s=students.find(x=>x.id===this.value); if(!s) return;
+  let units=s.units||{};
+  document.getElementById('markUnit').innerHTML='<option value="">Select Unit</option>'+Object.keys(units).map(c=>`<option value="${c}">${c} - ${units[c].name}</option>`).join('');
+  if(!Object.keys(units).length){ document.getElementById('markUnit').innerHTML='<option value="">No units - Type code manually in prompt</option>'; let code=prompt('Enter Unit Code e.g. ICT 101'); if(code) document.getElementById('markUnit').innerHTML=`<option value="${code}">${code}</option>`; }
+});
+applyPerms(); updateThumbStatus();
 </script>
 </body>
 </html>
