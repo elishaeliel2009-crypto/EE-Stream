@@ -14,13 +14,13 @@
   .btn-small{padding:7px 14px;border:1px solid #ddd;border-radius:999px;font-size:13px;background:#fff;font-weight:600;cursor:pointer}
   .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
   .btn-dark{background:#111;color:#fff;border-color:#111}
-  .btn-red{background:#c00;color:#fff;border-color:#c00}
   .wrap{padding:16px;max-width:520px;margin:0 auto}
   .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:16px;margin-bottom:12px}
   h2{font-size:16px;margin-bottom:8px}
   p.small{font-size:13.5px;color:#555;line-height:1.6}
   .profile{display:flex;gap:12px;align-items:center}
   .avatar{width:56px;height:56px;border-radius:50%;background:#0b6e4f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex-shrink:0}
+  .avatar-grad{background:#b7791f}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .info-box{background:#f7f8fa;border-radius:10px;padding:10px}
   .info-box span{font-size:11px;color:#777}.info-box b{font-size:13.5px;display:block;margin-top:2px}
@@ -31,7 +31,7 @@
   .menu-item{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;font-size:14px;font-weight:600;cursor:pointer}
   .badge{font-size:10px;background:#fff3cd;padding:3px 7px;border-radius:999px}
   .section{display:none}.section.active{display:block}
-  .row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:13.5px}
+  .row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:13.5px;align-items:center}
   .row:last-child{border:0}
   input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
   textarea{min-height:80px}
@@ -40,6 +40,8 @@
   .notif{background:#fffbe6;border:1px solid #ffe58a;border-radius:10px;padding:10px;font-size:13px;line-height:1.6;margin-bottom:10px}
   .success-box{background:#eef7f2;border:1px solid #0b6e4f;border-radius:10px;padding:12px;font-size:13px;line-height:1.6}
   .lock-box{background:#f7f8fa;border:1px solid #ddd;border-radius:10px;padding:12px;font-size:13px;line-height:1.6}
+  .grad-box{background:#fff8e1;border:1px solid #e6a817;border-radius:12px;padding:14px;font-size:13.5px;line-height:1.6;text-align:center}
+  .cert-box{background:#fff;border:2px solid #0b6e4f;border-radius:14px;padding:18px;text-align:center;margin-top:12px}
 </style>
 </head>
 <body>
@@ -63,9 +65,11 @@
   <div class="menu-item" onclick="showSection('timetable')">🗓️ Timetable <span>›</span></div>
   <div class="menu-item" onclick="showSection('homework')">📚 Homework <span>›</span></div>
   <div class="menu-item" onclick="showSection('results')">🏆 Results <span>›</span></div>
+  <div class="menu-item" onclick="showSection('units')">📖 My Units <span>›</span></div>
+  <div class="menu-item" onclick="showSection('certificate')">🎓 Certificate <span id="certBadge"></span></div>
   <div class="menu-item" onclick="showSection('inbox')">💬 Office Replies <span id="inboxBadge"></span></div>
-  <div class="menu-item" id="menuFinance" onclick="showSection('finance')">💰 Financial Status <span id="financeBadge"></span></div>
-  <div class="menu-item" id="menuDocs" onclick="showSection('docs')">📄 Upload Documents <span id="docsBadge"></span></div>
+  <div class="menu-item" id="menuFinance" onclick="showSection('finance')">💰 Financial Status <span></span></div>
+  <div class="menu-item" id="menuDocs" onclick="showSection('docs')">📄 Upload Documents <span></span></div>
   <div class="menu-item" id="menuExams" onclick="showSection('exams')">📝 Exams <span id="examsBadge"></span></div>
   <div class="menu-item" onclick="showSection('contact')">📞 Contact Online Class Office <span>›</span></div>
   <div class="menu-item" onclick="showSection('password')">🔒 Change Password <span>›</span></div>
@@ -76,13 +80,14 @@
 <div class="wrap">
 
   <div class="section active" id="sec-home">
+    <div id="statusBanner"></div>
     <div class="card">
       <div class="profile">
         <div class="avatar" id="avatar">E</div>
         <div>
           <h2 id="stuName" style="margin:0">Student</h2>
           <p class="small" style="margin:0" id="stuReg">-</p>
-          <span style="font-size:11px;background:#eef7f2;color:#0b6e4f;padding:3px 8px;border-radius:999px;font-weight:700">● Active</span>
+          <span id="statusPill" style="font-size:11px;background:#eef7f2;color:#0b6e4f;padding:3px 8px;border-radius:999px;font-weight:700">● Active</span>
         </div>
       </div>
       <div class="grid">
@@ -91,21 +96,28 @@
         <div class="info-box"><span>Semester</span><b id="stuSem">Semester 1</b></div>
         <div class="info-box"><span>Status</span><b id="stuStatus">Approved</b></div>
       </div>
+      <div id="semesterInfo" style="margin-top:12px"></div>
+      <div id="progressInfo" style="margin-top:8px"></div>
     </div>
-    <div class="card">
+
+    <div class="card" id="nextClassCard">
       <h2>Next Class</h2>
       <p class="small" id="nextClass">Loading timetable...</p>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap" id="nextClassBtns">
         <button class="btn-small btn-green" onclick="joinMeet()">Join Live Class on Google Meet</button>
         <button class="btn-small" onclick="showSection('timetable')">View Timetable</button>
       </div>
     </div>
+
+    <div id="gradHomeBox"></div>
     <div id="inboxPreview"></div>
+
     <div class="card">
       <h2>Quick Links</h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
         <button class="btn-small" onclick="showSection('homework')">Homework</button>
         <button class="btn-small" onclick="showSection('results')">Results</button>
+        <button class="btn-small" onclick="showSection('units')">My Units</button>
         <button class="btn-small" onclick="showSection('contact')">Contact Office</button>
       </div>
     </div>
@@ -116,7 +128,7 @@
   </div>
 
   <div class="section" id="sec-timetable">
-    <div class="card"><h2>Timetable</h2><p class="small">All classes are on Google Meet. Tap Join to enter.</p><div id="timetableList" style="margin-top:8px"></div></div>
+    <div class="card"><h2>Timetable</h2><p class="small" id="timetableNote">All classes are on Google Meet. Tap Join to enter.</p><div id="timetableList" style="margin-top:8px"></div></div>
   </div>
 
   <div class="section" id="sec-homework">
@@ -125,6 +137,14 @@
 
   <div class="section" id="sec-results">
     <div class="card"><h2>Results</h2><div id="resultsList"></div></div>
+  </div>
+
+  <div class="section" id="sec-units">
+    <div class="card"><h2>My Units</h2><p class="small">Staff marks each unit Passed / Failed. When ALL units are Passed, Office can Graduate you.</p><div id="unitsList" style="margin-top:10px"></div></div>
+  </div>
+
+  <div class="section" id="sec-certificate">
+    <div class="card"><h2>🎓 My Certificate</h2><div id="certBox"></div></div>
   </div>
 
   <div class="section" id="sec-inbox">
@@ -176,8 +196,8 @@
 let student = JSON.parse(localStorage.getItem('ee_current_student')||'null');
 if(!student){window.location.href='login.html';}
 let settings = JSON.parse(localStorage.getItem('ee_settings')||'{"finance":false,"docs":false,"exams":false,"meetLink":"https://meet.google.com/"}');
-let timetable = JSON.parse(localStorage.getItem('ee_timetable')||'[{"day":"Monday","subject":"Internet Basics","time":"7:00 PM - 8:00 PM","meet":"https://meet.google.com/"},{"day":"Wednesday","subject":"Coding Basics","time":"7:00 PM - 8:00 PM","meet":"https://meet.google.com/"},{"day":"Friday","subject":"Practice + Q&A","time":"7:00 PM - 8:00 PM","meet":"https://meet.google.com/"}]');
-let homeworks = JSON.parse(localStorage.getItem('ee_homework')||'[{"title":"Make a 1-page website","due":"Friday","course":"INT"},{"title":"Create Gmail + Portfolio","due":"Monday","course":"INT"}]');
+let timetable = JSON.parse(localStorage.getItem('ee_timetable')||'[]');
+let homeworks = JSON.parse(localStorage.getItem('ee_homework')||'[]');
 
 function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show');}
 function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
@@ -188,11 +208,33 @@ function showSection(name){
   window.scrollTo(0,0);
   renderAll();
 }
-function joinMeet(){let link=timetable[0]?.meet||settings.meetLink||'https://meet.google.com/';window.open(link,'_blank');}
+function joinMeet(){
+  if(window.__softLocked){ alert('Semester has ended. Classes are paused. Contact Office to continue to next semester or for extension.'); return; }
+  let link=timetable[0]?.meet||settings.meetLink||'https://meet.google.com/';window.open(link,'_blank');
+}
 function logout(){localStorage.removeItem('ee_current_student');window.location.href='login.html';}
 
+function getSemesterInfo(){
+  // Office sets this in office.html: ee_semesters = { INT: { semester:'Semester 1', start:'2027-02-02', end:'2027-04-30', totalSemesters:2 } }
+  let sems = JSON.parse(localStorage.getItem('ee_semesters')||'{}');
+  return sems[student.courseCode] || null;
+}
+function isGraduated(){ return student.status==='Graduated' || student.graduated===true; }
+function isSemesterEnded(){
+  let info = getSemesterInfo();
+  if(!info || !info.end) return false;
+  if(isGraduated()) return false;
+  // If Office extended this student, don't lock
+  if(student.extendedUntil){
+    let ext = new Date(student.extendedUntil);
+    if(new Date() <= ext) return false;
+  }
+  let today = new Date(); today.setHours(0,0,0,0);
+  let end = new Date(info.end); end.setHours(0,0,0,0);
+  return today > end;
+}
+
 function renderAll(){
-  // Refresh student from storage in case Office changed something
   let allStudents = JSON.parse(localStorage.getItem('ee_students')||'[]');
   let fresh = allStudents.find(s=>s.regNo===student.regNo);
   if(fresh){student=fresh; localStorage.setItem('ee_current_student', JSON.stringify(student));}
@@ -200,15 +242,52 @@ function renderAll(){
   timetable = JSON.parse(localStorage.getItem('ee_timetable')||'[]');
   homeworks = JSON.parse(localStorage.getItem('ee_homework')||'[]');
 
+  let graduated = isGraduated();
+  let ended = isSemesterEnded();
+  window.__softLocked = ended && !graduated; // B - SOFT LOCK
+
   document.getElementById('stuName').textContent=student.name;
   document.getElementById('stuReg').textContent=student.regNo;
   document.getElementById('topReg').textContent=student.regNo;
   document.getElementById('menuName').textContent=student.name+' • '+student.regNo;
   document.getElementById('avatar').textContent=student.name.charAt(0).toUpperCase();
+  document.getElementById('avatar').className = graduated ? 'avatar avatar-grad' : 'avatar';
   document.getElementById('stuCourse').textContent=student.courseName;
-  document.getElementById('stuYear').textContent='Year 1';
+  document.getElementById('stuYear').textContent=student.year||'Year 1';
   document.getElementById('stuSem').textContent=student.semester||'Semester 1';
-  document.getElementById('stuStatus').textContent=student.status;
+  document.getElementById('stuStatus').textContent= graduated ? 'Graduated 🎓' : (ended ? 'Semester Ended - Waiting for Office' : student.status);
+
+  // Status pill + banner - SOFT LOCK B
+  let pill = document.getElementById('statusPill');
+  if(graduated){
+    pill.textContent='🎓 Graduated'; pill.style.background='#fff3cd'; pill.style.color='#7a5a00';
+    document.getElementById('statusBanner').innerHTML = `<div class="grad-box">🎓 <b>Congratulations ${student.name}!</b><br>You have completed <b>${student.courseName}</b>. You can download your certificate below.</div>`;
+  } else if(ended){
+    pill.textContent='⏸️ Semester Ended'; pill.style.background='#f1f2f4'; pill.style.color='#555';
+    document.getElementById('statusBanner').innerHTML = `<div class="lock-box"><b>⏸️ Semester Ended (Soft Lock)</b><br>Your semester ended on ${getSemesterInfo().end}. You can still see your page, results, and contact Office. You cannot join new classes until Office moves you to next semester or extends you.<br><button class="btn-small btn-green" style="margin-top:8px" onclick="showSection('contact')">Contact Office</button></div>`;
+  } else {
+    pill.textContent='● Active'; pill.style.background='#eef7f2'; pill.style.color='#0b6e4f';
+    document.getElementById('statusBanner').innerHTML='';
+  }
+
+  // Semester dates
+  let semInfo = getSemesterInfo();
+  if(semInfo){
+    document.getElementById('semesterInfo').innerHTML = `<p class="small"><b>${semInfo.semester||student.semester}</b> • ${semInfo.start||'-'} to ${semInfo.end||'-'} ${student.extendedUntil ? `<br><b style="color:#0b6e4f">Extended until: ${student.extendedUntil}</b>` : ''}</p>`;
+  } else {
+    document.getElementById('semesterInfo').innerHTML = `<p class="small">Semester dates will be set by Office.</p>`;
+  }
+
+  // Units progress
+  let units = JSON.parse(localStorage.getItem('ee_units')||'{}')[student.regNo] || {};
+  let unitEntries = Object.entries(units);
+  let passed = unitEntries.filter(([k,v])=>v==='Passed').length;
+  let totalUnits = unitEntries.length;
+  if(totalUnits>0){
+    document.getElementById('progressInfo').innerHTML = `<p class="small"><b>Units:</b> ${passed} / ${totalUnits} Passed</p><div class="progress"><i style="width:${Math.round(passed/totalUnits*100)}%"></i></div>`;
+  } else {
+    document.getElementById('progressInfo').innerHTML = `<p class="small">Units will appear when Staff marks them.</p>`;
+  }
 
   document.getElementById('menuFinance').style.display = settings.finance ? 'flex':'none';
   document.getElementById('menuDocs').style.display = settings.docs ? 'flex':'none';
@@ -221,17 +300,59 @@ function renderAll(){
     <div class="row"><span>WhatsApp</span><b>${student.phone||'-'}</b></div>
     <div class="row"><span>Email</span><b>${student.email||'-'}</b></div>
     <div class="row"><span>District</span><b>${student.district||'-'}</b></div>
+    <div class="row"><span>Semester</span><b>${student.semester||'-'} ${semInfo?`(${semInfo.start||''} to ${semInfo.end||''})`:''}</b></div>
+    <div class="row"><span>Status</span><b>${graduated?'Graduated 🎓':student.status}</b></div>
     <div class="row"><span>Joined</span><b>${student.created||'-'}</b></div>`;
 
-  document.getElementById('nextClass').innerHTML = timetable.length ? `<b>${timetable[0].day} - ${timetable[0].subject}</b><br>${timetable[0].time} • Google Meet` : 'No class scheduled yet. Contact Office.';
+  // Next class - SOFT LOCK: show message, hide join
+  if(graduated){
+    document.getElementById('nextClass').innerHTML = `<b>🎓 Course Completed</b><br>No more classes. Check your Certificate.`;
+    document.getElementById('nextClassBtns').innerHTML = `<button class="btn-small btn-green" onclick="showSection('certificate')">View Certificate</button>`;
+  } else if(ended){
+    document.getElementById('nextClass').innerHTML = `<b>⏸️ Semester Ended</b><br>Classes paused. Contact Office for next semester or extension.`;
+    document.getElementById('nextClassBtns').innerHTML = `<button class="btn-small" onclick="showSection('contact')">Contact Office</button>`;
+  } else {
+    document.getElementById('nextClass').innerHTML = timetable.length ? `<b>${timetable[0].day} - ${timetable[0].subject}</b><br>${timetable[0].time} • Google Meet` : 'No class scheduled yet. Contact Office.';
+    document.getElementById('nextClassBtns').innerHTML = `<button class="btn-small btn-green" onclick="joinMeet()">Join Live Class on Google Meet</button><button class="btn-small" onclick="showSection('timetable')">View Timetable</button>`;
+  }
 
+  // Timetable - soft lock hides Join
+  document.getElementById('timetableNote').textContent = graduated ? 'Course completed. No timetable.' : (ended ? 'Semester ended. Timetable paused. Contact Office.' : 'All classes are on Google Meet. Tap Join to enter.');
   document.getElementById('timetableList').innerHTML = timetable.map(t=>`
-    <div class="row"><div><b>${t.day}</b><br><span style="color:#555">${t.subject} • ${t.time}</span></div><button class="btn-small btn-green" onclick="window.open('${t.meet}','_blank')">Join</button></div>`).join('') || 'No timetable yet.';
+    <div class="row"><div><b>${t.day}</b><br><span style="color:#555">${t.subject} • ${t.time}</span></div>${(graduated||ended)?'<span style="font-size:12px;color:#888">Paused</span>':`<button class="btn-small btn-green" onclick="window.open('${t.meet}','_blank')">Join</button>`}</div>`).join('') || 'No timetable yet.';
 
   let marks = JSON.parse(localStorage.getItem('ee_marks')||'{}')[student.regNo] || {};
   document.getElementById('homeworkList').innerHTML = homeworks.filter(h=>h.course===student.courseCode || !h.course).map((h,i)=>`
-    <div class="row"><div><b>${h.title}</b><br><span style="color:#555">Due: ${h.due}</span></div><span>${marks[h.title] ? marks[h.title]+'%' : 'Pending'}</span></div>`).join('') || 'No coursework yet.';
-  document.getElementById('resultsList').innerHTML = Object.keys(marks).length ? Object.entries(marks).map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}%</b></div>`).join('') : 'No results yet. Do your coursework to get marks.';
+    <div class="row"><div><b>${h.title}</b><br><span style="color:#555">Due: ${h.due}</span></div><span>${marks[h.title] ? marks[h.title]+'%' : 'Pending'}</span></div>`).join('') || 'No homework yet.';
+  if(ended && !graduated){ document.getElementById('homeworkList').innerHTML += '<p class="small" style="margin-top:10px">Semester ended. No new homework until next semester.</p>'; }
+
+  document.getElementById('resultsList').innerHTML = Object.keys(marks).length ? Object.entries(marks).map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}%</b></div>`).join('') : 'No results yet. Do your homework to get marks.';
+
+  // Units list
+  document.getElementById('unitsList').innerHTML = unitEntries.length ? unitEntries.map(([k,v])=>`<div class="row"><span>${k}</span><b style="color:${v==='Passed'?'#0b6e4f':v==='Failed'?'#c00':'#777'}">${v}</b></div>`).join('') + (totalUnits>0 && passed===totalUnits ? '<div class="success-box" style="margin-top:10px">✅ All units Passed! Office can now Graduate you.</div>' : '<p class="small" style="margin-top:10px">Finish all units to qualify for Graduation.</p>') : 'No units marked yet. Staff will mark units as you learn.';
+
+  // Certificate
+  let certs = JSON.parse(localStorage.getItem('ee_certificates')||'{}');
+  let myCert = certs[student.regNo];
+  document.getElementById('certBadge').innerHTML = myCert ? '<span class="badge">Ready</span>' : '';
+  if(graduated && myCert){
+    document.getElementById('certBox').innerHTML = `
+      <div class="cert-box">
+        <div style="font-size:28px">🎓</div>
+        <h2 style="margin:6px 0">Certificate of Completion</h2>
+        <p class="small">EE Venduc</p>
+        <p style="font-size:18px;font-weight:800;margin:10px 0">${student.name}</p>
+        <p class="small">Has successfully completed<br><b>${student.courseName}</b><br>Reg No: ${student.regNo}<br>Date: ${myCert.date||''}<br>Certificate No: ${myCert.no||''}</p>
+        <button class="btn-small btn-green" style="margin-top:14px" onclick="window.print()">Download / Print Certificate</button>
+      </div>`;
+    document.getElementById('gradHomeBox').innerHTML = `<div class="card"><h2>🎓 Graduated</h2><p class="small">You completed ${student.courseName}. Your certificate is ready.</p><button class="btn-small btn-green" style="margin-top:10px" onclick="showSection('certificate')">View Certificate</button></div>`;
+  } else if(graduated && !myCert){
+    document.getElementById('certBox').innerHTML = `<div class="lock-box">🎓 You have Graduated!<br>Office is preparing your certificate. It will appear here soon. Contact Office if you need it urgently.</div>`;
+    document.getElementById('gradHomeBox').innerHTML = '';
+  } else {
+    document.getElementById('certBox').innerHTML = `<div class="lock-box">🔒 Certificate Locked<br>Finish ALL semesters + ALL units, and Office will Graduate you. Then your certificate will appear here.<br><br><b>Progress:</b> ${passed} / ${totalUnits} units Passed</div><button class="btn-small" style="margin-top:10px" onclick="showSection('units')">Check My Units</button>`;
+    document.getElementById('gradHomeBox').innerHTML = '';
+  }
 
   let inquiries = JSON.parse(localStorage.getItem('ee_inquiries')||'[]').filter(x=>x.regNo===student.regNo);
   document.getElementById('inboxList').innerHTML = inquiries.map(x=>`
@@ -239,20 +360,18 @@ function renderAll(){
   document.getElementById('inboxBadge').innerHTML = inquiries.filter(x=>x.reply).length ? `<span class="badge">${inquiries.filter(x=>x.reply).length} reply</span>` : '';
   document.getElementById('inboxPreview').innerHTML = inquiries.filter(x=>x.reply).length ? `<div class="card"><h2>New Office Reply</h2><p class="small">${inquiries.filter(x=>x.reply).slice(-1)[0].reply}</p><button class="btn-small" onclick="showSection('inbox')">View All Replies</button></div>` : '';
 
-  // --- FINANCE + MANUAL UNLOCK LOGIC ---
+  // FINANCE + MANUAL UNLOCK
   let fees = JSON.parse(localStorage.getItem('ee_fees')||'{"total":0,"paid":0}');
   let payments = JSON.parse(localStorage.getItem('ee_payments')||'{}');
   let paid = payments[student.regNo] || 0;
   let total = fees.total || 0;
   let pct = total>0 ? Math.round(paid/total*100) : 0;
-
   let unlocks = JSON.parse(localStorage.getItem('ee_exam_unlock')||'{}');
   let manualUnlock = unlocks[student.regNo] === 'unlock';
   let manualLock = unlocks[student.regNo] === 'lock';
-  // Auto rule: 60%+, unless Office manually locked. Manual unlock beats everything.
   let isUnlocked = manualUnlock || (total>0 && pct>=60 && !manualLock);
 
-  document.getElementById('financeBox').innerHTML = total===0 ? 'Fees not yet set by Office. This section is active but waiting for Office to set fees.' : `
+  document.getElementById('financeBox').innerHTML = total===0 ? 'Fees not yet set by Office.' : `
     <div class="row"><span>Total Fees</span><b>UGX ${total.toLocaleString()}</b></div>
     <div class="row"><span>Paid</span><b>UGX ${paid.toLocaleString()}</b></div>
     <div class="row"><span>Balance</span><b>UGX ${(total-paid).toLocaleString()}</b></div>
@@ -262,8 +381,12 @@ function renderAll(){
     ${manualLock ? '<div class="lock-box" style="margin-top:8px">🔒 <b>Locked by Office</b><br>Contact Office for agreement.</div>' : ''}
     ${!manualUnlock && !manualLock ? `<p class="small" style="margin-top:8px">${pct>=60 ? '✅ You have paid 60%+. Exams are unlocked.' : '⚠️ Pay '+(60-pct)+'% more to unlock exams, OR ask Office for manual unlock if you have an agreement.'}</p>` : ''}`;
 
-  // --- EXAMS BOX WITH MANUAL UNLOCK ---
-  if(isUnlocked){
+  // EXAMS - also respects soft lock + graduation
+  if(graduated){
+    document.getElementById('examsBox').innerHTML = `<div class="success-box">🎓 <b>Course Completed</b><br>You have finished all exams. Check your Certificate.</div><button class="btn-small btn-green" style="margin-top:10px" onclick="showSection('certificate')">View Certificate</button>`;
+  } else if(ended){
+    document.getElementById('examsBox').innerHTML = `<div class="lock-box">⏸️ <b>Exams Paused - Semester Ended</b><br>Exams are closed until Office moves you to next semester or extends you. Your past results are still safe.</div><button class="btn-small" style="margin-top:10px" onclick="showSection('contact')">Contact Office</button>`;
+  } else if(isUnlocked){
     document.getElementById('examsBox').innerHTML = `
       <div class="success-box">✅ <b>Exams Unlocked</b><br>${manualUnlock ? 'Unlocked manually by Office - Agreement accepted.' : 'You have paid 60%+.'}</div>
       <button class="btn-small btn-green" style="margin-top:12px" onclick="alert('Exam will be opened by Office soon.')">Open Exams</button>`;
