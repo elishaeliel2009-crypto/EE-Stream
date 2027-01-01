@@ -3,317 +3,222 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Staff Page - EE Venduc</title>
+<title>Staff - EE Venduc</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
   body{background:#f7f8fa;color:#1a1a1a}
   a{text-decoration:none;color:inherit}
-  header{background:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;box-shadow:0 1px 6px rgba(0,0,0,.06);position:sticky;top:0;z-index:20}
-  .logo{font-weight:800;font-size:18px}.logo span{color:#0b6e4f}
-  .menu-btn{font-size:22px;background:none;border:0;cursor:pointer;padding:4px 8px}
-  .btn-small{padding:7px 14px;border:1px solid #ddd;border-radius:999px;font-size:13px;background:#fff;font-weight:600;cursor:pointer}
+  header{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;position:sticky;top:0;z-index:20}
+  .logo{font-weight:800;font-size:18px}.logo span{color:#2ecc71}
+  .menu-btn{font-size:22px;background:none;border:0;cursor:pointer;color:#fff;padding:4px 8px}
+  .btn-small{padding:7px 12px;border:1px solid #ddd;border-radius:999px;font-size:12.5px;background:#fff;font-weight:600;cursor:pointer}
   .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
   .btn-dark{background:#111;color:#fff;border-color:#111}
-  .wrap{padding:16px;max-width:520px;margin:0 auto}
+  .btn-red{background:#c00;color:#fff;border-color:#c00}
+  .wrap{padding:16px;max-width:560px;margin:0 auto}
   .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:16px;margin-bottom:12px}
   h2{font-size:16px;margin-bottom:8px}
-  p.small{font-size:13.5px;color:#555;line-height:1.6}
+  p.small{font-size:13px;color:#555;line-height:1.6}
   .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:30}
-  .drawer{position:fixed;top:0;right:0;width:280px;max-width:85%;height:100%;background:#fff;z-index:40;transform:translateX(100%);transition:.25s;padding:16px;overflow-y:auto}
+  .drawer{position:fixed;top:0;right:0;width:290px;max-width:85%;height:100%;background:#fff;z-index:40;transform:translateX(100%);transition:.25s;padding:16px;overflow-y:auto}
   .drawer.open{transform:translateX(0)}
   .overlay.show{display:block}
-  .menu-item{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;font-size:14px;font-weight:600;cursor:pointer}
+  .menu-item{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;font-size:14px;font-weight:600;cursor:pointer;color:#111}
   .section{display:none}.section.active{display:block}
   .row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:13.5px;align-items:center}
-  .row:last-child{border:0}
   input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
-  textarea{min-height:70px}
-  .profile{display:flex;gap:12px;align-items:center}
-  .avatar{width:52px;height:52px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex-shrink:0}
-  .tag{font-size:11px;background:#eef7f2;color:#0b6e4f;padding:3px 8px;border-radius:999px;font-weight:700}
-  .tag-gray{background:#f1f2f4;color:#555}
+  textarea{min-height:60px}
+  .tabs{display:flex;gap:6px;background:#f1f2f4;padding:4px;border-radius:999px;margin:10px 0}
+  .tabs button{flex:1;padding:8px;border:0;border-radius:999px;font-size:12px;font-weight:700;background:transparent;cursor:pointer}
+  .tabs button.active{background:#111;color:#fff}
   .notif{background:#fffbe6;border:1px solid #ffe58a;border-radius:10px;padding:10px;font-size:13px;line-height:1.6;margin-bottom:10px}
-  .student-card{border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+  .lesson-card{border:1px solid #0b6e4f;border-radius:12px;padding:12px;margin-bottom:10px;background:#eef7f2}
+  label.lbl{font-size:13px;font-weight:700;display:block;margin-top:10px}
+  .badge{font-size:10px;background:#fff3cd;padding:3px 7px;border-radius:999px}
+  .badge-green{background:#eef7f2;color:#0b6e4f}.badge-red{background:#ffecec;color:#c00}
 </style>
 </head>
 <body>
-
-<header>
-  <a href="index.html" class="logo">EE <span>Venduc</span></a>
-  <div style="display:flex;gap:6px;align-items:center">
-    <span style="font-size:12px;color:#555" id="topName"></span>
-    <button class="menu-btn" onclick="openMenu()">☰</button>
-  </div>
-</header>
-
+<header><a href="index.html" class="logo">EE <span>Venduc</span> • STAFF</a><button class="menu-btn" onclick="openMenu()">☰</button></header>
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 <div class="drawer" id="drawer">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <b>Staff Menu</b><button onclick="closeMenu()" style="border:0;background:none;font-size:20px;cursor:pointer">×</button>
-  </div>
-  <p class="small" style="margin:6px 0 10px" id="menuName"></p>
-  <div class="menu-item" onclick="showSection('home')">🏠 Home <span>›</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>Staff Menu</b><button onclick="closeMenu()" style="border:0;background:none;font-size:20px;cursor:pointer">×</button></div>
+  <p class="small" id="staffMenuName" style="margin:6px 0 10px"></p>
+  <div class="menu-item" onclick="showSection('home')">🏠 Dashboard <span>›</span></div>
+  <div class="menu-item" onclick="showSection('lessons')">🎥 My Lessons <span>›</span></div>
   <div class="menu-item" onclick="showSection('students')">👥 My Students <span>›</span></div>
-  <div class="menu-item" onclick="showSection('timetable')">🗓️ My Timetable <span>›</span></div>
-  <div class="menu-item" onclick="showSection('homework')">📚 Homework <span>›</span></div>
-  <div class="menu-item" onclick="showSection('marks')">🏆 Marks & Units <span>›</span></div>
-  <div class="menu-item" onclick="showSection('attendance')">✅ Attendance <span>›</span></div>
-  <div class="menu-item" onclick="showSection('password')">🔒 Change Password <span>›</span></div>
+  <div class="menu-item" onclick="showSection('homework')">📝 Homework & Marks <span>›</span></div>
+  <div class="menu-item" onclick="showSection('timetable')">🗓️ Timetable <span>›</span></div>
   <div class="menu-item" onclick="logout()" style="color:#c00">🚪 Logout <span>›</span></div>
-  <p class="small" style="margin-top:14px;text-align:center">Staff cannot see money, fees, or approve students.<br>Only Office can do that.</p>
+  <p class="small" style="margin-top:12px;text-align:center">Staff CANNOT see money, fees, or approve students.<br>Office sees everything you do.</p>
 </div>
 
 <div class="wrap">
-
   <!-- HOME -->
   <div class="section active" id="sec-home">
-    <div class="card">
-      <div class="profile">
-        <div class="avatar" id="avatar">S</div>
-        <div>
-          <h2 id="staffName" style="margin:0">Staff</h2>
-          <p class="small" style="margin:0" id="staffRole">Teacher</p>
-          <span class="tag">● Staff</span>
-        </div>
-      </div>
-      <div class="row"><span>Course Teaching</span><b id="staffCourse">-</b></div>
-      <div class="row"><span>My Students</span><b id="countStudents">0</b></div>
-      <div class="row"><span>Next Class</span><b id="nextClass">-</b></div>
+    <div class="card"><h2 id="welcomeStaff">Welcome, Teacher 👋</h2><p class="small" id="staffInfo"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn-small btn-green" onclick="showSection('lessons')">+ Create Lesson</button><button class="btn-small" onclick="showSection('students')">My Students</button><button class="btn-small" onclick="showSection('homework')">Give Homework</button></div>
     </div>
+    <div class="card"><h2>🎥 Live / Today's Lessons</h2><div id="todayLessons"></div></div>
+    <div class="card"><h2>📝 Recent Homework</h2><div id="recentHW"></div></div>
+  </div>
 
-    <div class="card">
-      <h2>Today's Class</h2>
-      <p class="small" id="todayClass">Loading...</p>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button class="btn-small btn-green" onclick="joinMeet()">Join Google Meet</button>
-        <button class="btn-small" onclick="showSection('attendance')">Mark Attendance</button>
-      </div>
+  <!-- LESSONS -->
+  <div class="section" id="sec-lessons">
+    <div class="card"><h2>🎥 Create Lesson</h2><p class="small">Create lesson → Office gets a copy of link automatically → Students see Join → Attendance auto recorded → You End Lesson → Duration saved.</p>
+      <label class="lbl">Lesson Title</label><input id="lesTitle" placeholder="e.g. Unit 2 - Gmail & Google Drive" />
+      <label class="lbl">Course Code</label><select id="lesCourse"><option value="INT">INT - Internet Basics</option><option value="COD">COD - Coding</option><option value="BUS">BUS - Business</option><option value="ENG">ENG - English</option></select>
+      <label class="lbl">Google Meet Link for THIS Lesson</label><input id="lesMeet" placeholder="https://meet.google.com/xxx-yyyy-zzz" />
+      <p class="small" style="margin-top:6px">Tip: Go to meet.google.com → New Meeting → Copy link → Paste here.</p>
+      <label class="lbl">Date</label><input id="lesDate" type="date" />
+      <label class="lbl">Start Time (e.g. 7:00 PM)</label><input id="lesTime" placeholder="7:00 PM" />
+      <button class="btn-small btn-green" style="margin-top:12px" onclick="createLesson()">Create Lesson + Send to Office</button>
+      <p class="small" style="margin-top:8px">After creating, tap <b>Start Lesson</b> when you are ready to teach. Tap <b>End Lesson</b> when finished. Duration will be calculated.</p>
     </div>
-
-    <div class="card">
-      <h2>Quick Actions</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-        <button class="btn-small" onclick="showSection('homework')">Give Homework</button>
-        <button class="btn-small" onclick="showSection('marks')">Give Marks</button>
-        <button class="btn-small" onclick="showSection('students')">View Students</button>
-      </div>
-    </div>
+    <div class="card"><h2>My Lessons - All</h2><div id="myLessons"></div></div>
   </div>
 
   <!-- STUDENTS -->
   <div class="section" id="sec-students">
-    <div class="card"><h2>My Students</h2><p class="small">Only students in YOUR course. You cannot see fees or passwords.</p><div id="studentsList" style="margin-top:10px"></div></div>
-  </div>
-
-  <!-- TIMETABLE -->
-  <div class="section" id="sec-timetable">
-    <div class="card"><h2>My Timetable</h2><div id="timetableList"></div></div>
+    <div class="card"><h2>👥 My Students</h2><p class="small">Only students in your course. You can mark Unit Passed / Failed and Attendance. You cannot see fees.</p>
+      <input id="searchStu" placeholder="Search student..." oninput="renderStudents()" />
+      <div id="studentsList"></div></div>
   </div>
 
   <!-- HOMEWORK -->
   <div class="section" id="sec-homework">
-    <div class="card">
-      <h2>Give Homework</h2>
-      <label style="font-size:13px;font-weight:700;display:block;margin-top:8px">Homework Title</label><input id="hwTitle" placeholder="e.g. Make a 1-page website" />
-      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Due Date / Day</label><input id="hwDue" placeholder="e.g. Friday" />
-      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Instructions (optional)</label><textarea id="hwDesc" placeholder="Write instructions..."></textarea>
-      <button class="btn-small btn-green" style="margin-top:12px" onclick="addHomework()">Add Homework</button>
-      <h2 style="margin-top:18px">Homework You Gave</h2><div id="homeworkList"></div>
-    </div>
+    <div class="card"><h2>📝 Give Homework / Marks</h2>
+      <label class="lbl">Student Reg No</label><input id="hwReg" placeholder="e.g. EE/2027/001" />
+      <label class="lbl">Unit / Title</label><input id="hwTitle" placeholder="e.g. Unit 2 Homework" />
+      <label class="lbl">Homework / Instructions</label><textarea id="hwDesc" placeholder="What should student do?"></textarea>
+      <label class="lbl">Marks (out of 100) - Leave empty if just homework</label><input id="hwMarks" type="number" placeholder="e.g. 85" />
+      <button class="btn-small btn-green" style="margin-top:10px" onclick="giveHomework()">Send Homework / Marks</button>
+      <h2 style="margin-top:16px">All Homework You Gave</h2><div id="hwList"></div></div>
   </div>
 
-  <!-- MARKS & UNITS -->
-  <div class="section" id="sec-marks">
-    <div class="card">
-      <h2>Marks & Units</h2>
-      <p class="small">Give marks for homework. Mark unit as Passed / Failed. When ALL units are Passed, Office can Graduate the student.</p>
-      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Select Student</label><select id="markStudent"></select>
-      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Homework / Unit Name</label><input id="markTitle" placeholder="e.g. Make a 1-page website OR Unit 1 - Internet Basics" />
-      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Marks % (0-100)</label><input id="markScore" type="number" min="0" max="100" placeholder="e.g. 85" />
-      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Unit Result</label>
-      <select id="markUnit">
-        <option value="Passed">Passed ✅</option>
-        <option value="Failed">Failed ❌</option>
-        <option value="Pending">Pending - Still Learning</option>
-      </select>
-      <button class="btn-small btn-green" style="margin-top:12px" onclick="saveMark()">Save Mark</button>
-      <div id="marksList" style="margin-top:14px"></div>
-    </div>
+  <!-- TIMETABLE -->
+  <div class="section" id="sec-timetable">
+    <div class="card"><h2>🗓️ Timetable (Set by Office)</h2><div id="ttList"></div></div>
   </div>
-
-  <!-- ATTENDANCE -->
-  <div class="section" id="sec-attendance">
-    <div class="card">
-      <h2>Attendance</h2>
-      <p class="small">Tick who came to class today.</p>
-      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Date</label><input id="attDate" type="date" />
-      <div id="attendanceList" style="margin-top:12px"></div>
-      <button class="btn-small btn-green" style="margin-top:12px" onclick="saveAttendance()">Save Attendance</button>
-      <div id="savedAttendance" style="margin-top:12px"></div>
-    </div>
-  </div>
-
-  <!-- PASSWORD -->
-  <div class="section" id="sec-password">
-    <div class="card">
-      <h2>Change Password</h2>
-      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">New Password</label><input id="newPass" type="password" placeholder="New password" />
-      <button class="btn-small btn-green" style="margin-top:12px" onclick="changePass()">Change Password</button>
-    </div>
-  </div>
-
 </div>
 
 <script>
 let staff = JSON.parse(localStorage.getItem('ee_current_staff')||'null');
-// Also allow staff stored as student-type login fallback
 if(!staff){
-  // For testing: if no staff login, create a demo staff so page doesn't crash
-  // In real use, login.html will set ee_current_staff
-  window.location.href='login.html';
+  // For testing, allow demo teacher - in real use, must login
+  staff = {name:'Demo Teacher', email:'teacher@eevenduc.com', courseCode:'INT', courseName:'Internet Basics'};
+  // Uncomment next line to force login:
+  // window.location.href='login.html';
 }
-let settings = JSON.parse(localStorage.getItem('ee_settings')||'{"meetLink":"https://meet.google.com/"}');
-let timetable = JSON.parse(localStorage.getItem('ee_timetable')||'[]');
-let homeworks = JSON.parse(localStorage.getItem('ee_homework')||'[]');
-let allStudents = JSON.parse(localStorage.getItem('ee_students')||'[]');
+document.getElementById('welcomeStaff').textContent='Welcome, '+staff.name+' 👋';
+document.getElementById('staffMenuName').textContent=staff.name+' • '+ (staff.courseCode||'')+' • '+staff.email;
+document.getElementById('staffInfo').textContent='You teach: '+(staff.courseName||staff.courseCode||'All Courses')+' • Office sees all your lessons and attendance.';
 
 function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show');}
 function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
-function showSection(name){
-  closeMenu();
-  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-  document.getElementById('sec-'+name).classList.add('active');
-  window.scrollTo(0,0);
-  renderAll();
-}
-function joinMeet(){let link=timetable[0]?.meet||settings.meetLink||'https://meet.google.com/';window.open(link,'_blank');}
+function showSection(n){closeMenu();document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('sec-'+n).classList.add('active');window.scrollTo(0,0);renderAll();}
 function logout(){localStorage.removeItem('ee_current_staff');window.location.href='login.html';}
-
-function myStudents(){
-  // Staff sees only students in their course. If staff has no course set, show all approved students.
-  if(!staff.courseCode) return allStudents.filter(s=>s.status==='Approved');
-  return allStudents.filter(s=>s.courseCode===staff.courseCode && s.status==='Approved');
-}
+function getStudents(){return JSON.parse(localStorage.getItem('ee_students')||'[]');}
+function getLessons(){return JSON.parse(localStorage.getItem('ee_lessons')||'[]');}
+function saveLessons(l){localStorage.setItem('ee_lessons',JSON.stringify(l));}
 
 function renderAll(){
-  allStudents = JSON.parse(localStorage.getItem('ee_students')||'[]');
-  timetable = JSON.parse(localStorage.getItem('ee_timetable')||'[]');
-  homeworks = JSON.parse(localStorage.getItem('ee_homework')||'[]');
-
-  document.getElementById('staffName').textContent = staff.name;
-  document.getElementById('topName').textContent = staff.name;
-  document.getElementById('menuName').textContent = staff.name+' • '+ (staff.email||'Staff');
-  document.getElementById('avatar').textContent = staff.name.charAt(0).toUpperCase();
-  document.getElementById('staffRole').textContent = staff.role || 'Teacher';
-  document.getElementById('staffCourse').textContent = staff.courseName || staff.courseCode || 'All Courses';
-  document.getElementById('countStudents').textContent = myStudents().length;
-
-  let myTimetable = timetable.filter(t=> !staff.courseCode || t.course===staff.courseCode || !t.course);
-  document.getElementById('nextClass').textContent = myTimetable.length ? myTimetable[0].day+' - '+myTimetable[0].subject : 'No class yet';
-  document.getElementById('todayClass').innerHTML = myTimetable.length ? `<b>${myTimetable[0].day} - ${myTimetable[0].subject}</b><br>${myTimetable[0].time} • Google Meet` : 'No class scheduled yet. Ask Office to add timetable.';
-  document.getElementById('timetableList').innerHTML = myTimetable.map(t=>`<div class="row"><div><b>${t.day}</b><br><span style="color:#555">${t.subject} • ${t.time}</span></div><button class="btn-small btn-green" onclick="window.open('${t.meet}','_blank')">Join</button></div>`).join('') || 'No timetable yet.';
-
-  // Students list - NO fees, NO password
-  document.getElementById('studentsList').innerHTML = myStudents().map(s=>{
-    let marks = JSON.parse(localStorage.getItem('ee_marks')||'{}')[s.regNo]||{};
-    let units = JSON.parse(localStorage.getItem('ee_units')||'{}')[s.regNo]||{};
-    let passedCount = Object.values(units).filter(v=>v==='Passed').length;
-    return `<div class="student-card"><b>${s.name}</b> • ${s.regNo}<br><span style="font-size:12px;color:#555">${s.courseName} • ${s.semester||'Semester 1'} • ${s.status}</span><br><span style="font-size:12px">Units Passed: ${passedCount} • Homework Marks: ${Object.keys(marks).length}</span><br><div style="display:flex;gap:6px;margin-top:8px"><button class="btn-small" onclick="quickMark('${s.regNo}')">Give Mark</button><button class="btn-small" onclick="showSection('attendance')">Attendance</button></div></div>`;
-  }).join('') || 'No students in your course yet. Office will approve students and they will appear here.';
-
-  // Homework list
-  document.getElementById('homeworkList').innerHTML = homeworks.filter(h=>!staff.courseCode || h.course===staff.courseCode || !h.course).map((h,i)=>`<div class="row"><div><b>${h.title}</b><br><span style="color:#555">Due: ${h.due} • ${h.course||''}</span></div><button class="btn-small" onclick="deleteHomework(${i})" style="color:#c00">Delete</button></div>`).join('') || 'No homework yet.';
-
-  // Mark student dropdown
-  document.getElementById('markStudent').innerHTML = myStudents().map(s=>`<option value="${s.regNo}">${s.name} - ${s.regNo}</option>`).join('') || '<option value="">No students</option>';
-
-  // Marks list
-  let allMarks = JSON.parse(localStorage.getItem('ee_marks')||'{}');
-  let allUnits = JSON.parse(localStorage.getItem('ee_units')||'{}');
-  let marksHtml = '';
-  myStudents().forEach(s=>{
-    let m = allMarks[s.regNo]||{};
-    let u = allUnits[s.regNo]||{};
-    if(Object.keys(m).length || Object.keys(u).length){
-      marksHtml += `<div class="notif"><b>${s.name} - ${s.regNo}</b><br>Marks: ${Object.entries(m).map(([k,v])=>k+': '+v+'%').join(' | ')||'None'}<br>Units: ${Object.entries(u).map(([k,v])=>k+': '+v).join(' | ')||'None'}</div>`;
-    }
-  });
-  document.getElementById('marksList').innerHTML = marksHtml || '<p class="small">No marks yet.</p>';
-
-  // Attendance list
-  document.getElementById('attDate').value = new Date().toISOString().slice(0,10);
-  document.getElementById('attendanceList').innerHTML = myStudents().map(s=>`
-    <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:0;padding:8px 0;border-bottom:1px solid #f0f0f0">
-      <input type="checkbox" id="att-${s.regNo}" checked style="width:18px;height:18px;margin:0" /> ${s.name} - ${s.regNo}
-    </label>`).join('') || 'No students.';
-
-  let savedAtt = JSON.parse(localStorage.getItem('ee_attendance')||'{}');
-  let attHtml = Object.entries(savedAtt).slice(-5).map(([date,list])=>`<div class="row"><span>${date}</span><b>${list.length} present</b></div>`).join('');
-  document.getElementById('savedAttendance').innerHTML = attHtml ? '<h2 style="font-size:14px">Recent Attendance</h2>'+attHtml : '';
+  renderLessons(); renderStudents(); renderHomework(); renderTimetable();
+  let lessons=getLessons().filter(l=>l.teacher===staff.name || l.teacher==='Demo Teacher' || l.course===staff.courseCode);
+  document.getElementById('todayLessons').innerHTML=lessons.slice(-3).reverse().map(l=>`<div class="notif"><b>${l.title}</b> - ${l.course}<br>${l.date} • ${l.start||''} • ${l.duration||'Ongoing'}<br>Present: ${(l.attendance||[]).length}</div>`).join('')||'No lessons today. Create one.';
+  let hw=JSON.parse(localStorage.getItem('ee_homework')||'[]').filter(h=>h.teacher===staff.name);
+  document.getElementById('recentHW').innerHTML=hw.slice(-3).reverse().map(h=>`<div class="row"><span><b>${h.title}</b><br><span style="color:#777">${h.regNo}</span></span><b>${h.marks||'-'}</b></div>`).join('')||'No homework yet.';
+  document.getElementById('lesDate').value=new Date().toISOString().slice(0,10);
+  // Default meet link from Office settings
+  let set=JSON.parse(localStorage.getItem('ee_settings')||'{}');
+  if(set.meetLink && !document.getElementById('lesMeet').value) document.getElementById('lesMeet').value=set.meetLink;
 }
 
-function quickMark(regNo){
-  document.getElementById('markStudent').value = regNo;
-  showSection('marks');
+function createLesson(){
+  let title=document.getElementById('lesTitle').value.trim();
+  let course=document.getElementById('lesCourse').value;
+  let meet=document.getElementById('lesMeet').value.trim();
+  let date=document.getElementById('lesDate').value;
+  let time=document.getElementById('lesTime').value.trim();
+  if(!title) return alert('Enter lesson title');
+  if(!meet || !meet.includes('meet.google.com')){ if(!confirm('Meet link looks empty or not a Google Meet link. Continue anyway?')) return; }
+  let lessons=getLessons();
+  lessons.push({title:title, course:course, teacher:staff.name, meet:meet, date:date||new Date().toLocaleDateString(), time:time, start:'', end:'', duration:'', attendance:[], attendanceDetail:[], status:'Created'});
+  saveLessons(lessons);
+  alert('Lesson created! Office now has a copy. Students can see it. Tap Start Lesson when you start teaching.');
+  document.getElementById('lesTitle').value=''; document.getElementById('lesTime').value='';
+  renderAll(); showSection('lessons');
 }
-function addHomework(){
-  let title=document.getElementById('hwTitle').value.trim();
-  let due=document.getElementById('hwDue').value.trim();
-  let desc=document.getElementById('hwDesc').value.trim();
-  if(!title||!due){alert('Fill title and due');return;}
-  let all=JSON.parse(localStorage.getItem('ee_homework')||'[]');
-  all.push({title:title, due:due, desc:desc, course: staff.courseCode || 'INT', by: staff.name});
-  localStorage.setItem('ee_homework', JSON.stringify(all));
-  document.getElementById('hwTitle').value=''; document.getElementById('hwDue').value=''; document.getElementById('hwDesc').value='';
-  alert('Homework added. Students will see it.');
-  renderAll();
+
+function renderLessons(){
+  let lessons=getLessons().filter(l=>l.teacher===staff.name || l.course===staff.courseCode);
+  // Show newest first, but keep real index for actions
+  let all=getLessons();
+  document.getElementById('myLessons').innerHTML=lessons.slice().reverse().map(l=>{
+    let idx=all.indexOf(l);
+    let isLive = l.status==='Live';
+    return `<div class="lesson-card"><b>🎥 ${l.title}</b> • ${l.course}<br><span class="small">Date: ${l.date} • Time: ${l.time||''}<br>Meet: <a href="${l.meet}" target="_blank" style="color:#0b6e4f;text-decoration:underline">${l.meet}</a><br>Status: <b>${l.status||'Created'}</b> • Start: ${l.start||'-'} • End: ${l.end||'-'} • Duration: <b>${l.duration||'-'}</b><br>Attendance: <b>${(l.attendance||[]).length} present</b> - ${(l.attendance||[]).join(', ')||'None yet'}<br><span style="color:#777">Office has copy of this link. You cannot hide it from Office.</span></span><br><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${l.status!=='Live' && l.status!=='Ended' ? `<button class="btn-small btn-green" onclick="startLesson(${idx})">▶ Start Lesson</button>` : ''}${isLive ? `<button class="btn-small btn-red" onclick="endLesson(${idx})">⏹ End Lesson</button>` : ''}<button class="btn-small btn-dark" onclick="window.open('${l.meet}','_blank')">Join Meet</button><button class="btn-small" onclick="copyLink('${l.meet}')">Copy Link</button><button class="btn-small" onclick="manualAttendance(${idx})">+ Manual Attendance</button></div></div>`;
+  }).join('')||'<p class="small">No lessons yet. Create your first lesson above.</p>';
 }
-function deleteHomework(idx){
-  if(!confirm('Delete this homework?')) return;
-  let all=JSON.parse(localStorage.getItem('ee_homework')||'[]');
-  all.splice(idx,1);
-  localStorage.setItem('ee_homework', JSON.stringify(all));
-  renderAll();
+function startLesson(idx){
+  let lessons=getLessons(); let l=lessons[idx]; let now=new Date();
+  l.start=now.toLocaleTimeString(); l.startTime=now.getTime(); l.status='Live';
+  saveLessons(lessons); alert('Lesson STARTED at '+l.start+'. Students joining now will be marked present.'); renderAll();
 }
-function saveMark(){
-  let reg=document.getElementById('markStudent').value;
-  let title=document.getElementById('markTitle').value.trim();
-  let score=document.getElementById('markScore').value;
-  let unit=document.getElementById('markUnit').value;
-  if(!reg||!title){alert('Select student and fill title');return;}
-  let marks=JSON.parse(localStorage.getItem('ee_marks')||'{}');
-  if(!marks[reg]) marks[reg]={};
-  if(score!=='') marks[reg][title]=Number(score);
-  localStorage.setItem('ee_marks', JSON.stringify(marks));
+function endLesson(idx){
+  let lessons=getLessons(); let l=lessons[idx]; let now=new Date();
+  l.end=now.toLocaleTimeString();
+  if(l.startTime){
+    let mins=Math.round((now.getTime()-l.startTime)/60000);
+    l.duration = mins<1 ? 'Less than 1 min' : mins+' minutes';
+  } else { l.duration='Ended (start not recorded)'; }
+  l.status='Ended';
+  saveLessons(lessons); alert('Lesson ENDED. Duration: '+l.duration+'. Office can now see duration + attendance.'); renderAll();
+}
+function copyLink(link){ if(navigator.clipboard) navigator.clipboard.writeText(link); alert('Link copied. Share to students.'); }
+function manualAttendance(idx){
+  let reg=prompt('Enter student Reg No to mark PRESENT manually (for network problem):');
+  if(!reg) return;
+  let lessons=getLessons(); let l=lessons[idx];
+  if(!l.attendance) l.attendance=[];
+  if(l.attendance.includes(reg)) return alert('Already present');
+  l.attendance.push(reg); if(!l.attendanceDetail) l.attendanceDetail=[]; l.attendanceDetail.push({regNo:reg, joinedAt:new Date().toLocaleTimeString(), type:'Manual by Teacher'});
+  saveLessons(lessons); alert(reg+' marked present manually.'); renderAll();
+}
+
+function renderStudents(){
+  let students=getStudents().filter(s=> !staff.courseCode || s.courseCode===staff.courseCode || s.courseName===staff.courseName);
+  let q=(document.getElementById('searchStu')?.value||'').toLowerCase();
+  let units=JSON.parse(localStorage.getItem('ee_units')||'{}');
+  let filtered=students.filter(s=>!q||s.name.toLowerCase().includes(q)||s.regNo.toLowerCase().includes(q));
+  document.getElementById('studentsList').innerHTML=filtered.map(s=>{
+    let u=units[s.regNo]||{};
+    return `<div class="notif"><b>${s.name}</b> - ${s.regNo}<br><span class="small">${s.courseName} • ${s.semester||'Semester 1'} • Status: ${s.status}<br>Units: ${JSON.stringify(u)||'No units yet'}</span><br><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn-small btn-green" onclick="markUnit('${s.regNo}','Passed')">Mark Unit Passed</button><button class="btn-small btn-red" onclick="markUnit('${s.regNo}','Failed')">Mark Failed</button></div></div>`;
+  }).join('')||'<p class="small">No students in your course yet. Office must approve them first.</p>';
+}
+function markUnit(reg, result){
+  let unit=prompt('Which Unit? e.g. Unit 1, Unit 2');
+  if(!unit) return;
   let units=JSON.parse(localStorage.getItem('ee_units')||'{}');
   if(!units[reg]) units[reg]={};
-  units[reg][title]=unit;
-  localStorage.setItem('ee_units', JSON.stringify(units));
-  document.getElementById('markTitle').value=''; document.getElementById('markScore').value='';
-  alert('Mark saved. Student will see it in Results. Office can now Graduate if all units Passed.');
-  renderAll();
+  units[reg][unit]=result; localStorage.setItem('ee_units',JSON.stringify(units));
+  alert(reg+' - '+unit+' marked '+result); renderAll();
 }
-function saveAttendance(){
-  let date=document.getElementById('attDate').value;
-  if(!date){alert('Pick date');return;}
-  let present=[];
-  myStudents().forEach(s=>{
-    if(document.getElementById('att-'+s.regNo)?.checked) present.push(s.regNo);
-  });
-  let all=JSON.parse(localStorage.getItem('ee_attendance')||'{}');
-  all[date]=present;
-  localStorage.setItem('ee_attendance', JSON.stringify(all));
-  alert('Attendance saved: '+present.length+' present on '+date);
-  renderAll();
+function giveHomework(){
+  let reg=document.getElementById('hwReg').value.trim(); let title=document.getElementById('hwTitle').value.trim(); let desc=document.getElementById('hwDesc').value.trim(); let marks=document.getElementById('hwMarks').value.trim();
+  if(!reg||!title) return alert('Fill Reg No and Title');
+  let hw=JSON.parse(localStorage.getItem('ee_homework')||'[]');
+  hw.push({regNo:reg, title:title, desc:desc, marks:marks, teacher:staff.name, date:new Date().toLocaleDateString()});
+  localStorage.setItem('ee_homework',JSON.stringify(hw));
+  alert('Homework sent to '+reg); renderAll();
 }
-function changePass(){
-  let np=document.getElementById('newPass').value;
-  if(!np||np.length<4){alert('Password must be at least 4 characters');return;}
-  let staffs=JSON.parse(localStorage.getItem('ee_staff')||'[]');
-  let idx=staffs.findIndex(s=>s.email===staff.email);
-  if(idx>-1){staffs[idx].password=np; localStorage.setItem('ee_staff', JSON.stringify(staffs));}
-  staff.password=np; localStorage.setItem('ee_current_staff', JSON.stringify(staff));
-  alert('Password changed.');
+function renderHomework(){
+  let hw=JSON.parse(localStorage.getItem('ee_homework')||'[]').filter(h=>h.teacher===staff.name);
+  document.getElementById('hwList').innerHTML=hw.slice().reverse().map(h=>`<div class="row"><span><b>${h.title}</b> → ${h.regNo}<br><span style="color:#777">${h.desc||''}</span></span><b>${h.marks||'-'}</b></div>`).join('')||'No homework yet.';
+}
+function renderTimetable(){
+  let tt=JSON.parse(localStorage.getItem('ee_timetable')||'[]');
+  document.getElementById('ttList').innerHTML=tt.map(t=>`<div class="row"><span><b>${t.day}</b> - ${t.subject}<br><span style="color:#777">${t.time}</span></span><a class="btn-small btn-green" href="${t.meet}" target="_blank">Join</a></div>`).join('')||'No timetable set by Office yet.';
 }
 renderAll();
 </script>
