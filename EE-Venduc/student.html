@@ -18,7 +18,7 @@ header{background:#111;color:#fff;display:flex;justify-content:space-between;ali
 .profileCard h2{font-size:17px}
 .profileCard p{font-size:12.5px;color:#555;line-height:1.6;margin-top:4px}
 .badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:700}
-.badge-green{background:#eef7f2;color:#0b6e4f}.badge-yellow{background:#fff3cd}.badge-red{background:#ffecec;color:#c00}
+.badge-green{background:#eef7f2;color:#0b6e4f}.badge-yellow{background:#fff3cd}.badge-red{background:#ffecec;color:#c00}.badge-blue{background:#e8f0fe;color:#1a73e8}
 .wrap{padding:0 14px 20px;max-width:700px;margin:0 auto}
 .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
 .card h3{font-size:14px;margin-bottom:8px}
@@ -26,6 +26,7 @@ header{background:#111;color:#fff;display:flex;justify-content:space-between;ali
 .btn{padding:9px 14px;border:1px solid #ddd;border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
 .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
 .btn-dark{background:#111;color:#fff;border-color:#111}
+.btn-blue{background:#1a73e8;color:#fff;border-color:#1a73e8}
 input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
 textarea{min-height:60px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -40,6 +41,7 @@ textarea{min-height:60px}
 .small{font-size:12.5px;color:#666;line-height:1.6}
 .progress{height:8px;background:#eee;border-radius:999px;overflow:hidden;margin-top:6px}
 .progress div{height:100%;background:#0b6e4f}
+.meetBox{background:#e8f0fe;border:1px solid #1a73e8;border-radius:12px;padding:10px;font-size:13px;line-height:1.6;margin-top:8px}
 </style>
 </head>
 <body>
@@ -52,7 +54,6 @@ textarea{min-height:60px}
 </div>
 </header>
 
-<!-- 3 DASHES DRAWER -->
 <div class="drawer" id="drawer" onclick="if(event.target===this) toggleDrawer(false)">
 <div class="drawerBox">
 <div style="font-weight:800;font-size:18px">EE <span style="color:#0b6e4f">Venduc</span> <button style="float:right;border:0;background:none;font-size:20px;cursor:pointer" onclick="toggleDrawer(false)">×</button></div>
@@ -72,7 +73,6 @@ textarea{min-height:60px}
 </div>
 </div>
 
-<!-- PROFILE TOP CARD - AS IN YOUR SCREENSHOT -->
 <div class="profileCard">
 <div class="bigAv" id="bigAvatar">E</div>
 <div style="flex:1">
@@ -83,7 +83,6 @@ textarea{min-height:60px}
 
 <div class="wrap">
 
-<!-- HOME -->
 <div class="sec active" id="sec-home">
 <div class="grid2">
 <div class="stat"><b id="statBalance">UGX 0</b><span class="small">Balance</span></div>
@@ -92,52 +91,43 @@ textarea{min-height:60px}
 <div class="stat"><b id="statAttend">-</b><span class="small">Attendance</span></div>
 </div>
 <div class="card"><h3>📢 Notice from Office</h3><p class="small" id="noticeText">Welcome to EE Venduc. Pay your fees on time, attend all lessons, and check your results here. Contact Office for any help.</p></div>
-<div class="card"><h3>🎥 Today's Lessons</h3><div id="todayLessons">Loading...</div></div>
+<div class="card"><h3>🎥 Today's Lessons - Online on Meet First</h3><div id="todayLessons">Loading...</div></div>
 <div class="card"><h3>📚 Homework Due</h3><div id="homeworkPreview">Loading...</div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-green" onclick="showSec('results')">View My Results</button><button class="btn btn-dark" onclick="downloadMyResultsPDF()">⬇ Download Results PDF</button></div>
 </div>
 
-<!-- RESULTS -->
 <div class="sec" id="sec-results">
 <div class="card"><h3>📊 My Results - <span id="resSem"></span></h3><div id="resultsList"></div><div style="margin-top:12px"><button class="btn btn-dark" onclick="downloadMyResultsPDF()">⬇ Download Results PDF - With Institution Name</button><p class="small" style="margin-top:8px">PDF includes: Institution Name, Your Name, Reg No, Program, Level, Semester, Year, Date Printed, Units + Marks + Grades, Attendance, Finance Status, Director Signature line.</p></div></div>
 </div>
 
-<!-- FINANCE -->
 <div class="sec" id="sec-finance">
 <div class="card"><h3>💰 My Finance</h3><div id="financeDetail"></div><h3 style="margin-top:14px">Payment History</h3><div id="payHistory"></div><p class="small">If payment is wrong, contact Office. Office can Reverse it - it will show as REVERSED, not deleted.</p></div>
 </div>
 
-<!-- LESSONS -->
 <div class="sec" id="sec-lessons">
-<div class="card"><h3>🎥 Lessons</h3><div id="lessonsList"></div></div>
+<div class="card"><h3>🎥 Lessons - Google Meet / Physical</h3><p class="small">First Plan: Online on Google Meet. Later: Physical Classes.<br>Tap <b>Join Meet</b> - Meet opens + Attendance = PRESENT automatically.</p><div id="lessonsList"></div></div>
 </div>
 
-<!-- HOMEWORK -->
 <div class="sec" id="sec-homework">
 <div class="card"><h3>📚 Homework</h3><div id="hwList"></div></div>
 </div>
 
-<!-- EXAMS -->
 <div class="sec" id="sec-exams">
 <div class="card"><h3>📝 Exams</h3><div id="examsList"></div></div>
 </div>
 
-<!-- DOCS -->
 <div class="sec" id="sec-docs">
 <div class="card"><h3>📄 My Documents</h3><p class="small">Upload your ID / Birth Certificate / Passport photo. Office will verify.</p><input type="file" id="docFile"><input id="docName" placeholder="Document Name e.g. National ID"><button class="btn btn-green" style="margin-top:8px" onclick="uploadDoc()">Upload Document</button><div id="docsList" style="margin-top:10px"></div></div>
 </div>
 
-<!-- INQUIRIES -->
 <div class="sec" id="sec-inquiries">
 <div class="card"><h3>💬 Ask Office</h3><select id="inqSubject"><option>Fees / Payment</option><option>Results / Marks</option><option>Program Change</option><option>Dead Year</option><option>Retake</option><option>Other</option></select><textarea id="inqMsg" placeholder="Write your question to Office..."></textarea><button class="btn btn-green" style="margin-top:8px" onclick="sendInquiry()">Send to Office</button><h3 style="margin-top:14px">My Inquiries</h3><div id="myInquiries"></div></div>
 </div>
 
-<!-- PROFILE -->
 <div class="sec" id="sec-profile">
 <div class="card"><h3>👤 My Profile</h3><div id="profileDetail"></div><button class="btn btn-red" onclick="logout()" style="margin-top:10px">Logout</button></div>
 </div>
 
-<!-- THUMBPRINT -->
 <div class="sec" id="sec-thumb">
 <div class="card"><h3>👆 Thumbprint / Fingerprint Login - Optional</h3><p class="small">Enable this to login next time with fingerprint, without typing Reg No + Password.<br><br><b>How it works:</b> Fingerprint saved on THIS phone only, not on server. Safe.<br>Works with Fingerprint / Face ID on Android + iPhone.<br>If you change phone, login with password once and enable again.</p><div id="thumbStatus" style="margin:12px 0"></div><button class="btn btn-green" onclick="enableThumbprint()">👆 Enable Thumbprint Login</button><button class="btn" onclick="testThumbprint()">Test Thumbprint Now</button><button class="btn" onclick="disableThumbprint()">Remove Thumbprint</button></div>
 </div>
@@ -164,7 +154,6 @@ window.toggleDrawer=function(open){ document.getElementById('drawer').classList.
 window.showSec=function(id){ document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active')); document.getElementById('sec-'+id).classList.add('active'); window.scrollTo({top:0, behavior:'smooth'}); }
 window.logout=function(){ localStorage.removeItem('ee_current_student'); location.href='login.html'; }
 
-// LIVE - if Office changes program / marks / status, student sees instantly
 F.onSnapshot(F.doc(db,'students', me.id), snap=>{
   if(!snap.exists()){ alert('Your account was removed by Office.'); logout(); return; }
   me = {...snap.data(), id:snap.id};
@@ -172,7 +161,7 @@ F.onSnapshot(F.doc(db,'students', me.id), snap=>{
   renderProfile();
 });
 F.onSnapshot(F.collection(db,'payments'), snap=>{ myPayments=snap.docs.map(d=>({id:d.id, ...d.data()})).filter(p=>p.regNo===me.regNo); renderFinance(); });
-F.onSnapshot(F.collection(db,'lessons'), snap=>{ myLessons=snap.docs.map(d=>({id:d.id, ...d.data()})).filter(l=> !l.programName || !l.programName || l.programName===me.programName || l.course===me.courseName); renderLessons(); });
+F.onSnapshot(F.collection(db,'lessons'), snap=>{ myLessons=snap.docs.map(d=>({id:d.id, ...d.data()})).filter(l=> !l.programName || l.programName===me.programName || l.course===me.courseName || l.programName===''); renderLessons(); });
 F.onSnapshot(F.collection(db,'homework'), snap=>{ myHomework=snap.docs.map(d=>({id:d.id, ...d.data()})); renderHomework(); });
 F.onSnapshot(F.collection(db,'exams'), snap=>{ myExams=snap.docs.map(d=>({id:d.id, ...d.data()})); renderExams(); });
 F.onSnapshot(F.collection(db,'inquiries'), snap=>{ myInquiries=snap.docs.map(d=>({id:d.id, ...d.data()})).filter(q=>q.regNo===me.regNo); renderInquiries(); });
@@ -211,19 +200,36 @@ function renderFinance(){
 function renderLessons(){
   document.getElementById('lessonsList').innerHTML=myLessons.map(l=>{
     let joined=(l.attendanceDetail||[]).some(a=>a.regNo===me.regNo);
-    return `<div class="card" style="margin-bottom:8px"><b>${l.title||''}</b> - ${l.status||''}<br><span class="small">Teacher: ${l.teacher||''} • ${l.date||''} ${l.time||''}</span><br>${l.status==='Live'? `<button class="btn btn-green" style="margin-top:8px" onclick="joinLesson('${l.id}')">Join Lesson →</button>`: joined? `<span class="badge badge-green">✅ You Joined</span>`: `<span class="small">Not Live / Ended</span>`}</div>`;
+    let meet = l.meetLink || l.meet || '';
+    let mode = l.mode || (meet ? 'Online - Google Meet' : 'Physical');
+    return `<div class="card" style="margin-bottom:8px"><b>${l.title||''}</b> - ${l.status||''} <span class="badge ${mode.includes('Meet')?'badge-blue':'badge-green'}">${mode}</span><br><span class="small">Teacher: ${l.teacher||''} • ${l.date||''} ${l.time||''} ${l.room?`• Room: ${l.room}`:''}</span>
+    ${meet? `<div class="meetBox">📹 <b>Google Meet:</b> <a href="${meet}" target="_blank" style="color:#1a73e8;font-weight:700;word-break:break-all">${meet}</a><br><span class="small">Tap Join - Meet opens + you are marked PRESENT</span></div>`:''}
+    <br>${l.status==='Live'? `<button class="btn btn-blue" style="margin-top:8px" onclick="joinLesson('${l.id}')">▶ Join ${meet? 'Meet 📹':'Class'}</button>`: joined? `<span class="badge badge-green">✅ You Joined</span>`: `<span class="small">Not Live / Ended - ${joined?'You Joined':''}</span>`}
+    ${joined? `<span class="badge badge-green" style="margin-left:6px">✅ PRESENT</span>`:''}</div>`;
   }).join('')||'No lessons yet for your program.';
-  document.getElementById('todayLessons').innerHTML=myLessons.slice(0,3).map(l=>`<div class="row"><span>${l.title} - ${l.status}</span>${l.status==='Live'?`<button class="btn btn-green" onclick="joinLesson('${l.id}')">Join</button>`:''}</div>`).join('')||'No lessons today.';
+  document.getElementById('todayLessons').innerHTML=myLessons.slice(0,3).map(l=>{ let meet=l.meetLink||l.meet||''; return `<div class="row"><span>${l.title} - ${l.status} ${meet?'📹 Meet':''}</span>${l.status==='Live'?`<button class="btn btn-blue" onclick="joinLesson('${l.id}')">Join</button>`:''}</div>`; }).join('')||'No lessons today.';
   let total=myLessons.length, joined=myLessons.filter(l=>(l.attendanceDetail||[]).some(a=>a.regNo===me.regNo)).length;
   document.getElementById('statAttend').textContent= total? Math.round(joined/total*100)+'% ('+joined+'/'+total+')':'-';
 }
 window.joinLesson=async function(id){
   let l=myLessons.find(x=>x.id===id); if(!l) return;
   let att=l.attendanceDetail||[];
-  if(att.some(a=>a.regNo===me.regNo)) return alert('You already joined this lesson.');
-  att.push({name:me.name, regNo:me.regNo, joinedAt:new Date().toLocaleTimeString(), joinedDate:new Date().toISOString()});
+  let meet = l.meetLink || l.meet || '';
+  let mode = l.mode || (meet ? 'Online - Google Meet' : 'Physical');
+  if(att.some(a=>a.regNo===me.regNo)){
+    if(meet) window.open(meet, '_blank');
+    return alert('You already joined this lesson. '+(meet?'Meet reopened.':''));
+  }
+  // 1. If Meet, open Meet FIRST
+  if(meet && mode.includes('Meet')){
+    window.open(meet, '_blank');
+  } else if(mode==='Physical'){
+    alert('🏫 Physical Class - Go to: '+(l.room||'Classroom')+'\nYour attendance will still be marked PRESENT.');
+  }
+  // 2. Then mark attendance PRESENT
+  att.push({name:me.name, regNo:me.regNo, joinedAt:new Date().toLocaleTimeString(), joinedDate:new Date().toISOString(), mode:mode});
   await F.updateDoc(F.doc(db,'lessons',id), {attendanceDetail:att, attendance:att.map(a=>a.regNo)});
-  alert('✅ Joined! Attendance marked PRESENT.');
+  alert('✅ Joined! Attendance marked PRESENT. '+(meet?'Meet opened in new tab.':''));
 }
 function renderHomework(){
   document.getElementById('hwList').innerHTML=myHomework.map(h=>`<div class="card" style="margin-bottom:8px"><b>${h.title||''}</b><br><span class="small">${h.desc||''}<br>Due: ${h.due||''}</span></div>`).join('')||'No homework yet.';
@@ -243,7 +249,6 @@ window.sendInquiry=async function(){
 }
 window.uploadDoc=function(){ alert('Document upload will be enabled when Office turns ON Documents switch. For now send document on WhatsApp to Office.'); }
 
-// THUMBPRINT - STUDENT - Key must match login.html: ee_thumb_student_
 function thumbKey(){ return 'ee_thumb_student_'+me.regNo.replaceAll('/','-'); }
 window.enableThumbprint=async function(){
   if(!window.PublicKeyCredential){ alert('Your phone does not support Thumbprint. Use password login.'); return; }
@@ -268,7 +273,6 @@ window.testThumbprint=async function(){
 window.disableThumbprint=function(){ localStorage.removeItem(thumbKey()); alert('Thumbprint removed. Password login still works.'); updateThumbStatus(); }
 function updateThumbStatus(){ let s=localStorage.getItem(thumbKey()); let el=document.getElementById('thumbStatus'); if(el) el.innerHTML = s? '<span class="badge badge-green">✅ Thumbprint ENABLED on this phone</span>' : '<span class="badge badge-yellow">Not Enabled</span> - Tap Enable to use fingerprint.'; }
 
-// DOWNLOAD MY RESULTS PDF - Institution Name + Student Details + Time
 window.downloadMyResultsPDF=async function(){
   const {jsPDF}=window.jspdf; const doc=new jsPDF();
   doc.setFontSize(16); doc.text(settings.instName||'EE VENDUC INSTITUTE',14,15);
