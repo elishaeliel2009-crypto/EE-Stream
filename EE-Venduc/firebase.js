@@ -1,9 +1,8 @@
-// firebase.js - EE Venduc - Firestore Connection
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, query, where, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBsd57VAr7wbQHhV7XdKU3v42GD0zuDck",
+  apiKey: "AIzaSyBSdd57VAr7wbQHhV7XdKU3v42GD0zuDck",
   authDomain: "ee-venduc.firebaseapp.com",
   projectId: "ee-venduc",
   storageBucket: "ee-venduc.firebasestorage.app",
@@ -14,8 +13,5 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// Make it available to all pages
 window.db = db;
-window.fs = { collection, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, query, where, onSnapshot, addDoc, serverTimestamp };
-
-console.log("✅ Firebase Firestore Connected - ee-venduc");
+window.fs = { collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, query, where, onSnapshot, serverTimestamp };
