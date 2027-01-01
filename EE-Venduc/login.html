@@ -76,7 +76,7 @@ function doLogin(){
   if(role==='office'){
     let pass=document.getElementById('officePass').value.trim();
     let saved=localStorage.getItem('ee_office_pass') || 'Office2027';
-    if(pass!==saved) return alert('Wrong Office Password.');
+    if(pass!==saved) return alert('Wrong Office Password. Authorized Personel only');
     sessionStorage.setItem('ee_office_ok','yes');
     localStorage.setItem('ee_current_office',JSON.stringify({name:'Office',role:'Office'}));
     window.location.href='office.html';
