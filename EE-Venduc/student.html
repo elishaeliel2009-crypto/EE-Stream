@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Page - EE Venduc</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#f7f8fa;color:#1a1a1a}
+  a{text-decoration:none;color:inherit}
+  header{background:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;box-shadow:0 1px 6px rgba(0,0,0,.06);position:sticky;top:0;z-index:20}
+  .logo{font-weight:800;font-size:18px}.logo span{color:#0b6e4f}
+  .menu-btn{font-size:22px;background:none;border:0;cursor:pointer;padding:4px 8px}
+  .btn-small{padding:7px 14px;border:1px solid #ddd;border-radius:999px;font-size:13px;background:#fff;font-weight:600;cursor:pointer}
+  .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
+  .btn-dark{background:#111;color:#fff;border-color:#111}
+  .btn-red{background:#c00;color:#fff;border-color:#c00}
+  .wrap{padding:16px;max-width:520px;margin:0 auto}
+  .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:16px;margin-bottom:12px}
+  h2{font-size:16px;margin-bottom:8px}
+  p.small{font-size:13.5px;color:#555;line-height:1.6}
+  .profile{display:flex;gap:12px;align-items:center}
+  .avatar{width:56px;height:56px;border-radius:50%;background:#0b6e4f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex-shrink:0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .info-box{background:#f7f8fa;border-radius:10px;padding:10px}
+  .info-box span{font-size:11px;color:#777}.info-box b{font-size:13.5px;display:block;margin-top:2px}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:30}
+  .drawer{position:fixed;top:0;right:0;width:280px;max-width:85%;height:100%;background:#fff;z-index:40;transform:translateX(100%);transition:.25s;padding:16px;overflow-y:auto}
+  .drawer.open{transform:translateX(0)}
+  .overlay.show{display:block}
+  .menu-item{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;font-size:14px;font-weight:600;cursor:pointer}
+  .badge{font-size:10px;background:#fff3cd;padding:3px 7px;border-radius:999px}
+  .section{display:none}.section.active{display:block}
+  .row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:13.5px}
+  .row:last-child{border:0}
+  input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
+  textarea{min-height:80px}
+  .progress{height:10px;background:#eee;border-radius:999px;overflow:hidden;margin:8px 0}
+  .progress i{display:block;height:100%;background:#0b6e4f}
+  .notif{background:#fffbe6;border:1px solid #ffe58a;border-radius:10px;padding:10px;font-size:13px;line-height:1.6;margin-bottom:10px}
+  .success-box{background:#eef7f2;border:1px solid #0b6e4f;border-radius:10px;padding:12px;font-size:13px;line-height:1.6}
+  .lock-box{background:#f7f8fa;border:1px solid #ddd;border-radius:10px;padding:12px;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">EE <span>Venduc</span></a>
+  <div style="display:flex;gap:6px;align-items:center">
+    <span style="font-size:12px;color:#555" id="topReg"></span>
+    <button class="menu-btn" onclick="openMenu()">☰</button>
+  </div>
+</header>
+
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+<div class="drawer" id="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b>Menu</b><button onclick="closeMenu()" style="border:0;background:none;font-size:20px;cursor:pointer">×</button>
+  </div>
+  <p class="small" style="margin:6px 0 10px" id="menuName"></p>
+  <div class="menu-item" onclick="showSection('home')">🏠 Home <span>›</span></div>
+  <div class="menu-item" onclick="showSection('details')">👤 My Details <span>›</span></div>
+  <div class="menu-item" onclick="showSection('timetable')">🗓️ Timetable <span>›</span></div>
+  <div class="menu-item" onclick="showSection('homework')">📚 Homework <span>›</span></div>
+  <div class="menu-item" onclick="showSection('results')">🏆 Results <span>›</span></div>
+  <div class="menu-item" onclick="showSection('inbox')">💬 Office Replies <span id="inboxBadge"></span></div>
+  <div class="menu-item" id="menuFinance" onclick="showSection('finance')">💰 Financial Status <span id="financeBadge"></span></div>
+  <div class="menu-item" id="menuDocs" onclick="showSection('docs')">📄 Upload Documents <span id="docsBadge"></span></div>
+  <div class="menu-item" id="menuExams" onclick="showSection('exams')">📝 Exams <span id="examsBadge"></span></div>
+  <div class="menu-item" onclick="showSection('contact')">📞 Contact Online Class Office <span>›</span></div>
+  <div class="menu-item" onclick="showSection('password')">🔒 Change Password <span>›</span></div>
+  <div class="menu-item" onclick="logout()" style="color:#c00">🚪 Logout <span>›</span></div>
+  <p class="small" style="margin-top:14px;text-align:center">EE Venduc • Certificate</p>
+</div>
+
+<div class="wrap">
+
+  <div class="section active" id="sec-home">
+    <div class="card">
+      <div class="profile">
+        <div class="avatar" id="avatar">E</div>
+        <div>
+          <h2 id="stuName" style="margin:0">Student</h2>
+          <p class="small" style="margin:0" id="stuReg">-</p>
+          <span style="font-size:11px;background:#eef7f2;color:#0b6e4f;padding:3px 8px;border-radius:999px;font-weight:700">● Active</span>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="info-box"><span>Program / Course</span><b id="stuCourse">-</b></div>
+        <div class="info-box"><span>Current Year</span><b id="stuYear">Year 1</b></div>
+        <div class="info-box"><span>Semester</span><b id="stuSem">Semester 1</b></div>
+        <div class="info-box"><span>Status</span><b id="stuStatus">Approved</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Next Class</h2>
+      <p class="small" id="nextClass">Loading timetable...</p>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn-small btn-green" onclick="joinMeet()">Join Live Class on Google Meet</button>
+        <button class="btn-small" onclick="showSection('timetable')">View Timetable</button>
+      </div>
+    </div>
+    <div id="inboxPreview"></div>
+    <div class="card">
+      <h2>Quick Links</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <button class="btn-small" onclick="showSection('homework')">Homework</button>
+        <button class="btn-small" onclick="showSection('results')">Results</button>
+        <button class="btn-small" onclick="showSection('contact')">Contact Office</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-details">
+    <div class="card"><h2>My Details</h2><div id="detailsList"></div></div>
+  </div>
+
+  <div class="section" id="sec-timetable">
+    <div class="card"><h2>Timetable</h2><p class="small">All classes are on Google Meet. Tap Join to enter.</p><div id="timetableList" style="margin-top:8px"></div></div>
+  </div>
+
+  <div class="section" id="sec-homework">
+    <div class="card"><h2>Homework</h2><div id="homeworkList"></div></div>
+  </div>
+
+  <div class="section" id="sec-results">
+    <div class="card"><h2>Results</h2><div id="resultsList"></div></div>
+  </div>
+
+  <div class="section" id="sec-inbox">
+    <div class="card"><h2>Office Replies</h2><p class="small">Replies from Office to YOUR inquiries only. Private.</p><div id="inboxList" style="margin-top:10px"></div></div>
+  </div>
+
+  <div class="section" id="sec-finance">
+    <div class="card"><h2>Financial Status</h2><div id="financeBox"></div></div>
+  </div>
+
+  <div class="section" id="sec-docs">
+    <div class="card">
+      <h2>Upload Academic Documents</h2>
+      <p class="small">Upload pics or PDF: PLE, UCE, ID, Passport photo. Tap + Add Another to add many.</p>
+      <div id="docInputs"><input type="file" accept="image/*,.pdf" /><input type="text" placeholder="Document name e.g. UCE Result" /></div>
+      <button class="btn-small" style="margin-top:10px" onclick="addDoc()">+ Add Another Document</button>
+      <button class="btn-small btn-green" style="margin-top:10px" onclick="saveDocs()">Save Documents</button>
+      <div id="savedDocs" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-exams">
+    <div class="card"><h2>End of Semester Exams</h2><div id="examsBox"></div></div>
+  </div>
+
+  <div class="section" id="sec-contact">
+    <div class="card">
+      <h2>Contact Online Class Office</h2>
+      <p class="small">Your message goes to Office. Office reply will appear in your Office Replies.</p>
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:12px">Subject</label><input id="inqSubject" placeholder="e.g. I cannot login" />
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:12px">Message</label><textarea id="inqMsg" placeholder="Write your question here..."></textarea>
+      <button class="btn-small btn-green" style="margin-top:12px" onclick="sendInquiry()">Send to Office</button>
+      <div id="myInquiries" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-password">
+    <div class="card">
+      <h2>Change Password</h2>
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:12px">New Password</label><input id="newPass" type="password" placeholder="New password" />
+      <button class="btn-small btn-green" style="margin-top:12px" onclick="changePass()">Change Password</button>
+      <p class="small" style="margin-top:10px">Office can still see your current password if you forget.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let student = JSON.parse(localStorage.getItem('ee_current_student')||'null');
+if(!student){window.location.href='login.html';}
+let settings = JSON.parse(localStorage.getItem('ee_settings')||'{"finance":false,"docs":false,"exams":false,"meetLink":"https://meet.google.com/"}');
+let timetable = JSON.parse(localStorage.getItem('ee_timetable')||'[{"day":"Monday","subject":"Internet Basics","time":"7:00 PM - 8:00 PM","meet":"https://meet.google.com/"},{"day":"Wednesday","subject":"Coding Basics","time":"7:00 PM - 8:00 PM","meet":"https://meet.google.com/"},{"day":"Friday","subject":"Practice + Q&A","time":"7:00 PM - 8:00 PM","meet":"https://meet.google.com/"}]');
+let homeworks = JSON.parse(localStorage.getItem('ee_homework')||'[{"title":"Make a 1-page website","due":"Friday","course":"INT"},{"title":"Create Gmail + Portfolio","due":"Monday","course":"INT"}]');
+
+function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show');}
+function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+function showSection(name){
+  closeMenu();
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  window.scrollTo(0,0);
+  renderAll();
+}
+function joinMeet(){let link=timetable[0]?.meet||settings.meetLink||'https://meet.google.com/';window.open(link,'_blank');}
+function logout(){localStorage.removeItem('ee_current_student');window.location.href='login.html';}
+
+function renderAll(){
+  // Refresh student from storage in case Office changed something
+  let allStudents = JSON.parse(localStorage.getItem('ee_students')||'[]');
+  let fresh = allStudents.find(s=>s.regNo===student.regNo);
+  if(fresh){student=fresh; localStorage.setItem('ee_current_student', JSON.stringify(student));}
+  settings = JSON.parse(localStorage.getItem('ee_settings')||'{"finance":false,"docs":false,"exams":false,"meetLink":"https://meet.google.com/"}');
+  timetable = JSON.parse(localStorage.getItem('ee_timetable')||'[]');
+  homeworks = JSON.parse(localStorage.getItem('ee_homework')||'[]');
+
+  document.getElementById('stuName').textContent=student.name;
+  document.getElementById('stuReg').textContent=student.regNo;
+  document.getElementById('topReg').textContent=student.regNo;
+  document.getElementById('menuName').textContent=student.name+' • '+student.regNo;
+  document.getElementById('avatar').textContent=student.name.charAt(0).toUpperCase();
+  document.getElementById('stuCourse').textContent=student.courseName;
+  document.getElementById('stuYear').textContent='Year 1';
+  document.getElementById('stuSem').textContent=student.semester||'Semester 1';
+  document.getElementById('stuStatus').textContent=student.status;
+
+  document.getElementById('menuFinance').style.display = settings.finance ? 'flex':'none';
+  document.getElementById('menuDocs').style.display = settings.docs ? 'flex':'none';
+  document.getElementById('menuExams').style.display = settings.exams ? 'flex':'none';
+
+  document.getElementById('detailsList').innerHTML=`
+    <div class="row"><span>Full Name</span><b>${student.name}</b></div>
+    <div class="row"><span>Reg No</span><b>${student.regNo}</b></div>
+    <div class="row"><span>Course</span><b>${student.courseName}</b></div>
+    <div class="row"><span>WhatsApp</span><b>${student.phone||'-'}</b></div>
+    <div class="row"><span>Email</span><b>${student.email||'-'}</b></div>
+    <div class="row"><span>District</span><b>${student.district||'-'}</b></div>
+    <div class="row"><span>Joined</span><b>${student.created||'-'}</b></div>`;
+
+  document.getElementById('nextClass').innerHTML = timetable.length ? `<b>${timetable[0].day} - ${timetable[0].subject}</b><br>${timetable[0].time} • Google Meet` : 'No class scheduled yet. Contact Office.';
+
+  document.getElementById('timetableList').innerHTML = timetable.map(t=>`
+    <div class="row"><div><b>${t.day}</b><br><span style="color:#555">${t.subject} • ${t.time}</span></div><button class="btn-small btn-green" onclick="window.open('${t.meet}','_blank')">Join</button></div>`).join('') || 'No timetable yet.';
+
+  let marks = JSON.parse(localStorage.getItem('ee_marks')||'{}')[student.regNo] || {};
+  document.getElementById('homeworkList').innerHTML = homeworks.filter(h=>h.course===student.courseCode || !h.course).map((h,i)=>`
+    <div class="row"><div><b>${h.title}</b><br><span style="color:#555">Due: ${h.due}</span></div><span>${marks[h.title] ? marks[h.title]+'%' : 'Pending'}</span></div>`).join('') || 'No coursework yet.';
+  document.getElementById('resultsList').innerHTML = Object.keys(marks).length ? Object.entries(marks).map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}%</b></div>`).join('') : 'No results yet. Do your coursework to get marks.';
+
+  let inquiries = JSON.parse(localStorage.getItem('ee_inquiries')||'[]').filter(x=>x.regNo===student.regNo);
+  document.getElementById('inboxList').innerHTML = inquiries.map(x=>`
+    <div class="notif"><b>${x.subject}</b><br>${x.message}<br><br>${x.reply ? `<b style="color:#0b6e4f">Office Reply:</b><br>${x.reply}` : '<i>Waiting for Office reply...</i>'}</div>`).join('') || 'No replies yet.';
+  document.getElementById('inboxBadge').innerHTML = inquiries.filter(x=>x.reply).length ? `<span class="badge">${inquiries.filter(x=>x.reply).length} reply</span>` : '';
+  document.getElementById('inboxPreview').innerHTML = inquiries.filter(x=>x.reply).length ? `<div class="card"><h2>New Office Reply</h2><p class="small">${inquiries.filter(x=>x.reply).slice(-1)[0].reply}</p><button class="btn-small" onclick="showSection('inbox')">View All Replies</button></div>` : '';
+
+  // --- FINANCE + MANUAL UNLOCK LOGIC ---
+  let fees = JSON.parse(localStorage.getItem('ee_fees')||'{"total":0,"paid":0}');
+  let payments = JSON.parse(localStorage.getItem('ee_payments')||'{}');
+  let paid = payments[student.regNo] || 0;
+  let total = fees.total || 0;
+  let pct = total>0 ? Math.round(paid/total*100) : 0;
+
+  let unlocks = JSON.parse(localStorage.getItem('ee_exam_unlock')||'{}');
+  let manualUnlock = unlocks[student.regNo] === 'unlock';
+  let manualLock = unlocks[student.regNo] === 'lock';
+  // Auto rule: 60%+, unless Office manually locked. Manual unlock beats everything.
+  let isUnlocked = manualUnlock || (total>0 && pct>=60 && !manualLock);
+
+  document.getElementById('financeBox').innerHTML = total===0 ? 'Fees not yet set by Office. This section is active but waiting for Office to set fees.' : `
+    <div class="row"><span>Total Fees</span><b>UGX ${total.toLocaleString()}</b></div>
+    <div class="row"><span>Paid</span><b>UGX ${paid.toLocaleString()}</b></div>
+    <div class="row"><span>Balance</span><b>UGX ${(total-paid).toLocaleString()}</b></div>
+    <div class="row"><span>Paid %</span><b>${pct}%</b></div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    ${manualUnlock ? '<div class="success-box" style="margin-top:8px">✅ <b>Unlocked manually by Office</b><br>Agreement accepted. You can do exams even though you are below 60%.</div>' : ''}
+    ${manualLock ? '<div class="lock-box" style="margin-top:8px">🔒 <b>Locked by Office</b><br>Contact Office for agreement.</div>' : ''}
+    ${!manualUnlock && !manualLock ? `<p class="small" style="margin-top:8px">${pct>=60 ? '✅ You have paid 60%+. Exams are unlocked.' : '⚠️ Pay '+(60-pct)+'% more to unlock exams, OR ask Office for manual unlock if you have an agreement.'}</p>` : ''}`;
+
+  // --- EXAMS BOX WITH MANUAL UNLOCK ---
+  if(isUnlocked){
+    document.getElementById('examsBox').innerHTML = `
+      <div class="success-box">✅ <b>Exams Unlocked</b><br>${manualUnlock ? 'Unlocked manually by Office - Agreement accepted.' : 'You have paid 60%+.'}</div>
+      <button class="btn-small btn-green" style="margin-top:12px" onclick="alert('Exam will be opened by Office soon.')">Open Exams</button>`;
+  } else {
+    document.getElementById('examsBox').innerHTML = `
+      <div class="lock-box">🔒 <b>Exams Locked</b><br>You must pay 60% of fees to unlock, OR Office can unlock you manually if you have an agreement.</div>
+      <p class="small" style="margin-top:10px">You have paid ${pct}% so far. Need ${Math.max(0,60-pct)}% more for auto unlock.</p>
+      <button class="btn-small" style="margin-top:8px" onclick="showSection('contact')">Contact Office About Agreement</button>`;
+  }
+
+  document.getElementById('myInquiries').innerHTML = inquiries.map(x=>`<div class="notif"><b>${x.subject}</b><br>${x.message}<br>${x.reply?'<br><b>Office:</b> '+x.reply:'<br><i>Pending reply</i>'}</div>`).join('') || '';
+
+  let docs = JSON.parse(localStorage.getItem('ee_docs')||'{}')[student.regNo] || [];
+  document.getElementById('savedDocs').innerHTML = docs.length ? docs.map(d=>`<div class="row"><span>${d}</span><span>Saved</span></div>`).join('') : '<p class="small">No documents saved yet.</p>';
+}
+function addDoc(){
+  let div=document.getElementById('docInputs');
+  let f=document.createElement('input'); f.type='file'; f.accept='image/*,.pdf';
+  let t=document.createElement('input'); t.type='text'; t.placeholder='Document name e.g. UCE Result';
+  div.appendChild(f); div.appendChild(t);
+}
+function saveDocs(){
+  let inputs=document.querySelectorAll('#docInputs input[type="text"]');
+  let names=[...inputs].map(i=>i.value||'Document').filter(v=>v);
+  let all=JSON.parse(localStorage.getItem('ee_docs')||'{}');
+  all[student.regNo]=names;
+  localStorage.setItem('ee_docs', JSON.stringify(all));
+  alert('Documents saved. Office can see them.');
+  renderAll();
+}
+function sendInquiry(){
+  let subj=document.getElementById('inqSubject').value.trim();
+  let msg=document.getElementById('inqMsg').value.trim();
+  if(!subj||!msg){alert('Fill subject and message');return;}
+  let all=JSON.parse(localStorage.getItem('ee_inquiries')||'[]');
+  all.push({regNo:student.regNo, name:student.name, subject:subj, message:msg, reply:'', date:new Date().toLocaleString()});
+  localStorage.setItem('ee_inquiries', JSON.stringify(all));
+  document.getElementById('inqSubject').value=''; document.getElementById('inqMsg').value='';
+  alert('Sent to Office. You will get a reply soon.');
+  renderAll();
+}
+function changePass(){
+  let np=document.getElementById('newPass').value;
+  if(!np||np.length<4){alert('Password must be at least 4 characters');return;}
+  let students=JSON.parse(localStorage.getItem('ee_students')||'[]');
+  let idx=students.findIndex(s=>s.regNo===student.regNo);
+  if(idx>-1){students[idx].password=np; localStorage.setItem('ee_students', JSON.stringify(students));}
+  student.password=np; localStorage.setItem('ee_current_student', JSON.stringify(student));
+  alert('Password changed. In case lost, please contact online office | Please keep it safely.');
+}
+renderAll();
+</script>
+</body>
+</html>
