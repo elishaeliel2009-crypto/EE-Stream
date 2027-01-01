@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE Venduc - Online Classes</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif}
+  body{background:#f7f8fa;color:#1a1a1a}
+  a{text-decoration:none;color:inherit}
+  /* TOP BAR */
+  header{background:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;position:sticky;top:0;box-shadow:0 1px 6px rgba(0,0,0,.06);z-index:10}
+  .logo{font-weight:800;font-size:19px;letter-spacing:.3px}
+  .logo span{color:#0b6e4f}
+  .top-links{display:flex;gap:8px;align-items:center}
+  .btn-small{padding:7px 14px;border:1px solid #ddd;border-radius:999px;font-size:13px;background:#fff;font-weight:600}
+  .btn-dark{background:#111;color:#fff;border-color:#111}
+  .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
+  /* HERO */
+  .hero{padding:28px 16px 20px;background:#fff}
+  .pill{display:inline-block;background:#eef7f2;color:#0b6e4f;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+  .hero h1{font-size:28px;line-height:1.2;margin:12px 0 8px}
+  .hero p{color:#555;font-size:14px;line-height:1.6}
+  .hero-btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  /* SECTIONS */
+  section{padding:20px 16px}
+  .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:16px}
+  h2{font-size:18px;margin-bottom:8px}
+  p.small{font-size:13.5px;color:#555;line-height:1.6}
+  /* VIDEO */
+  .video-box{background:#111;color:#fff;border-radius:14px;overflow:hidden}
+  .video-box video{width:100%;display:block;background:#000}
+  .video-cap{padding:12px 14px;font-size:13px;color:#ddd}
+  /* COURSE */
+  .course-tag{font-size:11px;background:#fff3cd;padding:4px 8px;border-radius:999px;font-weight:700}
+  .course-list{margin-top:10px}
+  .course-list li{font-size:13.5px;margin:6px 0 6px 18px;color:#444}
+  /* HOW IT WORKS */
+  .steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .step{background:#f7f8fa;border-radius:12px;padding:12px;text-align:center}
+  .step b{font-size:20px;color:#0b6e4f}
+  .step span{display:block;font-size:12px;margin-top:6px;color:#555}
+  /* LOGIN ROW */
+  .login-row{display:flex;gap:8px;flex-wrap:wrap}
+  footer{padding:18px 16px 28px;text-align:center;font-size:12px;color:#777;line-height:1.6}
+  @media(max-width:480px){.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">EE <span>Venduc</span></div>
+  <div class="top-links">
+    <a class="btn-small" href="login.html">Login</a>
+    <a class="btn-small btn-dark" href="register.html">Apply Now</a>
+  </div>
+</header>
+
+<div class="hero">
+  <span class="pill">● Online Certificate Courses</span>
+  <h1>Learn Internet<br>& Coding, Online.</h1>
+  <p>Simple online classes for beginners. Learn from your phone, join live on Google Meet, get homework, results and a certificate.</p>
+  <div class="hero-btns">
+    <a class="btn-small btn-green" href="#courses">View Courses</a>
+    <a class="btn-small" href="register.html">Register as Student</a>
+    <a class="btn-small" href="login.html">Staff Login</a>
+  </div>
+</div>
+
+<section id="about">
+  <div class="card">
+    <h2>About EE Venduc</h2>
+    <p class="small">EE Venduc is an online learning platform for students who want to learn the internet and coding from anywhere.<br><br>
+    We teach in a simple way — live classes, practical homework, and personal support from the Online Class Office. No big classroom needed. Just your phone, data, and willingness to learn.<br><br>
+    <b>Currently:</b> Certificate courses only. Diploma and Degree programmes coming after full registration.</p>
+  </div>
+</section>
+
+<section>
+  <div class="video-box">
+    <!-- CHANGE VIDEO HERE: replace sample.mp4 with your video file -->
+    <video controls poster="">
+      <source src="sample.mp4" type="video/mp4">
+      Your browser does not support video.
+    </video>
+    <div class="video-cap">▶ Sample: How our online class works - EE Venduc</div>
+  </div>
+  <p class="small" style="margin-top:8px;text-align:center">You can change this video anytime from Office.</p>
+</section>
+
+<section id="courses">
+  <div class="card">
+    <span class="course-tag">CERTIFICATE • NOW OPEN</span>
+    <h2 style="margin-top:10px">Certificate in Online & Internet</h2>
+    <p class="small">For beginners. 4 Units. Live on Google Meet.</p>
+    <ul class="course-list">
+      <li>Unit 1: Internet Basics & Safety</li>
+      <li>Unit 2: Google, Gmail & Google Meet</li>
+      <li>Unit 3: WhatsApp Business & Online Work</li>
+      <li>Unit 4: Introduction to Coding & Making a Website</li>
+    </ul>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <a class="btn-small btn-green" href="register.html">Apply for this Course</a>
+      <a class="btn-small" href="courses.html">All Courses</a>
+    </div>
+    <p class="small" style="margin-top:12px">More courses can be added easily from Office. Diploma & Degree coming later.</p>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>How It Works</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><span>Register & get Reg No</span></div>
+      <div class="step"><b>2</b><span>Join live class on Google Meet</span></div>
+      <div class="step"><b>3</b><span>Do homework, see results & get certificate</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>Student & Staff Access</h2>
+    <p class="small" style="margin-bottom:12px">Choose your login. Students use Reg No + Password. Staff use Staff ID + Password given by Office.</p>
+    <div class="login-row">
+      <a class="btn-small btn-dark" href="login.html">Student Login</a>
+      <a class="btn-small" href="register.html">Student Registration</a>
+      <a class="btn-small" href="login.html">Staff Login</a>
+      <a class="btn-small" href="office.html">Office Login</a>
+    </div>
+    <p class="small" style="margin-top:12px">Office approves all student details after registration.</p>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2>Contact Online Class Office</h2>
+    <p class="small" style="margin-bottom:12px">Have a question? Send it here. Office will reply directly to your student page.</p>
+    <a class="btn-small btn-green" href="contact.html">Contact Office</a>
+  </div>
+</section>
+
+<footer>
+  <b style="color:#111">EE Venduc</b><br>
+  Online Certificate Courses • Learn Internet & Coding<br><br>
+  EE Venduc is currently offering short online certificate courses.<br>
+  Full Diploma and Degree programmes coming after full registration.<br><br>
+  © 2027 EE Venduc. All rights reserved.
+</footer>
+
+</body>
+</html>
