@@ -6,170 +6,130 @@
 <title>Register - EE Venduc</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-  body{background:#f7f8fa;color:#1a1a1a}
-  a{text-decoration:none;color:inherit}
-  header{background:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;box-shadow:0 1px 6px rgba(0,0,0,.06);position:sticky;top:0}
-  .logo{font-weight:800;font-size:19px}.logo span{color:#0b6e4f}
-  .btn-small{padding:7px 14px;border:1px solid #ddd;border-radius:999px;font-size:13px;background:#fff;font-weight:600}
-  .btn-dark{background:#111;color:#fff;border-color:#111}
-  .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f;width:100%;padding:12px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer}
-  .wrap{padding:20px 16px;max-width:480px;margin:0 auto}
-  .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:18px}
-  h1{font-size:22px} p.small{font-size:13.5px;color:#555;line-height:1.6;margin:8px 0 14px}
-  label{font-size:13px;font-weight:700;display:block;margin:12px 0 6px}
-  input,select{width:100%;padding:11px 12px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;background:#fff}
-  input:focus,select:focus{border-color:#0b6e4f}
-  .hint{font-size:12px;color:#777;margin-top:5px;line-height:1.5}
-  .reg-preview{background:#eef7f2;border:1px dashed #0b6e4f;border-radius:10px;padding:12px;margin-top:14px;text-align:center;display:none}
-  .reg-preview b{font-size:18px;letter-spacing:.5px;color:#0b6e4f}
-  .success{background:#eef7f2;border:1px solid #0b6e4f;border-radius:14px;padding:16px;text-align:center;display:none}
-  .error{color:#c00;font-size:12.5px;margin-top:6px;display:none}
-  .row{display:flex;gap:8px}.row>*{flex:1}
-  .eye{position:relative}.eye button{position:absolute;right:10px;top:10px;border:0;background:none;font-size:12px;color:#0b6e4f;font-weight:700;cursor:pointer}
-  footer{padding:18px;text-align:center;font-size:12px;color:#777}
+  body{background:#f7f8fa;padding:16px}
+  .box{max-width:480px;margin:20px auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .logo{font-weight:800;font-size:20px;text-align:center}.logo span{color:#0b6e4f}
+  h2{text-align:center;font-size:18px;margin:12px 0 4px}
+  p.small{font-size:13px;color:#555;text-align:center;line-height:1.6;margin-bottom:14px}
+  label{font-size:13px;font-weight:700;display:block;margin-top:12px}
+  input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
+  .btn{width:100%;padding:12px;border:0;border-radius:10px;background:#0b6e4f;color:#fff;font-weight:700;font-size:15px;margin-top:16px;cursor:pointer}
+  .btn:disabled{opacity:.6}
+  .ok{background:#eef7f2;border:1px solid #0b6e4f;border-radius:10px;padding:12px;font-size:13.5px;line-height:1.7;margin-top:14px;display:none}
+  .err{background:#ffecec;border:1px solid #ff9a9a;border-radius:10px;padding:12px;font-size:13.5px;margin-top:14px;display:none}
+  .link{text-align:center;margin-top:14px;font-size:13px}
+  .link a{color:#0b6e4f;font-weight:700}
 </style>
 </head>
 <body>
+<div class="box">
+  <div class="logo">EE <span>Venduc</span></div>
+  <h2>Student Registration</h2>
+  <p class="small">Fill correctly. Office will approve you. You will get your Reg No instantly. Save it.</p>
 
-<header>
-  <a href="index.html" class="logo">EE <span>Venduc</span></a>
-  <a class="btn-small" href="login.html">Login</a>
-</header>
+  <label>Full Name *</label>
+  <input id="name" placeholder="e.g. Elisha Nakato" />
 
-<div class="wrap">
-  <div class="card" id="formCard">
-    <h1>Student Registration</h1>
-    <p class="small">Fill this form. You will get your Reg No automatically. Office will approve you before you can access classes.</p>
+  <label>Phone / WhatsApp *</label>
+  <input id="phone" placeholder="e.g. 0747000000" type="tel" />
 
-    <label>Full Name *</label>
-    <input id="fullName" placeholder="e.g. Elisha Kato" />
+  <label>Course *</label>
+  <select id="course">
+    <option value="">-- Select Course --</option>
+    <option value="INT|Computer / Internet Basics">INT - Computer / Internet Basics</option>
+    <option value="COD|Coding">COD - Coding</option>
+    <option value="BUS|Business">BUS - Business</option>
+    <option value="ENG|English">ENG - English</option>
+  </select>
 
-    <label>WhatsApp Number *</label>
-    <input id="phone" placeholder="e.g. 0747299698" />
+  <label>Create Password *</label>
+  <input id="password" type="password" placeholder="e.g. 1234 - remember it" />
 
-    <label>Email (optional)</label>
-    <input id="email" placeholder="e.g. you@gmail.com" />
+  <div id="errBox" class="err"></div>
+  <div id="okBox" class="ok"></div>
 
-    <div class="row">
-      <div>
-        <label>Gender</label>
-        <select id="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Prefer not to say</option></select>
-      </div>
-      <div>
-        <label>District</label>
-        <input id="district" placeholder="e.g. Kampala" />
-      </div>
-    </div>
-
-    <label>Course / Program *</label>
-    <select id="course">
-      <option value="INT|Certificate in Online & Internet">Certificate in Online & Internet</option>
-      <!-- New courses added from Office will appear here automatically -->
-    </select>
-    <div class="hint">More courses will appear here when EE Venduc adds them.</div>
-
-    <label>Create Password *</label>
-    <div class="eye">
-      <input id="password" type="password" placeholder="Choose a password you will remember" />
-      <button type="button" onclick="togglePass()">Show</button>
-    </div>
-    <div class="hint">You will use this + your Reg No to login. Office can see it if you forget.</div>
-
-    <label>Confirm Password *</label>
-    <input id="confirm" type="password" placeholder="Type password again" />
-    <div class="error" id="passError">Passwords do not match.</div>
-
-    <div class="reg-preview" id="preview">
-      <div style="font-size:12px;color:#555">Your Registration Number will be:</div>
-      <b id="previewReg">2027/INT/001</b>
-      <div style="font-size:12px;color:#555;margin-top:4px">Year / Course / Number</div>
-    </div>
-
-    <button class="btn-green" style="margin-top:16px" onclick="register()">Create My Account</button>
-    <p class="small" style="text-align:center;margin-top:12px">Already have account? <a href="login.html" style="color:#0b6e4f;font-weight:700">Login here</a></p>
-  </div>
-
-  <div class="success" id="successCard">
-    <div style="font-size:32px">✓</div>
-    <h2 style="margin:8px 0">Registration Sent!</h2>
-    <p class="small">Save your details below. Office must approve you first.</p>
-    <div style="background:#fff;border-radius:10px;padding:12px;margin:12px 0;text-align:left;font-size:14px;line-height:1.8">
-      <b>Name:</b> <span id="sName"></span><br>
-      <b>Reg No:</b> <span id="sReg" style="color:#0b6e4f;font-weight:800"></span><br>
-      <b>Course:</b> <span id="sCourse"></span><br>
-      <b>Status:</b> <span style="color:#b77900;font-weight:700">Pending Approval</span>
-    </div>
-    <a class="btn-small btn-green" href="login.html" style="display:inline-block;padding:10px 18px">Go to Login</a>
-    <br><br>
-    <a class="btn-small" href="index.html" style="display:inline-block">Back to Home</a>
-  </div>
+  <button class="btn" id="regBtn" onclick="doRegister()">Register Now</button>
+  <div class="link">Already registered? <a href="login.html">Login here</a><br><br><a href="index.html">← Back Home</a></div>
 </div>
 
-<footer>© 2027 EE Venduc • Certificate courses only for now</footer>
+<script type="module">
+import './firebase.js';
 
-<script>
-// --- LOAD COURSES ADDED FROM OFFICE ---
-function loadCourses(){
-  let courses = JSON.parse(localStorage.getItem('ee_courses') || '[]');
-  let sel = document.getElementById('course');
-  // Keep default, add office courses if any
-  courses.forEach(c=>{
-    if(c.code !== 'INT'){
-      let o=document.createElement('option');
-      o.value=c.code+'|'+c.name;
-      o.textContent=c.name;
-      sel.appendChild(o);
+window.doRegister = async function(){
+  const name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const courseVal = document.getElementById('course').value;
+  const password = document.getElementById('password').value.trim();
+  const errBox = document.getElementById('errBox');
+  const okBox = document.getElementById('okBox');
+  const btn = document.getElementById('regBtn');
+  errBox.style.display='none'; okBox.style.display='none';
+
+  if(!name || !phone || !courseVal || !password){
+    errBox.textContent='Please fill ALL fields.';
+    errBox.style.display='block'; return;
+  }
+  if(password.length < 4){
+    errBox.textContent='Password must be at least 4 characters.';
+    errBox.style.display='block'; return;
+  }
+
+  btn.disabled=true; btn.textContent='Registering... Please wait...';
+
+  try{
+    const [courseCode, courseName] = courseVal.split('|');
+
+    // Get count to make Reg No - EE/2027/001 style
+    // We use timestamp to avoid duplicate
+    const studentsSnap = await window.fs.getDocs(window.fs.collection(window.db, 'students'));
+    let count = studentsSnap.size + 1;
+    let regNo = `EE/2027/${String(count).padStart(3,'0')}`;
+
+    // If Reg No already exists (because someone deleted), bump it
+    let tries=0;
+    while(tries<10){
+      const docId = regNo.replaceAll('/','-');
+      const existing = await window.fs.getDoc(window.fs.doc(window.db,'students',docId));
+      if(!existing.exists()) break;
+      count++; regNo = `EE/2027/${String(count).padStart(3,'0')}`; tries++;
     }
-  });
-  updatePreview();
+
+    const student = {
+      name, phone, regNo,
+      courseCode, courseName,
+      semester: 'Semester 1',
+      status: 'Pending',
+      password,
+      createdAt: new Date().toISOString(),
+      createdAtServer: window.fs.serverTimestamp()
+    };
+
+    const docId = regNo.replaceAll('/','-');
+    await window.fs.setDoc(window.fs.doc(window.db,'students',docId), student);
+
+    // Also save locally so she can login even offline
+    localStorage.setItem('ee_current_student', JSON.stringify(student));
+
+    okBox.innerHTML = `<b>✅ Registered Successfully!</b><br>
+    Your Name: <b>${name}</b><br>
+    Your Reg No: <b style="font-size:17px;color:#0b6e4f">${regNo}</b><br>
+    Your Password: <b>${password}</b><br>
+    Status: <b style="color:#b7791f">Pending - Waiting for Office Approval</b><br><br>
+    <b>Take a screenshot of this!</b> Send your Reg No to Office on WhatsApp to be approved fast.<br><br>
+    <a href="login.html" style="color:#0b6e4f;font-weight:700">Go to Login →</a>`;
+    okBox.style.display='block';
+    btn.textContent='Registered ✅';
+    // Clear form
+    document.getElementById('name').value='';
+    document.getElementById('phone').value='';
+    document.getElementById('password').value='';
+  }catch(e){
+    console.error(e);
+    errBox.textContent='Error: '+e.message+' - Check internet and Firestore Rules.';
+    errBox.style.display='block';
+    btn.disabled=false; btn.textContent='Register Now';
+  }
 }
-function getNextNumber(code){
-  let students = JSON.parse(localStorage.getItem('ee_students') || '[]');
-  let year = new Date().getFullYear();
-  let count = students.filter(s=>s.regNo.startsWith(year+'/'+code+'/')).length + 1;
-  return year+'/'+code+'/'+String(count).padStart(3,'0');
-}
-function updatePreview(){
-  let val=document.getElementById('course').value;
-  let code=val.split('|')[0];
-  document.getElementById('previewReg').textContent=getNextNumber(code);
-  document.getElementById('preview').style.display='block';
-}
-document.getElementById('course').addEventListener('change',updatePreview);
-function togglePass(){
-  let p=document.getElementById('password');
-  p.type = p.type==='password' ? 'text' : 'password';
-}
-function register(){
-  let name=document.getElementById('fullName').value.trim();
-  let phone=document.getElementById('phone').value.trim();
-  let email=document.getElementById('email').value.trim();
-  let gender=document.getElementById('gender').value;
-  let district=document.getElementById('district').value.trim();
-  let courseVal=document.getElementById('course').value;
-  let pass=document.getElementById('password').value;
-  let conf=document.getElementById('confirm').value;
-  if(!name || !phone || !courseVal || !pass){alert('Please fill Name, WhatsApp, Course and Password');return;}
-  if(pass!==conf){document.getElementById('passError').style.display='block';return;}
-  document.getElementById('passError').style.display='none';
-  let code=courseVal.split('|')[0];
-  let courseName=courseVal.split('|')[1];
-  let regNo=getNextNumber(code);
-  let students=JSON.parse(localStorage.getItem('ee_students') || '[]');
-  students.push({
-    name:name, phone:phone, email:email, gender:gender, district:district,
-    courseCode:code, courseName:courseName, regNo:regNo, password:pass,
-    status:'Pending', year:new Date().getFullYear(), semester:'Semester 1',
-    created:new Date().toLocaleString()
-  });
-  localStorage.setItem('ee_students', JSON.stringify(students));
-  document.getElementById('formCard').style.display='none';
-  document.getElementById('successCard').style.display='block';
-  document.getElementById('sName').textContent=name;
-  document.getElementById('sReg').textContent=regNo;
-  document.getElementById('sCourse').textContent=courseName;
-}
-loadCourses();
 </script>
 </body>
 </html>
