@@ -8,14 +8,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f7f8fa;color:#1a1a1a}
+body{background:#f7f8fa}
 header{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;position:sticky;top:0;z-index:20}
 .logo{font-weight:800}.logo span{color:#2ecc71}
 .btn{padding:8px 12px;border:1px solid #ddd;border-radius:999px;background:#fff;font-size:12.5px;font-weight:600;cursor:pointer}
-.btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
-.btn-dark{background:#111;color:#fff;border-color:#111}
-.btn-red{background:#c00;color:#fff;border-color:#c00}
-.btn-gold{background:#b7791f;color:#fff;border-color:#b7791f}
+.btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}.btn-dark{background:#111;color:#fff;border-color:#111}.btn-red{background:#c00;color:#fff;border-color:#c00}.btn-gold{background:#b7791f;color:#fff;border-color:#b7791f}
 .wrap{padding:14px;max-width:900px;margin:0 auto}
 .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:16px;margin-bottom:12px}
 h2{font-size:16px;margin-bottom:8px}h3{font-size:14px;margin:12px 0 6px}
@@ -46,60 +43,40 @@ label.lbl{font-size:12px;font-weight:700;display:block;margin-top:10px}
 <header><div class="logo">EE <span>Venduc</span> - OFFICE</div><button class="btn" onclick="logout()">Logout</button></header>
 <div class="wrap">
 <div class="tabs" id="tabs">
-<button class="active" onclick="show('dash')">Dashboard</button>
-<button onclick="show('students')">Students</button>
-<button onclick="show('programs')">Programs</button>
-<button onclick="show('staff')">Staff & Roles</button>
-<button onclick="show('finance')">Finance</button>
-<button onclick="show('lessons')">Lessons</button>
-<button onclick="show('attendance')">Attendance</button>
-<button onclick="show('inquiries')">Inquiries</button>
-<button onclick="show('reports')">Reports</button>
-<button onclick="show('settings')">Settings</button>
-<button onclick="show('audit')">Audit Log</button>
+<button class="active" onclick="show('dash',this)">Dashboard</button>
+<button onclick="show('students',this)">Students</button>
+<button onclick="show('programs',this)">Programs</button>
+<button onclick="show('staff',this)">Staff & Roles</button>
+<button onclick="show('finance',this)">Finance</button>
+<button onclick="show('lessons',this)">Lessons</button>
+<button onclick="show('attendance',this)">Attendance</button>
+<button onclick="show('inquiries',this)">Inquiries</button>
+<button onclick="show('reports',this)">Reports</button>
+<button onclick="show('settings',this)">Settings</button>
+<button onclick="show('audit',this)">Audit Log</button>
 </div>
 
-<!-- DASHBOARD -->
 <div class="sec active" id="sec-dash">
-<div class="grid">
-<div class="stat"><b id="statStudents">0</b><span class="small">Total Students</span></div>
-<div class="stat"><b id="statPending">0</b><span class="small">Pending Approval</span></div>
-<div class="stat"><b id="statPaid">UGX 0</b><span class="small">Total Collected</span></div>
-<div class="stat"><b id="statBalance">UGX 0</b><span class="small">Total Balance</span></div>
-</div>
-<div class="card"><h2>Quick Actions</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-green" onclick="show('students')">Approve Students</button><button class="btn" onclick="show('programs')">+ Add Program</button><button class="btn" onclick="show('staff')">+ Add Staff</button><button class="btn btn-dark" onclick="downloadAllStudentsPDF()">⬇ PDF Report</button><button class="btn btn-dark" onclick="downloadAllStudentsExcel()">⬇ Excel Report</button></div><p class="small" style="margin-top:10px" id="liveInfo">Connecting to Firestore...</p></div>
+<div class="grid"><div class="stat"><b id="statStudents">0</b><span class="small">Total Students</span></div><div class="stat"><b id="statPending">0</b><span class="small">Pending</span></div><div class="stat"><b id="statPaid">UGX 0</b><span class="small">Collected</span></div><div class="stat"><b id="statBalance">UGX 0</b><span class="small">Balance</span></div></div>
+<div class="card"><h2>Quick Actions</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-green" onclick="show('students',document.querySelectorAll('#tabs button')[1])">Approve Students</button><button class="btn" onclick="show('programs',document.querySelectorAll('#tabs button')[2])">+ Add Program</button><button class="btn" onclick="show('staff',document.querySelectorAll('#tabs button')[3])">+ Add Staff</button><button class="btn btn-dark" onclick="downloadAllStudentsPDF()">⬇ PDF</button><button class="btn btn-dark" onclick="downloadAllStudentsExcel()">⬇ Excel</button></div><p class="small" style="margin-top:10px" id="liveInfo">Connecting...</p></div>
 <div class="card"><h2>Pending Approvals - Tap to Approve</h2><div id="pendingList"></div></div>
 </div>
 
-<!-- STUDENTS -->
-<div class="sec" id="sec-students">
-<div class="card"><h2>All Students - Tap a student to open Full File</h2>
-<input id="searchStudent" placeholder="Search by name, Reg No, phone..." oninput="renderStudents()" />
-<select id="filterStatus" onchange="renderStudents()"><option value="">All Status</option><option>Pending</option><option>Approved</option><option>Dead Year</option><option>Retake</option><option>Graduated</option><option>Extended</option></select>
-<div id="studentsList"></div></div>
-</div>
+<div class="sec" id="sec-students"><div class="card"><h2>All Students - Tap to open Full File</h2><input id="searchStudent" placeholder="Search name, Reg No, phone..." oninput="renderStudents()"><select id="filterStatus" onchange="renderStudents()"><option value="">All Status</option><option>Pending</option><option>Approved</option><option>Dead Year</option><option>Retake</option><option>Graduated</option></select><div id="studentsList"></div></div></div>
 
-<!-- PROGRAMS -->
 <div class="sec" id="sec-programs">
 <div class="card"><h2>Add Program - Diploma / Degree / Certificate</h2>
 <label class="lbl">Level</label><select id="progLevel"><option>Diploma</option><option>Degree</option><option>Certificate</option></select>
-<label class="lbl">Program Name</label><input id="progName" placeholder="e.g. Diploma in Computer Science" />
-<label class="lbl">Total Fees (UGX)</label><input id="progFees" type="number" placeholder="e.g. 1200000" />
-<label class="lbl">Duration - Semesters</label><input id="progSem" type="number" value="4" />
-<label class="lbl">Units - One per line: CODE - Name - Semester (e.g. ICT 101 - Intro to Computing - 1)</label>
-<textarea id="progUnits" placeholder="ICT 101 - Introduction to Computing - 1&#10;ICT 102 - Computer Hardware - 1&#10;ICT 201 - Database - 2"></textarea>
-<button class="btn btn-green" style="margin-top:10px" onclick="addProgram()">Save Program</button>
-</div>
-<div class="card"><h2>All Programs</h2><div id="programsList"></div></div>
-</div>
+<label class="lbl">Program Name</label><input id="progName" placeholder="e.g. Diploma in Computer Science">
+<label class="lbl">Total Fees (UGX)</label><input id="progFees" type="number" placeholder="e.g. 1200000">
+<label class="lbl">Duration - Semesters</label><input id="progSem" type="number" value="4">
+<label class="lbl">Units - One per line: CODE - Name - Semester</label><textarea id="progUnits" placeholder="ICT 101 - Introduction to Computing - 1&#10;ICT 102 - Computer Hardware - 1"></textarea>
+<button class="btn btn-green" style="margin-top:10px" onclick="addProgram()">Save Program</button></div>
+<div class="card"><h2>All Programs</h2><div id="programsList"></div></div></div>
 
-<!-- STAFF -->
 <div class="sec" id="sec-staff">
-<div class="card"><h2>Add Staff - With Role & Permissions</h2>
-<input id="staffName" placeholder="Full Name" />
-<input id="staffPhone" placeholder="Phone" />
-<input id="staffId" placeholder="Staff ID e.g. STF001" />
-<input id="staffPass" placeholder="Password e.g. 1234" />
+<div class="card"><h2>Add Staff - Role & Permissions</h2>
+<input id="staffName" placeholder="Full Name"><input id="staffPhone" placeholder="Phone"><input id="staffId" placeholder="Staff ID e.g. STF001"><input id="staffPass" placeholder="Password e.g. 1234">
 <label class="lbl">Role</label><select id="staffRole" onchange="presetRole()"><option>Teacher</option><option>Accountant</option><option>Registrar</option><option>Exam Officer</option><option>Admin</option></select>
 <h3>Permissions - Tick only what you allow:</h3>
 <div class="check"><input type="checkbox" id="permEditStudent"> Can Edit Student Data</div>
@@ -108,68 +85,23 @@ label.lbl{font-size:12px;font-weight:700;display:block;margin-top:10px}
 <div class="check"><input type="checkbox" id="permMarks"> Can Upload Marks</div>
 <div class="check"><input type="checkbox" id="permApprove"> Can Approve Students</div>
 <div class="check"><input type="checkbox" id="permPrograms"> Can Manage Programs</div>
-<button class="btn btn-green" style="margin-top:10px" onclick="addStaff()">Add Staff</button>
-<p class="small" style="margin-top:8px">Default: All OFF. You turn ON only what you trust. Teacher by default: No Finance, No Edit, No Approve.</p>
-</div>
-<div class="card"><h2>All Staff</h2><div id="staffList"></div></div>
-</div>
+<button class="btn btn-green" style="margin-top:10px" onclick="addStaff()">Add Staff</button><p class="small" style="margin-top:8px">Default: All OFF. You turn ON only what you trust.</p></div>
+<div class="card"><h2>All Staff</h2><div id="staffList"></div></div></div>
 
-<!-- FINANCE -->
-<div class="sec" id="sec-finance">
-<div class="card"><h2>Finance - All Payments</h2><p class="small">To add payment: Go to Students → Tap Student → Add Payment. To reverse: Tap student → Reverse.</p><div id="financeList"></div></div>
-</div>
-
-<!-- LESSONS -->
-<div class="sec" id="sec-lessons">
-<div class="card"><h2>Lessons - All Teachers</h2><div id="lessonsList"></div></div>
-</div>
-
-<!-- ATTENDANCE -->
-<div class="sec" id="sec-attendance">
-<div class="card"><h2>Attendance - Lesson Joins + Class Attendance</h2><div id="attendanceList"></div></div>
-</div>
-
-<!-- INQUIRIES -->
-<div class="sec" id="sec-inquiries">
-<div class="card"><h2>Student Inquiries - Reply Here</h2><div id="inquiriesList"></div></div>
-</div>
-
-<!-- REPORTS -->
-<div class="sec" id="sec-reports">
-<div class="card"><h2>Reports - With Institution Name</h2><p class="small">Set Institution Name in Settings first. All reports will carry it.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-<button class="btn btn-dark" onclick="downloadAllStudentsPDF()">Students PDF</button>
-<button class="btn btn-dark" onclick="downloadAllStudentsExcel()">Students Excel</button>
-<button class="btn btn-dark" onclick="downloadFinancePDF()">Finance PDF</button>
-<button class="btn btn-dark" onclick="downloadFinanceExcel()">Finance Excel</button>
-<button class="btn btn-dark" onclick="downloadAttendanceExcel()">Attendance Excel</button>
-</div></div>
-</div>
-
-<!-- SETTINGS -->
+<div class="sec" id="sec-finance"><div class="card"><h2>Finance - All Payments</h2><p class="small">To add: Students → Tap Student → Add Payment. To reverse: Tap student → Reverse.</p><div id="financeList"></div></div></div>
+<div class="sec" id="sec-lessons"><div class="card"><h2>Lessons - All Teachers</h2><div id="lessonsList"></div></div></div>
+<div class="sec" id="sec-attendance"><div class="card"><h2>Attendance</h2><div id="attendanceList"></div></div></div>
+<div class="sec" id="sec-inquiries"><div class="card"><h2>Inquiries - Reply Here</h2><div id="inquiriesList"></div></div></div>
+<div class="sec" id="sec-reports"><div class="card"><h2>Reports - With Institution Name</h2><p class="small">Set Institution Name in Settings first.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-dark" onclick="downloadAllStudentsPDF()">Students PDF</button><button class="btn btn-dark" onclick="downloadAllStudentsExcel()">Students Excel</button><button class="btn btn-dark" onclick="downloadFinancePDF()">Finance PDF</button><button class="btn btn-dark" onclick="downloadFinanceExcel()">Finance Excel</button><button class="btn btn-dark" onclick="downloadAttendanceExcel()">Attendance Excel</button></div></div></div>
 <div class="sec" id="sec-settings">
-<div class="card"><h2>Institution Settings - Used in PDF / Excel Reports</h2>
-<label class="lbl">Institution Name</label><input id="setInstName" placeholder="EE VENDUC INSTITUTE" />
-<label class="lbl">Address</label><input id="setAddress" placeholder="Kampala, Uganda" />
-<label class="lbl">Phone</label><input id="setPhone" placeholder="0747..." />
-<label class="lbl">Director Name</label><input id="setDirector" placeholder="Director Name" />
-<button class="btn btn-green" style="margin-top:10px" onclick="saveSettings()">Save Institution Settings</button>
+<div class="card"><h2>Institution Settings - Used in PDF / Excel</h2>
+<label class="lbl">Institution Name</label><input id="setInstName" placeholder="EE VENDUC INSTITUTE"><label class="lbl">Address</label><input id="setAddress" placeholder="Kampala, Uganda"><label class="lbl">Phone</label><input id="setPhone" placeholder="0747..."><label class="lbl">Director Name</label><input id="setDirector" placeholder="Director Name"><button class="btn btn-green" style="margin-top:10px" onclick="saveSettings()">Save Institution Settings</button></div>
+<div class="card"><h2>Switches - Turn Features ON / OFF for Students</h2><div class="switch"><span>💰 Finance for Students</span><input type="checkbox" id="swFinance" onchange="saveSwitches()"></div><div class="switch"><span>📄 Documents Upload</span><input type="checkbox" id="swDocs" onchange="saveSwitches()"></div><div class="switch"><span>📝 Exams</span><input type="checkbox" id="swExams" onchange="saveSwitches()"></div><div class="switch"><span>🎥 Lessons</span><input type="checkbox" id="swLessons" onchange="saveSwitches()"></div></div>
+<div class="card"><h2>Change Your Admin Password</h2><p class="small">After you create your real Admin staff account, use that. For now, default is ADMIN / 1234.</p></div>
 </div>
-<div class="card"><h2>Switches - Turn Features ON / OFF</h2>
-<div class="switch"><span>💰 Finance for Students</span><input type="checkbox" id="swFinance" onchange="saveSwitches()"></div>
-<div class="switch"><span>📄 Documents Upload</span><input type="checkbox" id="swDocs" onchange="saveSwitches()"></div>
-<div class="switch"><span>📝 Exams</span><input type="checkbox" id="swExams" onchange="saveSwitches()"></div>
-<div class="switch"><span>🎥 Lessons</span><input type="checkbox" id="swLessons" onchange="saveSwitches()"></div>
-<p class="small">These switches control what Students see. OFF = hidden from students.</p></div>
+<div class="sec" id="sec-audit"><div class="card"><h2>Audit Log - Who Did What</h2><div id="auditList"></div></div></div>
 </div>
 
-<!-- AUDIT -->
-<div class="sec" id="sec-audit">
-<div class="card"><h2>Audit Log - Who Did What, When</h2><p class="small">Every Approve, Payment, Reverse, Mark change, Program change is logged here. No one can delete this.</p><div id="auditList"></div></div>
-</div>
-</div>
-
-<!-- STUDENT PROFILE MODAL -->
 <div class="modal" id="studentModal"><div class="modalBox"><div style="display:flex;justify-content:space-between"><h2 id="modalTitle">Student File</h2><button class="btn" onclick="closeModal()">× Close</button></div><div id="modalBody"></div></div></div>
 
 <script type="module">
@@ -177,30 +109,21 @@ import './firebase.js';
 const F = window.fs; const db = window.db;
 let students=[], programs=[], staffList=[], payments=[], lessons=[], inquiries=[], audit=[], settings={instName:'EE VENDUC INSTITUTE', address:'Kampala, Uganda', phone:'', director:''}, switches={finance:true, docs:true, exams:true, lessons:true};
 let currentStudent=null;
-
-window.show=function(n){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.getElementById('sec-'+n).classList.add('active');document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));event.target.classList.add('active');}
-window.logout=function(){localStorage.removeItem('ee_office');location.href='login.html';}
-window.closeModal=function(){document.getElementById('studentModal').classList.remove('open');}
-
-// AUDIT
-async function logAudit(action, detail){
-  try{ await F.addDoc(F.collection(db,'auditLogs'), {action, detail, by:'Admin', at:new Date().toISOString(), ts:F.serverTimestamp()}); }catch(e){}
-}
-
-// LOAD ALL - LIVE
-F.onSnapshot(F.collection(db,'students'), snap=>{students=snap.docs.map(d=>({id:d.id, ...d.data()})); renderAll();});
-F.onSnapshot(F.collection(db,'programs'), snap=>{programs=snap.docs.map(d=>({id:d.id, ...d.data()})); renderPrograms(); renderAll();});
-F.onSnapshot(F.collection(db,'staff'), snap=>{staffList=snap.docs.map(d=>({id:d.id, ...d.data()})); renderStaff();});
-F.onSnapshot(F.collection(db,'payments'), snap=>{payments=snap.docs.map(d=>({id:d.id, ...d.data()})); renderFinance(); renderAll();});
-F.onSnapshot(F.collection(db,'lessons'), snap=>{lessons=snap.docs.map(d=>({id:d.id, ...d.data()})); renderLessons(); renderAttendance();});
-F.onSnapshot(F.collection(db,'inquiries'), snap=>{inquiries=snap.docs.map(d=>({id:d.id, ...d.data()})); renderInquiries();});
-F.onSnapshot(F.collection(db,'auditLogs'), snap=>{audit=snap.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=> (b.at||'').localeCompare(a.at||'')); renderAudit();});
+window.show=function(n,btn){ document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active')); document.getElementById('sec-'+n).classList.add('active'); document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); }
+window.logout=function(){ localStorage.removeItem('ee_admin'); location.href='login.html'; }
+window.closeModal=function(){ document.getElementById('studentModal').classList.remove('open'); }
+async function logAudit(action, detail){ try{ await F.addDoc(F.collection(db,'auditLogs'), {action, detail, by:'Admin', at:new Date().toISOString(), ts:F.serverTimestamp()}); }catch(e){} }
+F.onSnapshot(F.collection(db,'students'), snap=>{ students=snap.docs.map(d=>({id:d.id, ...d.data()})); renderAll(); });
+F.onSnapshot(F.collection(db,'programs'), snap=>{ programs=snap.docs.map(d=>({id:d.id, ...d.data()})); renderPrograms(); renderAll(); });
+F.onSnapshot(F.collection(db,'staff'), snap=>{ staffList=snap.docs.map(d=>({id:d.id, ...d.data()})); renderStaff(); });
+F.onSnapshot(F.collection(db,'payments'), snap=>{ payments=snap.docs.map(d=>({id:d.id, ...d.data()})); renderFinance(); renderAll(); });
+F.onSnapshot(F.collection(db,'lessons'), snap=>{ lessons=snap.docs.map(d=>({id:d.id, ...d.data()})); renderLessons(); renderAttendance(); });
+F.onSnapshot(F.collection(db,'inquiries'), snap=>{ inquiries=snap.docs.map(d=>({id:d.id, ...d.data()})); renderInquiries(); });
+F.onSnapshot(F.collection(db,'auditLogs'), snap=>{ audit=snap.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=> (b.at||'').localeCompare(a.at||'')); renderAudit(); });
 F.onSnapshot(F.doc(db,'settings','general'), snap=>{ if(snap.exists()){ const d=snap.data(); settings={...settings, ...d.institution}; switches={...switches, ...d.switches}; fillSettings(); }});
-
 function fillSettings(){ document.getElementById('setInstName').value=settings.instName||''; document.getElementById('setAddress').value=settings.address||''; document.getElementById('setPhone').value=settings.phone||''; document.getElementById('setDirector').value=settings.director||''; document.getElementById('swFinance').checked=!!switches.finance; document.getElementById('swDocs').checked=!!switches.docs; document.getElementById('swExams').checked=!!switches.exams; document.getElementById('swLessons').checked=!!switches.lessons; }
-window.saveSettings=async function(){ settings={instName:document.getElementById('setInstName').value, address:document.getElementById('setAddress').value, phone:document.getElementById('setPhone').value, director:document.getElementById('setDirector').value}; await F.setDoc(F.doc(db,'settings','general'), {institution:settings, switches}, {merge:true}); alert('Institution Settings Saved. All PDF/Excel will use this name.'); logAudit('Update Settings','Institution: '+settings.instName); }
-window.saveSwitches=async function(){ switches={finance:document.getElementById('swFinance').checked, docs:document.getElementById('swDocs').checked, exams:document.getElementById('swExams').checked, lessons:document.getElementById('swLessons').checked}; await F.setDoc(F.doc(db,'settings','general'), {institution:settings, switches}, {merge:true}); logAudit('Change Switch','Finance:'+switches.finance+' Exams:'+switches.exams); }
-
+window.saveSettings=async function(){ settings={instName:document.getElementById('setInstName').value, address:document.getElementById('setAddress').value, phone:document.getElementById('setPhone').value, director:document.getElementById('setDirector').value}; await F.setDoc(F.doc(db,'settings','general'), {institution:settings, switches}, {merge:true}); alert('Saved.'); logAudit('Update Settings', settings.instName); }
+window.saveSwitches=async function(){ switches={finance:document.getElementById('swFinance').checked, docs:document.getElementById('swDocs').checked, exams:document.getElementById('swExams').checked, lessons:document.getElementById('swLessons').checked}; await F.setDoc(F.doc(db,'settings','general'), {institution:settings, switches}, {merge:true}); }
 function renderAll(){
   document.getElementById('statStudents').textContent=students.length;
   document.getElementById('statPending').textContent=students.filter(s=>s.status==='Pending').length;
@@ -208,8 +131,8 @@ function renderAll(){
   let totalFees=students.reduce((a,s)=>a+(Number(s.totalFees)||0),0);
   document.getElementById('statPaid').textContent='UGX '+paid.toLocaleString();
   document.getElementById('statBalance').textContent='UGX '+(totalFees-paid).toLocaleString();
-  document.getElementById('liveInfo').textContent='✅ Live from Firestore - '+students.length+' students, '+lessons.length+' lessons';
-  document.getElementById('pendingList').innerHTML=students.filter(s=>s.status==='Pending').map(s=>`<div class="row"><span><b>${s.name}</b> • ${s.regNo} • ${s.courseName||s.programName||''}</span><button class="btn btn-green" onclick="approveStudent('${s.id}')">Approve</button></div>`).join('')||'No pending students.';
+  document.getElementById('liveInfo').textContent='✅ Live - '+students.length+' students, '+lessons.length+' lessons';
+  document.getElementById('pendingList').innerHTML=students.filter(s=>s.status==='Pending').map(s=>`<div class="row"><span><b>${s.name}</b> • ${s.regNo} • ${s.courseName||s.programName||''}</span><button class="btn btn-green" onclick="approveStudent('${s.id}')">Approve</button></div>`).join('')||'No pending.';
   renderStudents();
 }
 window.renderStudents=function(){
@@ -220,7 +143,7 @@ window.renderStudents=function(){
     let paid=payments.filter(p=>p.regNo===s.regNo && p.status!=='Reversed').reduce((a,p)=>a+(Number(p.amount)||0),0);
     let bal=(Number(s.totalFees)||0)-paid;
     return `<div class="row" style="cursor:pointer" onclick="openStudent('${s.id}')"><span><b>${s.name}</b> • ${s.regNo}<br><span style="color:#777">${s.programName||s.courseName||''} • ${s.semester||''} • Last Login: ${s.lastLogin? new Date(s.lastLogin).toLocaleString(): 'Never'} • Paid: UGX ${paid.toLocaleString()} / Bal: UGX ${bal.toLocaleString()}</span></span><span><span class="badge ${s.status==='Pending'?'badge-yellow':s.status==='Approved'?'badge-green':'badge-grey'}">${s.status}</span> →</span></div>`;
-  }).join('')||'No students found.';
+  }).join('')||'No students.';
 }
 window.openStudent=function(id){
   currentStudent=students.find(s=>s.id===id); if(!currentStudent) return;
@@ -228,7 +151,6 @@ window.openStudent=function(id){
   let myPays=payments.filter(p=>p.regNo===s.regNo);
   let paid=myPays.filter(p=>p.status!=='Reversed').reduce((a,p)=>a+(Number(p.amount)||0),0);
   let bal=(Number(s.totalFees)||0)-paid;
-  let myUnits=s.units||{};
   document.getElementById('modalTitle').textContent=s.name+' - '+s.regNo;
   document.getElementById('modalBody').innerHTML=`
   <p class="small"><b>Program:</b> ${s.programName||s.courseName||''} (${s.level||''}) • <b>Semester:</b> ${s.semester||''} • <b>Status:</b> ${s.status} • <b>Phone:</b> ${s.phone||''} • <b>Last Login:</b> ${s.lastLogin? new Date(s.lastLogin).toLocaleString():'Never'} • <b>Total Logins:</b> ${s.loginCount||0}</p>
@@ -239,70 +161,59 @@ window.openStudent=function(id){
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><input id="payAmt" type="number" placeholder="Amount e.g. 100000" style="flex:1"><button class="btn btn-green" onclick="addPayment()">+ Add Payment</button></div>
   <div>${myPays.map(p=>`<div class="row"><span>${p.date||''} - UGX ${Number(p.amount).toLocaleString()} - ${p.method||'Cash'} ${p.status==='Reversed'?'<b style="color:#c00">REVERSED</b>':''} ${p.reverseReason?`(${p.reverseReason})`:''}</span>${p.status!=='Reversed'?`<button class="btn btn-red" onclick="reversePayment('${p.id}', ${p.amount})">Reverse</button>`:''}</div>`).join('')||'No payments yet.'}</div>
   <h3>📚 Units & Marks</h3>
-  <div>${Object.entries(myUnits).map(([code, u])=>`<div class="row"><span>${code} - ${u.name||''}</span><b>${u.marks??'-'} / ${u.grade||'-'} / ${u.status||'Not Marked'}</b></div>`).join('')||'No units yet. Assign from Program.'}</div>
+  <div>${Object.entries(s.units||{}).map(([code, u])=>`<div class="row"><span>${code} - ${u.name||''}</span><b>${u.marks??'-'} / ${u.grade||'-'} / ${u.status||'Not Marked'}</b></div>`).join('')||'No units yet.'}</div>
   <h3>⚙️ Actions</h3>
   <div style="display:flex;gap:6px;flex-wrap:wrap">
   <button class="btn btn-green" onclick="approveStudent('${s.id}')">Approve</button>
-  <button class="btn" onclick="editStudent()">✏️ Edit Data</button>
+  <button class="btn" onclick="editStudent()">✏️ Edit</button>
   <button class="btn btn-gold" onclick="setDeadYear()">⏸️ Dead Year</button>
-  <button class="btn" onclick="setRetake()">🔁 Retake Unit</button>
+  <button class="btn" onclick="setRetake()">🔁 Retake</button>
   <button class="btn" onclick="changeProgram()">🔄 Change Program</button>
   <button class="btn btn-dark" onclick="moveSemester()">⏭️ Move Semester</button>
   <button class="btn btn-gold" onclick="graduateStudent()">🎓 Graduate</button>
   <button class="btn btn-red" onclick="deleteStudent()">🗑️ Delete</button>
   </div>
-  <h3>📊 Quick Report</h3><button class="btn btn-dark" onclick="downloadOneStudentPDF('${s.id}')">⬇ Download This Student PDF</button>
-  `;
+  <h3>📊 Report</h3><button class="btn btn-dark" onclick="downloadOneStudentPDF('${s.id}')">⬇ Download This Student PDF</button>`;
   document.getElementById('studentModal').classList.add('open');
 }
 window.approveStudent=async function(id){ let s=students.find(x=>x.id===id); await F.updateDoc(F.doc(db,'students',id), {status:'Approved'}); logAudit('Approve Student', s.name+' '+s.regNo); alert(s.name+' Approved ✅'); }
-window.addPayment=async function(){ let amt=Number(document.getElementById('payAmt').value); if(!amt) return alert('Enter amount'); let method=prompt('Method: Cash / Mobile Money / Bank?','Cash')||'Cash'; await F.addDoc(F.collection(db,'payments'), {regNo:currentStudent.regNo, name:currentStudent.name, amount:amt, method, status:'Active', date:new Date().toLocaleDateString(), at:new Date().toISOString()}); logAudit('Add Payment', `UGX ${amt} for ${currentStudent.name} - ${method}`); alert('Payment Added'); openStudent(currentStudent.id); }
-window.reversePayment=async function(pid, amt){ let reason=prompt('Why reverse this payment? (e.g. Wrong amount, Duplicate)'); if(!reason) return; if(!confirm('Reverse UGX '+amt+'? Balance will go back up. This will be logged.')) return; await F.updateDoc(F.doc(db,'payments',pid), {status:'Reversed', reverseReason:reason, reversedAt:new Date().toISOString()}); logAudit('Reverse Payment', `UGX ${amt} reversed for ${currentStudent.name} - Reason: ${reason}`); alert('Payment Reversed - Logged'); openStudent(currentStudent.id); }
-window.editStudent=async function(){ let s=currentStudent; let name=prompt('Name:', s.name); if(name) await F.updateDoc(F.doc(db,'students',s.id), {name}); let phone=prompt('Phone:', s.phone); if(phone) await F.updateDoc(F.doc(db,'students',s.id), {phone}); let pass=prompt('New Password (leave blank to keep):',''); if(pass) await F.updateDoc(F.doc(db,'students',s.id), {password:pass}); logAudit('Edit Student', s.regNo+' edited'); alert('Edited'); openStudent(s.id); }
-window.setDeadYear=async function(){ let reason=prompt('Reason for Dead Year? (Sick / Fees / Personal)'); if(!reason) return; await F.updateDoc(F.doc(db,'students',currentStudent.id), {status:'Dead Year', deadYearReason:reason, deadYearDate:new Date().toISOString()}); logAudit('Dead Year', currentStudent.name+' - '+reason); alert('Set to Dead Year'); openStudent(currentStudent.id); }
-window.setRetake=async function(){ let unit=prompt('Which Unit Code to Retake? e.g. ICT 101'); if(!unit) return; let units=currentStudent.units||{}; if(units[unit]) units[unit]={...units[unit], status:'Retake'}; await F.updateDoc(F.doc(db,'students',currentStudent.id), {status:'Retake', units}); logAudit('Retake', currentStudent.name+' retake '+unit); alert('Retake set for '+unit); openStudent(currentStudent.id); }
-window.changeProgram=async function(){ let progName=prompt('New Program Name? e.g. Diploma in Business'); if(!progName) return; let old=currentStudent.programName||currentStudent.courseName; await F.updateDoc(F.doc(db,'students',currentStudent.id), {programName:progName, courseName:progName, status:'Approved'}); logAudit('Program Change', currentStudent.name+' from '+old+' to '+progName); alert('Program Changed'); openStudent(currentStudent.id); }
+window.addPayment=async function(){ let amt=Number(document.getElementById('payAmt').value); if(!amt) return alert('Enter amount'); let method=prompt('Method: Cash / Mobile Money / Bank?','Cash')||'Cash'; await F.addDoc(F.collection(db,'payments'), {regNo:currentStudent.regNo, name:currentStudent.name, amount:amt, method, status:'Active', date:new Date().toLocaleDateString(), at:new Date().toISOString()}); logAudit('Add Payment', `UGX ${amt} for ${currentStudent.name}`); alert('Payment Added'); openStudent(currentStudent.id); }
+window.reversePayment=async function(pid, amt){ let reason=prompt('Why reverse? (e.g. Wrong amount)'); if(!reason) return; if(!confirm('Reverse UGX '+amt+'?')) return; await F.updateDoc(F.doc(db,'payments',pid), {status:'Reversed', reverseReason:reason, reversedAt:new Date().toISOString()}); logAudit('Reverse Payment', `UGX ${amt} reversed for ${currentStudent.name} - ${reason}`); alert('Reversed - Logged'); openStudent(currentStudent.id); }
+window.editStudent=async function(){ let s=currentStudent; let name=prompt('Name:', s.name); if(name) await F.updateDoc(F.doc(db,'students',s.id), {name}); let phone=prompt('Phone:', s.phone); if(phone) await F.updateDoc(F.doc(db,'students',s.id), {phone}); let pass=prompt('New Password (blank to keep):',''); if(pass) await F.updateDoc(F.doc(db,'students',s.id), {password:pass}); logAudit('Edit Student', s.regNo); alert('Edited'); openStudent(s.id); }
+window.setDeadYear=async function(){ let reason=prompt('Reason for Dead Year?'); if(!reason) return; await F.updateDoc(F.doc(db,'students',currentStudent.id), {status:'Dead Year', deadYearReason:reason}); logAudit('Dead Year', currentStudent.name+' - '+reason); alert('Set to Dead Year'); openStudent(currentStudent.id); }
+window.setRetake=async function(){ let unit=prompt('Which Unit Code to Retake? e.g. ICT 101'); if(!unit) return; let units=currentStudent.units||{}; if(units[unit]) units[unit]={...units[unit], status:'Retake'}; await F.updateDoc(F.doc(db,'students',currentStudent.id), {status:'Retake', units}); logAudit('Retake', currentStudent.name+' '+unit); alert('Retake set'); openStudent(currentStudent.id); }
+window.changeProgram=async function(){ let progName=prompt('New Program Name?'); if(!progName) return; let old=currentStudent.programName||currentStudent.courseName; await F.updateDoc(F.doc(db,'students',currentStudent.id), {programName:progName, courseName:progName, status:'Approved'}); logAudit('Program Change', currentStudent.name+' from '+old+' to '+progName); alert('Changed'); openStudent(currentStudent.id); }
 window.moveSemester=async function(){ let sem=prompt('Move to which Semester?', 'Semester 2'); if(!sem) return; await F.updateDoc(F.doc(db,'students',currentStudent.id), {semester:sem}); logAudit('Move Semester', currentStudent.name+' to '+sem); alert('Moved'); openStudent(currentStudent.id); }
 window.graduateStudent=async function(){ if(!confirm('Graduate '+currentStudent.name+'?')) return; await F.updateDoc(F.doc(db,'students',currentStudent.id), {status:'Graduated'}); logAudit('Graduate', currentStudent.name); alert('Graduated 🎓'); openStudent(currentStudent.id); }
-window.deleteStudent=async function(){ if(!confirm('Delete '+currentStudent.name+'? This cannot be undone.')) return; await F.deleteDoc(F.doc(db,'students',currentStudent.id)); logAudit('Delete Student', currentStudent.name); closeModal(); }
-
-// PROGRAMS
+window.deleteStudent=async function(){ if(!confirm('Delete '+currentStudent.name+'?')) return; await F.deleteDoc(F.doc(db,'students',currentStudent.id)); logAudit('Delete Student', currentStudent.name); closeModal(); }
 window.addProgram=async function(){
   let level=document.getElementById('progLevel').value, name=document.getElementById('progName').value.trim(), fees=Number(document.getElementById('progFees').value||0), sems=Number(document.getElementById('progSem').value||4), unitsTxt=document.getElementById('progUnits').value;
   if(!name) return alert('Enter Program Name');
   let units={};
   unitsTxt.split('\n').forEach(line=>{ line=line.trim(); if(!line) return; let parts=line.split('-'); if(parts.length>=2){ let code=parts[0].trim(), nm=parts[1].trim(), sem=(parts[2]||'1').trim(); units[code]={name:nm, semester:sem, marks:null, grade:'', status:'Not Marked'}; }});
   await F.addDoc(F.collection(db,'programs'), {level, name, totalFees:fees, semesters:sems, units, createdAt:new Date().toISOString()});
-  logAudit('Add Program', level+' in '+name+' - Fees '+fees);
-  alert('Program Saved ✅'); document.getElementById('progName').value=''; document.getElementById('progUnits').value='';
+  logAudit('Add Program', level+' in '+name); alert('Program Saved ✅'); document.getElementById('progName').value=''; document.getElementById('progUnits').value='';
 }
-function renderPrograms(){ document.getElementById('programsList').innerHTML=programs.map(p=>`<div class="card" style="margin-bottom:8px"><b>${p.level} in ${p.name}</b> • Fees UGX ${(Number(p.totalFees)||0).toLocaleString()} • ${p.semesters} Semesters • ${Object.keys(p.units||{}).length} Units<br><span class="small">${Object.entries(p.units||{}).map(([c,u])=>`${c} - ${u.name} (Sem ${u.semester})`).join('<br>')}</span><br><button class="btn btn-red" style="margin-top:6px" onclick="deleteProgram('${p.id}')">Delete Program</button></div>`).join('')||'No programs yet.'; }
+function renderPrograms(){ document.getElementById('programsList').innerHTML=programs.map(p=>`<div class="card" style="margin-bottom:8px"><b>${p.level} in ${p.name}</b> • Fees UGX ${(Number(p.totalFees)||0).toLocaleString()} • ${p.semesters} Semesters • ${Object.keys(p.units||{}).length} Units<br><span class="small">${Object.entries(p.units||{}).map(([c,u])=>`${c} - ${u.name} (Sem ${u.semester})`).join('<br>')}</span><br><button class="btn btn-red" style="margin-top:6px" onclick="deleteProgram('${p.id}')">Delete</button></div>`).join('')||'No programs yet.'; }
 window.deleteProgram=async function(id){ if(!confirm('Delete program?')) return; await F.deleteDoc(F.doc(db,'programs',id)); logAudit('Delete Program', id); }
-
-// STAFF
 window.presetRole=function(){ let r=document.getElementById('staffRole').value; document.getElementById('permEditStudent').checked = (r==='Admin'||r==='Registrar'); document.getElementById('permFinance').checked = (r==='Admin'||r==='Accountant'); document.getElementById('permReverse').checked = (r==='Admin'); document.getElementById('permMarks').checked = (r==='Admin'||r==='Teacher'); document.getElementById('permApprove').checked = (r==='Admin'||r==='Registrar'); document.getElementById('permPrograms').checked = (r==='Admin'); }
 window.addStaff=async function(){
   let name=document.getElementById('staffName').value.trim(), phone=document.getElementById('staffPhone').value.trim(), sid=document.getElementById('staffId').value.trim(), pass=document.getElementById('staffPass').value.trim(), role=document.getElementById('staffRole').value;
   if(!name||!sid||!pass) return alert('Fill Name, Staff ID, Password');
   let perms={editStudent:document.getElementById('permEditStudent').checked, finance:document.getElementById('permFinance').checked, reverse:document.getElementById('permReverse').checked, marks:document.getElementById('permMarks').checked, approve:document.getElementById('permApprove').checked, programs:document.getElementById('permPrograms').checked};
   await F.setDoc(F.doc(db,'staff', sid), {name, phone, staffId:sid, password:pass, role, perms, createdAt:new Date().toISOString()});
-  logAudit('Add Staff', name+' - '+role+' - Perms: '+JSON.stringify(perms));
-  alert('Staff Added: '+name+' - Role: '+role); document.getElementById('staffName').value='';
+  logAudit('Add Staff', name+' - '+role); alert('Staff Added: '+name); document.getElementById('staffName').value='';
 }
-function renderStaff(){ document.getElementById('staffList').innerHTML=staffList.map(s=>`<div class="row"><span><b>${s.name}</b> • ${s.staffId} • ${s.role}<br><span style="color:#777">Perms: ${s.perms? Object.entries(s.perms).filter(([k,v])=>v).map(([k])=>k).join(', ')||'None (View Only)':'None'}</span></span><button class="btn btn-red" onclick="deleteStaff('${s.id}')">Delete</button></div>`).join('')||'No staff yet.'; }
+function renderStaff(){ document.getElementById('staffList').innerHTML=staffList.map(s=>`<div class="row"><span><b>${s.name}</b> • ${s.staffId} • ${s.role}<br><span style="color:#777">Perms: ${s.perms? Object.entries(s.perms).filter(([k,v])=>v).map(([k])=>k).join(', ')||'None':'None'}</span></span><button class="btn btn-red" onclick="deleteStaff('${s.id}')">Delete</button></div>`).join('')||'No staff yet.'; }
 window.deleteStaff=async function(id){ if(!confirm('Delete staff?')) return; await F.deleteDoc(F.doc(db,'staff',id)); logAudit('Delete Staff', id); }
-
-// FINANCE / LESSONS / ATTENDANCE / INQUIRIES / AUDIT
-function renderFinance(){ document.getElementById('financeList').innerHTML=payments.slice().sort((a,b)=>(b.at||'').localeCompare(a.at||'')).slice(0,50).map(p=>`<div class="row"><span><b>${p.name}</b> • ${p.regNo} • UGX ${Number(p.amount).toLocaleString()} • ${p.method} • ${p.date} ${p.status==='Reversed'?'<b style="color:#c00">REVERSED</b>':''}</span></div>`).join('')||'No payments yet.'; }
-function renderLessons(){ document.getElementById('lessonsList').innerHTML=lessons.map(l=>`<div class="row"><span><b>${l.title||''}</b> • ${l.course||''} • Teacher: ${l.teacher||''} • ${l.status||''} • Duration: ${l.duration||'-'}<br><span style="color:#777">Present: ${(l.attendance||[]).length} • Absent: ${(l.absent||[]).length}</span></span></div>`).join('')||'No lessons yet.'; }
-function renderAttendance(){ let html=''; lessons.forEach(l=>{ html+=`<h3>${l.title||''} - ${l.date||''}</h3>`; (l.attendanceDetail||[]).forEach(a=>{ html+=`<div class="row"><span>${a.name} (${a.regNo})</span><b style="color:#0b6e4f">PRESENT at ${a.joinedAt||''}</b></div>`; }); }); document.getElementById('attendanceList').innerHTML=html||'No attendance yet. Students must Join Lesson.'; }
+function renderFinance(){ document.getElementById('financeList').innerHTML=payments.slice().sort((a,b)=>(b.at||'').localeCompare(a.at||'')).slice(0,50).map(p=>`<div class="row"><span><b>${p.name}</b> • ${p.regNo} • UGX ${Number(p.amount).toLocaleString()} • ${p.method} • ${p.date} ${p.status==='Reversed'?'<b style="color:#c00">REVERSED</b>':''}</span></div>`).join('')||'No payments.'; }
+function renderLessons(){ document.getElementById('lessonsList').innerHTML=lessons.map(l=>`<div class="row"><span><b>${l.title||''}</b> • ${l.course||''} • Teacher: ${l.teacher||''} • ${l.status||''} • Duration: ${l.duration||'-'}<br><span style="color:#777">Present: ${(l.attendance||[]).length}</span></span></div>`).join('')||'No lessons.'; }
+function renderAttendance(){ let html=''; lessons.forEach(l=>{ html+=`<h3>${l.title||''} - ${l.date||''}</h3>`; (l.attendanceDetail||[]).forEach(a=>{ html+=`<div class="row"><span>${a.name} (${a.regNo})</span><b style="color:#0b6e4f">PRESENT at ${a.joinedAt||''}</b></div>`; }); }); document.getElementById('attendanceList').innerHTML=html||'No attendance yet.'; }
 function renderInquiries(){ document.getElementById('inquiriesList').innerHTML=inquiries.map(q=>`<div class="card" style="margin-bottom:8px"><b>${q.subject||''}</b> - ${q.name} (${q.regNo})<br><span class="small">${q.message||''}</span><br>${q.reply?`<b style="color:#0b6e4f">Reply: ${q.reply}</b>`:`<div style="display:flex;gap:6px;margin-top:6px"><input id="reply-${q.id}" placeholder="Type reply..."><button class="btn btn-green" onclick="replyInquiry('${q.id}')">Reply</button></div>`}</div>`).join('')||'No inquiries.'; }
-window.replyInquiry=async function(id){ let txt=document.getElementById('reply-'+id).value.trim(); if(!txt) return; await F.updateDoc(F.doc(db,'inquiries',id), {reply:txt, repliedAt:new Date().toISOString()}); logAudit('Reply Inquiry', id); }
-function renderAudit(){ document.getElementById('auditList').innerHTML=audit.slice(0,100).map(a=>`<div class="row"><span><b>${a.action}</b> - ${a.detail}</span><span style="color:#777">${a.at? new Date(a.at).toLocaleString():''}</span></div>`).join('')||'No logs yet.'; }
-
-// REPORTS - PDF / EXCEL with Institution Name
-function instHeader(doc){ doc.setFontSize(16); doc.text(settings.instName||'EE VENDUC INSTITUTE', 14, 15); doc.setFontSize(10); doc.text(settings.address||'Kampala, Uganda', 14, 22); doc.text('Phone: '+(settings.phone||'')+' | Director: '+(settings.director||''), 14, 28); doc.text('Date: '+new Date().toLocaleDateString()+' '+new Date().toLocaleTimeString(), 14, 34); }
-window.downloadAllStudentsPDF=async function(){ const {jsPDF}=window.jspdf; const doc=new jsPDF(); instHeader(doc); doc.setFontSize(13); doc.text('STUDENTS REPORT',14,44); let y=52; students.forEach((s,i)=>{ if(y>270){doc.addPage(); y=20;} doc.setFontSize(10); doc.text(`${i+1}. ${s.name} - ${s.regNo} - ${s.programName||s.courseName||''} - ${s.semester||''} - ${s.status} - Last Login: ${s.lastLogin? new Date(s.lastLogin).toLocaleDateString():'Never'}`,14,y); y+=7; }); doc.save('EE-Venduc-Students.pdf'); }
+window.replyInquiry=async function(id){ let txt=document.getElementById('reply-'+id).value.trim(); if(!txt) return; await F.updateDoc(F.doc(db,'inquiries',id), {reply:txt, repliedAt:new Date().toISOString()}); }
+function renderAudit(){ document.getElementById('auditList').innerHTML=audit.slice(0,100).map(a=>`<div class="row"><span><b>${a.action}</b> - ${a.detail}</span><span style="color:#777">${a.at? new Date(a.at).toLocaleString():''}</span></div>`).join('')||'No logs.'; }
+function instHeader(doc){ doc.setFontSize(16); doc.text(settings.instName||'EE VENDUC INSTITUTE', 14, 15); doc.setFontSize(10); doc.text(settings.address||'Kampala, Uganda', 14, 22); doc.text('Phone: '+(settings.phone||'')+' | Director: '+(settings.director||''), 14, 28); doc.text('Date: '+new Date().toLocaleDateString(), 14, 34); }
+window.downloadAllStudentsPDF=async function(){ const {jsPDF}=window.jspdf; const doc=new jsPDF(); instHeader(doc); doc.setFontSize(13); doc.text('STUDENTS REPORT',14,44); let y=52; students.forEach((s,i)=>{ if(y>270){doc.addPage(); y=20;} doc.setFontSize(10); doc.text(`${i+1}. ${s.name} - ${s.regNo} - ${s.programName||s.courseName||''} - ${s.semester||''} - ${s.status}`,14,y); y+=7; }); doc.save('EE-Venduc-Students.pdf'); }
 window.downloadAllStudentsExcel=function(){ let data=students.map(s=>({Name:s.name, RegNo:s.regNo, Program:s.programName||s.courseName, Semester:s.semester, Status:s.status, Phone:s.phone, LastLogin:s.lastLogin? new Date(s.lastLogin).toLocaleString():'Never', TotalFees:s.totalFees||0})); let ws=XLSX.utils.json_to_sheet(data); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Students'); XLSX.writeFile(wb,'EE-Venduc-Students.xlsx'); }
 window.downloadFinancePDF=async function(){ const {jsPDF}=window.jspdf; const doc=new jsPDF(); instHeader(doc); doc.setFontSize(13); doc.text('FINANCE REPORT',14,44); let y=52; payments.forEach((p,i)=>{ if(y>270){doc.addPage(); y=20;} doc.setFontSize(10); doc.text(`${i+1}. ${p.name} - ${p.regNo} - UGX ${Number(p.amount).toLocaleString()} - ${p.method} - ${p.status}`,14,y); y+=7; }); doc.save('EE-Venduc-Finance.pdf'); }
 window.downloadFinanceExcel=function(){ let data=payments.map(p=>({Name:p.name, RegNo:p.regNo, Amount:p.amount, Method:p.method, Status:p.status, Date:p.date})); let ws=XLSX.utils.json_to_sheet(data); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Finance'); XLSX.writeFile(wb,'EE-Venduc-Finance.xlsx'); }
