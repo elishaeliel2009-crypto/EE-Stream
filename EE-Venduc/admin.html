@@ -47,6 +47,23 @@
 </style>
 </head>
 <body>
+<script>
+// --- OFFICE LOCK - DO NOT DELETE ---
+let OFFICE_PASSWORD = "Office2027"; // <-- CHANGE THIS TO YOUR OWN PASSWORD
+let savedPass = localStorage.getItem('ee_office_pass') || OFFICE_PASSWORD;
+let entered = sessionStorage.getItem('ee_office_ok');
+if(entered !== 'yes'){
+  let tryPass = prompt('🔒 OFFICE ONLY\nEnter Office Password:');
+  if(tryPass === savedPass){
+    sessionStorage.setItem('ee_office_ok','yes');
+  } else {
+    alert('Wrong password. You cannot open Office.');
+    window.location.href = 'login.html';
+    throw new Error('Blocked');
+  }
+}
+// To change password in Office Settings, use: localStorage.setItem('ee_office_pass','YOUR_NEW_PASSWORD')
+</script>
 <header><a href="index.html" class="logo">EE <span>Venduc</span> • OFFICE</a><button class="menu-btn" onclick="openMenu()">☰</button></header>
 <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 <div class="drawer" id="drawer">
