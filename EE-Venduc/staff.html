@@ -19,6 +19,7 @@ header{background:#111;color:#fff;display:flex;justify-content:space-between;ali
 .btn{padding:9px 14px;border:1px solid #ddd;border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
 .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
 .btn-dark{background:#111;color:#fff;border-color:#111}
+.btn-blue{background:#1a73e8;color:#fff;border-color:#1a73e8}
 input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
 textarea{min-height:60px}
 .sec{display:none}.sec.active{display:block}
@@ -28,8 +29,9 @@ textarea{min-height:60px}
 .drawerBox a{display:block;padding:11px 8px;border-bottom:1px solid #f0f0f0;text-decoration:none;color:#111;font-size:14px;font-weight:600;cursor:pointer}
 .small{font-size:12.5px;color:#666;line-height:1.6}
 .badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:700}
-.badge-green{background:#eef7f2;color:#0b6e4f}.badge-yellow{background:#fff3cd}
+.badge-green{background:#eef7f2;color:#0b6e4f}.badge-yellow{background:#fff3cd}.badge-blue{background:#e8f0fe;color:#1a73e8}
 .locked{background:#fff3cd;border:1px solid #f0c040;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:12px}
+.meetBox{background:#e8f0fe;border:1px solid #1a73e8;border-radius:12px;padding:12px;font-size:13px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -60,14 +62,30 @@ textarea{min-height:60px}
 <div class="wrap">
 <div class="sec active" id="sec-home">
 <div class="card"><h3>👋 Welcome</h3><p class="small" id="homeMsg">Your menu shows only what Office allowed you.</p></div>
+<div class="card"><h3>🎥 Google Meet - How to do Online Classes</h3><p class="small">1. Go to <b>meet.google.com</b> → New Meeting → Copy link<br>2. Paste link below when you Create Lesson<br>3. Student taps Join → Meet opens + Attendance = PRESENT<br><br>Later when you move to Physical Classes, leave Meet link EMPTY and choose Physical.</p><button class="btn btn-blue" onclick="window.open('https://meet.google.com','_blank')">📹 Open Google Meet ↗</button></div>
 <div class="card"><h3>⚡ Quick Actions</h3><div style="display:flex;gap:8px;flex-wrap:wrap" id="quickActions"></div></div>
 <div class="card"><h3>🎥 My Lessons Today</h3><div id="myLessonsPreview"></div></div>
 </div>
 
 <div class="sec" id="sec-lessons">
-<div class="card"><h3>🎥 Create Lesson</h3>
+<div class="card"><h3>🎥 Create Lesson - Online (Meet) OR Physical</h3>
 <input id="lessonTitle" placeholder="Lesson Title e.g. Intro to Computing">
 <select id="lessonProg"><option value="">All Programs</option></select>
+<select id="lessonMode" onchange="toggleMeetField()">
+<option value="Online - Google Meet">Online - Google Meet (First Plan)</option>
+<option value="Physical">Physical - In Classroom</option>
+<option value="Hybrid">Hybrid - Meet + Physical</option>
+</select>
+<div id="meetField" class="meetBox">
+<b>📹 Google Meet Link *</b><br>
+<span class="small">Paste Meet link here. Example: https://meet.google.com/abc-defg-hij</span>
+<input id="lessonMeet" placeholder="https://meet.google.com/xxx-xxxx-xxx">
+<button class="btn btn-blue" style="margin-top:6px" onclick="window.open('https://meet.google.com','_blank')">Create Meet Link ↗</button>
+</div>
+<div id="physicalField" style="display:none;background:#fff3cd;border:1px solid #f0c040;border-radius:12px;padding:12px;font-size:13px">
+<b>🏫 Physical Class</b><br><span class="small">No Meet link needed. Students will attend in classroom.</span>
+<input id="lessonRoom" placeholder="Room / Hall e.g. Room 2, Kampala Campus">
+</div>
 <input id="lessonDate" type="date"><input id="lessonTime" type="time">
 <button class="btn btn-green" style="margin-top:8px" onclick="createLesson()">Create Lesson</button>
 </div>
@@ -76,7 +94,7 @@ textarea{min-height:60px}
 
 <div class="sec" id="sec-attendance">
 <div class="card"><h3>✅ Take Class Attendance</h3>
-<p class="small">Select Program + Semester, tick Present / Absent / Late, Save. Office will see it.</p>
+<p class="small">Select Program + Semester, tick Present / Absent / Late, Save. Office will see it.<br>For Meet lessons, students who Join via Meet are auto-marked PRESENT.</p>
 <select id="attProg"><option value="">Select Program</option></select>
 <select id="attSem"><option>Semester 1</option><option>Semester 2</option><option>Semester 3</option><option>Semester 4</option></select>
 <button class="btn btn-dark" style="margin-top:8px" onclick="loadAttendanceList()">Load Students</button>
@@ -138,7 +156,13 @@ window.toggleDrawer=function(o){ document.getElementById('drawer').classList.tog
 window.showSec=function(id){ document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active')); document.getElementById('sec-'+id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
 window.logout=function(){ localStorage.removeItem('ee_staff'); location.href='login.html'; }
 
-// PERMISSIONS - Hide menu if not allowed - matches admin.html perms
+// GOOGLE MEET FIELD - Show / Hide based on Mode
+window.toggleMeetField=function(){
+  let mode=document.getElementById('lessonMode').value;
+  document.getElementById('meetField').style.display = (mode==='Physical') ? 'none' : 'block';
+  document.getElementById('physicalField').style.display = (mode==='Physical' || mode==='Hybrid') ? 'block' : 'none';
+}
+
 function applyPerms(){
   let p=me.perms||{};
   let isAdmin = me.role==='Admin';
@@ -155,7 +179,7 @@ function applyPerms(){
     if(me.role==='Accountant'){ ['menuLessons','menuAttend','menuMarks','menuHomework','menuExams'].forEach(id=>{let e=document.getElementById(id); if(e) e.style.display='none';}); }
     if(me.role==='Exam Officer'){ ['menuFinance','menuMarks','menuHomework'].forEach(id=>{let e=document.getElementById(id); if(e) e.style.display='none';}); }
     if(me.role==='Teacher'){ if(!p.marks){let e=document.getElementById('menuMarks'); if(e) e.style.display='none';} if(!p.finance){let e=document.getElementById('menuFinance'); if(e) e.style.display='none';} }
-    if(me.role==='Registrar'){ ['menuMarks','menuExams'].forEach(id=>{let e=document.getElementById(id); if(e) e.style.display='none';}); if(!p.finance){let e=document.getElementById('menuFinance'); if(e) e.style.display='none';} }
+    if(me.role==='Registrar'){ ['menuMarks','menuExams'].forEach(id=>{let e=document.getElementById(id); if(e) e.style.display='none';} if(!p.finance){let e=document.getElementById('menuFinance'); if(e) e.style.display='none';} }
   }
   let canMarks = isAdmin || !!p.marks;
   document.getElementById('marksLocked').style.display = canMarks? 'none':'block';
@@ -196,7 +220,6 @@ window.testThumbprint=async function(){
 window.disableThumbprint=function(){ localStorage.removeItem(thumbKey()); alert('Thumbprint removed.'); updateThumbStatus(); }
 function updateThumbStatus(){ let s=localStorage.getItem(thumbKey()); document.getElementById('thumbStatus').innerHTML = s? '<span class="badge badge-green">✅ Thumbprint ENABLED on this phone</span>' : '<span class="badge badge-yellow">Not Enabled</span> - Tap Enable.'; }
 
-// DATA - Live - Same collections as admin.html
 F.onSnapshot(F.collection(db,'students'), snap=>{ students=snap.docs.map(d=>({id:d.id, ...d.data()})); renderStudents(); });
 F.onSnapshot(F.collection(db,'programs'), snap=>{ programs=snap.docs.map(d=>({id:d.id, ...d.data()})); let opts=programs.map(p=>`<option value="${p.name}">${p.level} in ${p.name}</option>`).join(''); document.getElementById('lessonProg').innerHTML='<option value="">All Programs</option>'+opts; document.getElementById('attProg').innerHTML='<option value="">Select Program</option>'+opts; });
 F.onSnapshot(F.collection(db,'lessons'), snap=>{ lessons=snap.docs.map(d=>({id:d.id, ...d.data()})); renderLessons(); });
@@ -225,14 +248,26 @@ window.saveAttendance=async function(){
   alert('Attendance Saved ✅ Office can see it.');
 }
 function renderLessons(){
-  document.getElementById('lessonsList').innerHTML=lessons.map(l=>`<div class="card" style="margin-bottom:8px"><b>${l.title}</b> - ${l.status}<br><span class="small">${l.programName||'All'} • ${l.date} ${l.time||''} • Present: ${(l.attendanceDetail||[]).length}</span><br><div style="display:flex;gap:6px;margin-top:8px">${l.status!=='Live'?`<button class="btn btn-green" onclick="setLessonStatus('${l.id}','Live')">▶ Start</button>`:''}<button class="btn btn-dark" onclick="setLessonStatus('${l.id}','Ended')">■ End</button></div></div>`).join('')||'No lessons.';
-  document.getElementById('myLessonsPreview').innerHTML=lessons.slice(0,3).map(l=>`<div class="row"><span>${l.title}</span><b>${l.status}</b></div>`).join('')||'No lessons.';
+  document.getElementById('lessonsList').innerHTML=lessons.map(l=>{
+    let meet = l.meetLink || l.meet || '';
+    let mode = l.mode || (meet ? 'Online - Google Meet' : 'Physical');
+    return `<div class="card" style="margin-bottom:8px"><b>${l.title}</b> - ${l.status} <span class="badge ${mode.includes('Meet')?'badge-blue':'badge-green'}">${mode}</span><br><span class="small">${l.programName||'All'} • ${l.date} ${l.time||''} • Present: ${(l.attendanceDetail||[]).length} ${l.room?`• Room: ${l.room}`:''}</span><br>
+    ${meet? `<div style="margin-top:8px;background:#e8f0fe;padding:8px;border-radius:8px;font-size:12px">📹 Meet: <a href="${meet}" target="_blank" style="color:#1a73e8;font-weight:700">${meet}</a> <button class="btn btn-blue" style="padding:4px 10px;margin-left:6px" onclick="window.open('${meet}','_blank')">Join Meet ↗</button></div>`:''}
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${l.status!=='Live'?`<button class="btn btn-green" onclick="setLessonStatus('${l.id}','Live')">▶ Start</button>`:''}<button class="btn btn-dark" onclick="setLessonStatus('${l.id}','Ended')">■ End</button>${meet?`<button class="btn btn-blue" onclick="copyMeet('${l.id}')">Copy Meet Link</button>`:''}</div></div>`;
+  }).join('')||'No lessons.';
+  document.getElementById('myLessonsPreview').innerHTML=lessons.slice(0,3).map(l=>`<div class="row"><span>${l.title} ${l.meetLink? '📹 Meet':''}</span><b>${l.status}</b></div>`).join('')||'No lessons.';
 }
+window.copyMeet=async function(id){ let l=lessons.find(x=>x.id===id); let link=l.meetLink||l.meet; if(link){ try{ await navigator.clipboard.writeText(link); alert('Meet link copied! Send to WhatsApp group.'); }catch(e){ prompt('Copy Meet Link:', link); } } }
 window.createLesson=async function(){
   let title=document.getElementById('lessonTitle').value.trim(); if(!title) return alert('Enter title');
-  await F.addDoc(F.collection(db,'lessons'), {title, programName:document.getElementById('lessonProg').value, course:document.getElementById('lessonProg').value, teacher:me.name, teacherId:me.staffId, date:document.getElementById('lessonDate').value, time:document.getElementById('lessonTime').value, status:'Scheduled', attendanceDetail:[], createdAt:new Date().toISOString()});
-  logAudit('Create Lesson', `${me.name} created: ${title}`);
-  alert('Lesson Created ✅'); document.getElementById('lessonTitle').value='';
+  let mode=document.getElementById('lessonMode').value;
+  let meetLink=document.getElementById('lessonMeet').value.trim();
+  let room=document.getElementById('lessonRoom').value.trim();
+  if(mode!=='Physical' && !meetLink){ if(!confirm('No Meet link pasted. Continue without Meet link? (Physical only)')) return; }
+  await F.addDoc(F.collection(db,'lessons'), {title, programName:document.getElementById('lessonProg').value, course:document.getElementById('lessonProg').value, teacher:me.name, teacherId:me.staffId, date:document.getElementById('lessonDate').value, time:document.getElementById('lessonTime').value, status:'Scheduled', mode, meetLink, meet:meetLink, room, attendanceDetail:[], createdAt:new Date().toISOString()});
+  logAudit('Create Lesson', `${me.name} created: ${title} - ${mode} ${meetLink? meetLink:''}`);
+  alert('Lesson Created ✅ '+(meetLink?'Meet link saved - Students will see Join Meet button.':''));
+  document.getElementById('lessonTitle').value=''; document.getElementById('lessonMeet').value='';
 }
 window.setLessonStatus=async function(id, status){
   await F.updateDoc(F.doc(db,'lessons',id), {status, startedAt: status==='Live'? new Date().toISOString():null});
@@ -275,7 +310,7 @@ document.getElementById('markStudent').addEventListener('change', function(){
     let code=prompt('Enter Unit Code e.g. ICT 101'); if(code) document.getElementById('markUnit').innerHTML=`<option value="${code}">${code}</option>`;
   }
 });
-applyPerms(); updateThumbStatus();
+applyPerms(); updateThumbStatus(); toggleMeetField();
 </script>
 </body>
 </html>
