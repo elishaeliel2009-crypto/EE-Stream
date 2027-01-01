@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - EE Venduc</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#f7f8fa;color:#1a1a1a}
+  a{text-decoration:none;color:inherit}
+  header{background:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;box-shadow:0 1px 6px rgba(0,0,0,.06);position:sticky;top:0}
+  .logo{font-weight:800;font-size:19px}.logo span{color:#0b6e4f}
+  .btn-small{padding:7px 14px;border:1px solid #ddd;border-radius:999px;font-size:13px;background:#fff;font-weight:600}
+  .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f;width:100%;padding:12px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;border:1px solid #0b6e4f}
+  .wrap{padding:20px 16px;max-width:460px;margin:0 auto}
+  .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:18px}
+  h1{font-size:22px} p.small{font-size:13.5px;color:#555;line-height:1.6;margin:8px 0 14px}
+  /* TABS - small, not big */
+  .tabs{display:flex;gap:6px;background:#f1f2f4;padding:4px;border-radius:999px;margin:12px 0 16px}
+  .tabs button{flex:1;padding:8px;border:0;border-radius:999px;font-size:13px;font-weight:700;background:transparent;cursor:pointer}
+  .tabs button.active{background:#111;color:#fff}
+  label{font-size:13px;font-weight:700;display:block;margin:12px 0 6px}
+  input{width:100%;padding:11px 12px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none}
+  input:focus{border-color:#0b6e4f}
+  .hint{font-size:12px;color:#777;margin-top:5px;line-height:1.5}
+  .error{background:#ffecec;color:#c00;padding:10px;border-radius:10px;font-size:13px;display:none;margin-top:12px}
+  .info{background:#eef7f2;padding:10px;border-radius:10px;font-size:12.5px;color:#333;line-height:1.6;margin-top:12px}
+  .eye{position:relative}.eye button{position:absolute;right:10px;top:10px;border:0;background:none;font-size:12px;color:#0b6e4f;font-weight:700;cursor:pointer}
+  footer{padding:18px;text-align:center;font-size:12px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">EE <span>Venduc</span></a>
+  <a class="btn-small" href="register.html">Register</a>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h1>Welcome back</h1>
+    <p class="small">Choose your login type. All logins use the same professional page.</p>
+
+    <div class="tabs">
+      <button id="tabStudent" class="active" onclick="setType('student')">Student</button>
+      <button id="tabStaff" onclick="setType('staff')">Staff</button>
+      <button id="tabOffice" onclick="setType('office')">Office</button>
+    </div>
+
+    <label id="idLabel">Registration Number</label>
+    <input id="userId" placeholder="e.g. 2027/INT/001" />
+
+    <label>Password</label>
+    <div class="eye">
+      <input id="password" type="password" placeholder="Your password" />
+      <button type="button" onclick="togglePass()">Show</button>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+
+    <button class="btn-green" style="margin-top:16px" onclick="doLogin()">Login</button>
+
+    <div class="info" id="infoBox">
+      <b>Student:</b> Use Reg No + Password you set on registration. Example: 2027/INT/001<br>
+      Office must approve you first. If you see "Pending", contact Office.
+    </div>
+
+    <p class="small" style="text-align:center;margin-top:14px">New student? <a href="register.html" style="color:#0b6e4f;font-weight:700">Register here</a> • Forgot password? <a href="contact.html" style="color:#0b6e4f;font-weight:700">Contact Office</a></p>
+  </div>
+</div>
+
+<footer>© 2027 EE Venduc • Certificate courses only for now</footer>
+
+<script>
+let loginType='student';
+function setType(t){
+  loginType=t;
+  document.getElementById('tabStudent').className = t==='student'?'active':'';
+  document.getElementById('tabStaff').className = t==='staff'?'active':'';
+  document.getElementById('tabOffice').className = t==='office'?'active':'';
+  if(t==='student'){
+    document.getElementById('idLabel').textContent='Registration Number';
+    document.getElementById('userId').placeholder='e.g. 2027/INT/001';
+    document.getElementById('infoBox').innerHTML='<b>Student:</b> Use Reg No + Password you set on registration. Example: 2027/INT/001<br>Office must approve you first. If you see "Pending", contact Office.';
+  }
+  if(t==='staff'){
+    document.getElementById('idLabel').textContent='Staff ID';
+    document.getElementById('userId').placeholder='e.g. STF001';
+    document.getElementById('infoBox').innerHTML='<b>Staff:</b> Use Staff ID + Password given by Office. You can change password later, Office will still see your current password.';
+  }
+  if(t==='office'){
+    document.getElementById('idLabel').textContent='Office Username';
+    document.getElementById('userId').placeholder='e.g. admin';
+    document.getElementById('infoBox').innerHTML='<b>Office:</b> Only you have full access. Default for now: Username <b>admin</b> / Password <b>admin123</b> — you can change it in Office.';
+  }
+  document.getElementById('errorBox').style.display='none';
+}
+function togglePass(){
+  let p=document.getElementById('password');
+  p.type = p.type==='password' ? 'text' : 'password';
+}
+function showError(msg){
+  let e=document.getElementById('errorBox');
+  e.textContent=msg; e.style.display='block';
+}
+function doLogin(){
+  let id=document.getElementById('userId').value.trim();
+  let pass=document.getElementById('password').value;
+  if(!id || !pass){showError('Please fill ID and Password.');return;}
+
+  if(loginType==='student'){
+    let students=JSON.parse(localStorage.getItem('ee_students')||'[]');
+    let s=students.find(x=>x.regNo===id && x.password===pass);
+    if(!s){showError('Wrong Reg No or Password. Or you have not registered yet.');return;}
+    if(s.status!=='Approved'){showError('Your account is still Pending Approval. Please wait for Office to approve you.');return;}
+    localStorage.setItem('ee_current_student', JSON.stringify(s));
+    window.location.href='student.html';
+  }
+  if(loginType==='staff'){
+    let staff=JSON.parse(localStorage.getItem('ee_staff')||'[]');
+    let st=staff.find(x=>x.staffId===id && x.password===pass);
+    if(!st){showError('Wrong Staff ID or Password. Contact Office.');return;}
+    localStorage.setItem('ee_current_staff', JSON.stringify(st));
+    window.location.href='staff.html';
+  }
+  if(loginType==='office'){
+    // Default office login, you can change in office.html later
+    let officePass = localStorage.getItem('ee_office_pass') || 'admin123';
+    let officeUser = localStorage.getItem('ee_office_user') || 'admin';
+    if(id===officeUser && pass===officePass){
+      localStorage.setItem('ee_office_logged','yes');
+      window.location.href='office.html';
+    } else {
+      showError('Wrong Office Username or Password.');
+    }
+  }
+}
+</script>
+</body>
+</html>
