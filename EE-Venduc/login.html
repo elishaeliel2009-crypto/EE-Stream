@@ -79,7 +79,7 @@ function doLogin(){
     if(pass!==saved) return alert('Wrong Office Password. Authorized Personel only');
     sessionStorage.setItem('ee_office_ok','yes');
     localStorage.setItem('ee_current_office',JSON.stringify({name:'Office',role:'Office'}));
-    window.location.href='office.html';
+    window.location.href='admin.html';
   }
 }
 </script>
