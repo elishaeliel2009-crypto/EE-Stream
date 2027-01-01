@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Page - EE Venduc</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#f7f8fa;color:#1a1a1a}
+  a{text-decoration:none;color:inherit}
+  header{background:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;box-shadow:0 1px 6px rgba(0,0,0,.06);position:sticky;top:0;z-index:20}
+  .logo{font-weight:800;font-size:18px}.logo span{color:#0b6e4f}
+  .menu-btn{font-size:22px;background:none;border:0;cursor:pointer;padding:4px 8px}
+  .btn-small{padding:7px 14px;border:1px solid #ddd;border-radius:999px;font-size:13px;background:#fff;font-weight:600;cursor:pointer}
+  .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
+  .btn-dark{background:#111;color:#fff;border-color:#111}
+  .wrap{padding:16px;max-width:520px;margin:0 auto}
+  .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:16px;margin-bottom:12px}
+  h2{font-size:16px;margin-bottom:8px}
+  p.small{font-size:13.5px;color:#555;line-height:1.6}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:30}
+  .drawer{position:fixed;top:0;right:0;width:280px;max-width:85%;height:100%;background:#fff;z-index:40;transform:translateX(100%);transition:.25s;padding:16px;overflow-y:auto}
+  .drawer.open{transform:translateX(0)}
+  .overlay.show{display:block}
+  .menu-item{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;border-bottom:1px solid #f0f0f0;font-size:14px;font-weight:600;cursor:pointer}
+  .section{display:none}.section.active{display:block}
+  .row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:13.5px;align-items:center}
+  .row:last-child{border:0}
+  input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
+  textarea{min-height:70px}
+  .profile{display:flex;gap:12px;align-items:center}
+  .avatar{width:52px;height:52px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex-shrink:0}
+  .tag{font-size:11px;background:#eef7f2;color:#0b6e4f;padding:3px 8px;border-radius:999px;font-weight:700}
+  .tag-gray{background:#f1f2f4;color:#555}
+  .notif{background:#fffbe6;border:1px solid #ffe58a;border-radius:10px;padding:10px;font-size:13px;line-height:1.6;margin-bottom:10px}
+  .student-card{border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">EE <span>Venduc</span></a>
+  <div style="display:flex;gap:6px;align-items:center">
+    <span style="font-size:12px;color:#555" id="topName"></span>
+    <button class="menu-btn" onclick="openMenu()">☰</button>
+  </div>
+</header>
+
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+<div class="drawer" id="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b>Staff Menu</b><button onclick="closeMenu()" style="border:0;background:none;font-size:20px;cursor:pointer">×</button>
+  </div>
+  <p class="small" style="margin:6px 0 10px" id="menuName"></p>
+  <div class="menu-item" onclick="showSection('home')">🏠 Home <span>›</span></div>
+  <div class="menu-item" onclick="showSection('students')">👥 My Students <span>›</span></div>
+  <div class="menu-item" onclick="showSection('timetable')">🗓️ My Timetable <span>›</span></div>
+  <div class="menu-item" onclick="showSection('homework')">📚 Homework <span>›</span></div>
+  <div class="menu-item" onclick="showSection('marks')">🏆 Marks & Units <span>›</span></div>
+  <div class="menu-item" onclick="showSection('attendance')">✅ Attendance <span>›</span></div>
+  <div class="menu-item" onclick="showSection('password')">🔒 Change Password <span>›</span></div>
+  <div class="menu-item" onclick="logout()" style="color:#c00">🚪 Logout <span>›</span></div>
+  <p class="small" style="margin-top:14px;text-align:center">Staff cannot see money, fees, or approve students.<br>Only Office can do that.</p>
+</div>
+
+<div class="wrap">
+
+  <!-- HOME -->
+  <div class="section active" id="sec-home">
+    <div class="card">
+      <div class="profile">
+        <div class="avatar" id="avatar">S</div>
+        <div>
+          <h2 id="staffName" style="margin:0">Staff</h2>
+          <p class="small" style="margin:0" id="staffRole">Teacher</p>
+          <span class="tag">● Staff</span>
+        </div>
+      </div>
+      <div class="row"><span>Course Teaching</span><b id="staffCourse">-</b></div>
+      <div class="row"><span>My Students</span><b id="countStudents">0</b></div>
+      <div class="row"><span>Next Class</span><b id="nextClass">-</b></div>
+    </div>
+
+    <div class="card">
+      <h2>Today's Class</h2>
+      <p class="small" id="todayClass">Loading...</p>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn-small btn-green" onclick="joinMeet()">Join Google Meet</button>
+        <button class="btn-small" onclick="showSection('attendance')">Mark Attendance</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Quick Actions</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <button class="btn-small" onclick="showSection('homework')">Give Homework</button>
+        <button class="btn-small" onclick="showSection('marks')">Give Marks</button>
+        <button class="btn-small" onclick="showSection('students')">View Students</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENTS -->
+  <div class="section" id="sec-students">
+    <div class="card"><h2>My Students</h2><p class="small">Only students in YOUR course. You cannot see fees or passwords.</p><div id="studentsList" style="margin-top:10px"></div></div>
+  </div>
+
+  <!-- TIMETABLE -->
+  <div class="section" id="sec-timetable">
+    <div class="card"><h2>My Timetable</h2><div id="timetableList"></div></div>
+  </div>
+
+  <!-- HOMEWORK -->
+  <div class="section" id="sec-homework">
+    <div class="card">
+      <h2>Give Homework</h2>
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:8px">Homework Title</label><input id="hwTitle" placeholder="e.g. Make a 1-page website" />
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Due Date / Day</label><input id="hwDue" placeholder="e.g. Friday" />
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Instructions (optional)</label><textarea id="hwDesc" placeholder="Write instructions..."></textarea>
+      <button class="btn-small btn-green" style="margin-top:12px" onclick="addHomework()">Add Homework</button>
+      <h2 style="margin-top:18px">Homework You Gave</h2><div id="homeworkList"></div>
+    </div>
+  </div>
+
+  <!-- MARKS & UNITS -->
+  <div class="section" id="sec-marks">
+    <div class="card">
+      <h2>Marks & Units</h2>
+      <p class="small">Give marks for homework. Mark unit as Passed / Failed. When ALL units are Passed, Office can Graduate the student.</p>
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Select Student</label><select id="markStudent"></select>
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Homework / Unit Name</label><input id="markTitle" placeholder="e.g. Make a 1-page website OR Unit 1 - Internet Basics" />
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Marks % (0-100)</label><input id="markScore" type="number" min="0" max="100" placeholder="e.g. 85" />
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Unit Result</label>
+      <select id="markUnit">
+        <option value="Passed">Passed ✅</option>
+        <option value="Failed">Failed ❌</option>
+        <option value="Pending">Pending - Still Learning</option>
+      </select>
+      <button class="btn-small btn-green" style="margin-top:12px" onclick="saveMark()">Save Mark</button>
+      <div id="marksList" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- ATTENDANCE -->
+  <div class="section" id="sec-attendance">
+    <div class="card">
+      <h2>Attendance</h2>
+      <p class="small">Tick who came to class today.</p>
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">Date</label><input id="attDate" type="date" />
+      <div id="attendanceList" style="margin-top:12px"></div>
+      <button class="btn-small btn-green" style="margin-top:12px" onclick="saveAttendance()">Save Attendance</button>
+      <div id="savedAttendance" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- PASSWORD -->
+  <div class="section" id="sec-password">
+    <div class="card">
+      <h2>Change Password</h2>
+      <label style="font-size:13px;font-weight:700;display:block;margin-top:10px">New Password</label><input id="newPass" type="password" placeholder="New password" />
+      <button class="btn-small btn-green" style="margin-top:12px" onclick="changePass()">Change Password</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let staff = JSON.parse(localStorage.getItem('ee_current_staff')||'null');
+// Also allow staff stored as student-type login fallback
+if(!staff){
+  // For testing: if no staff login, create a demo staff so page doesn't crash
+  // In real use, login.html will set ee_current_staff
+  window.location.href='login.html';
+}
+let settings = JSON.parse(localStorage.getItem('ee_settings')||'{"meetLink":"https://meet.google.com/"}');
+let timetable = JSON.parse(localStorage.getItem('ee_timetable')||'[]');
+let homeworks = JSON.parse(localStorage.getItem('ee_homework')||'[]');
+let allStudents = JSON.parse(localStorage.getItem('ee_students')||'[]');
+
+function openMenu(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show');}
+function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+function showSection(name){
+  closeMenu();
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  window.scrollTo(0,0);
+  renderAll();
+}
+function joinMeet(){let link=timetable[0]?.meet||settings.meetLink||'https://meet.google.com/';window.open(link,'_blank');}
+function logout(){localStorage.removeItem('ee_current_staff');window.location.href='login.html';}
+
+function myStudents(){
+  // Staff sees only students in their course. If staff has no course set, show all approved students.
+  if(!staff.courseCode) return allStudents.filter(s=>s.status==='Approved');
+  return allStudents.filter(s=>s.courseCode===staff.courseCode && s.status==='Approved');
+}
+
+function renderAll(){
+  allStudents = JSON.parse(localStorage.getItem('ee_students')||'[]');
+  timetable = JSON.parse(localStorage.getItem('ee_timetable')||'[]');
+  homeworks = JSON.parse(localStorage.getItem('ee_homework')||'[]');
+
+  document.getElementById('staffName').textContent = staff.name;
+  document.getElementById('topName').textContent = staff.name;
+  document.getElementById('menuName').textContent = staff.name+' • '+ (staff.email||'Staff');
+  document.getElementById('avatar').textContent = staff.name.charAt(0).toUpperCase();
+  document.getElementById('staffRole').textContent = staff.role || 'Teacher';
+  document.getElementById('staffCourse').textContent = staff.courseName || staff.courseCode || 'All Courses';
+  document.getElementById('countStudents').textContent = myStudents().length;
+
+  let myTimetable = timetable.filter(t=> !staff.courseCode || t.course===staff.courseCode || !t.course);
+  document.getElementById('nextClass').textContent = myTimetable.length ? myTimetable[0].day+' - '+myTimetable[0].subject : 'No class yet';
+  document.getElementById('todayClass').innerHTML = myTimetable.length ? `<b>${myTimetable[0].day} - ${myTimetable[0].subject}</b><br>${myTimetable[0].time} • Google Meet` : 'No class scheduled yet. Ask Office to add timetable.';
+  document.getElementById('timetableList').innerHTML = myTimetable.map(t=>`<div class="row"><div><b>${t.day}</b><br><span style="color:#555">${t.subject} • ${t.time}</span></div><button class="btn-small btn-green" onclick="window.open('${t.meet}','_blank')">Join</button></div>`).join('') || 'No timetable yet.';
+
+  // Students list - NO fees, NO password
+  document.getElementById('studentsList').innerHTML = myStudents().map(s=>{
+    let marks = JSON.parse(localStorage.getItem('ee_marks')||'{}')[s.regNo]||{};
+    let units = JSON.parse(localStorage.getItem('ee_units')||'{}')[s.regNo]||{};
+    let passedCount = Object.values(units).filter(v=>v==='Passed').length;
+    return `<div class="student-card"><b>${s.name}</b> • ${s.regNo}<br><span style="font-size:12px;color:#555">${s.courseName} • ${s.semester||'Semester 1'} • ${s.status}</span><br><span style="font-size:12px">Units Passed: ${passedCount} • Homework Marks: ${Object.keys(marks).length}</span><br><div style="display:flex;gap:6px;margin-top:8px"><button class="btn-small" onclick="quickMark('${s.regNo}')">Give Mark</button><button class="btn-small" onclick="showSection('attendance')">Attendance</button></div></div>`;
+  }).join('') || 'No students in your course yet. Office will approve students and they will appear here.';
+
+  // Homework list
+  document.getElementById('homeworkList').innerHTML = homeworks.filter(h=>!staff.courseCode || h.course===staff.courseCode || !h.course).map((h,i)=>`<div class="row"><div><b>${h.title}</b><br><span style="color:#555">Due: ${h.due} • ${h.course||''}</span></div><button class="btn-small" onclick="deleteHomework(${i})" style="color:#c00">Delete</button></div>`).join('') || 'No homework yet.';
+
+  // Mark student dropdown
+  document.getElementById('markStudent').innerHTML = myStudents().map(s=>`<option value="${s.regNo}">${s.name} - ${s.regNo}</option>`).join('') || '<option value="">No students</option>';
+
+  // Marks list
+  let allMarks = JSON.parse(localStorage.getItem('ee_marks')||'{}');
+  let allUnits = JSON.parse(localStorage.getItem('ee_units')||'{}');
+  let marksHtml = '';
+  myStudents().forEach(s=>{
+    let m = allMarks[s.regNo]||{};
+    let u = allUnits[s.regNo]||{};
+    if(Object.keys(m).length || Object.keys(u).length){
+      marksHtml += `<div class="notif"><b>${s.name} - ${s.regNo}</b><br>Marks: ${Object.entries(m).map(([k,v])=>k+': '+v+'%').join(' | ')||'None'}<br>Units: ${Object.entries(u).map(([k,v])=>k+': '+v).join(' | ')||'None'}</div>`;
+    }
+  });
+  document.getElementById('marksList').innerHTML = marksHtml || '<p class="small">No marks yet.</p>';
+
+  // Attendance list
+  document.getElementById('attDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('attendanceList').innerHTML = myStudents().map(s=>`
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:0;padding:8px 0;border-bottom:1px solid #f0f0f0">
+      <input type="checkbox" id="att-${s.regNo}" checked style="width:18px;height:18px;margin:0" /> ${s.name} - ${s.regNo}
+    </label>`).join('') || 'No students.';
+
+  let savedAtt = JSON.parse(localStorage.getItem('ee_attendance')||'{}');
+  let attHtml = Object.entries(savedAtt).slice(-5).map(([date,list])=>`<div class="row"><span>${date}</span><b>${list.length} present</b></div>`).join('');
+  document.getElementById('savedAttendance').innerHTML = attHtml ? '<h2 style="font-size:14px">Recent Attendance</h2>'+attHtml : '';
+}
+
+function quickMark(regNo){
+  document.getElementById('markStudent').value = regNo;
+  showSection('marks');
+}
+function addHomework(){
+  let title=document.getElementById('hwTitle').value.trim();
+  let due=document.getElementById('hwDue').value.trim();
+  let desc=document.getElementById('hwDesc').value.trim();
+  if(!title||!due){alert('Fill title and due');return;}
+  let all=JSON.parse(localStorage.getItem('ee_homework')||'[]');
+  all.push({title:title, due:due, desc:desc, course: staff.courseCode || 'INT', by: staff.name});
+  localStorage.setItem('ee_homework', JSON.stringify(all));
+  document.getElementById('hwTitle').value=''; document.getElementById('hwDue').value=''; document.getElementById('hwDesc').value='';
+  alert('Homework added. Students will see it.');
+  renderAll();
+}
+function deleteHomework(idx){
+  if(!confirm('Delete this homework?')) return;
+  let all=JSON.parse(localStorage.getItem('ee_homework')||'[]');
+  all.splice(idx,1);
+  localStorage.setItem('ee_homework', JSON.stringify(all));
+  renderAll();
+}
+function saveMark(){
+  let reg=document.getElementById('markStudent').value;
+  let title=document.getElementById('markTitle').value.trim();
+  let score=document.getElementById('markScore').value;
+  let unit=document.getElementById('markUnit').value;
+  if(!reg||!title){alert('Select student and fill title');return;}
+  let marks=JSON.parse(localStorage.getItem('ee_marks')||'{}');
+  if(!marks[reg]) marks[reg]={};
+  if(score!=='') marks[reg][title]=Number(score);
+  localStorage.setItem('ee_marks', JSON.stringify(marks));
+  let units=JSON.parse(localStorage.getItem('ee_units')||'{}');
+  if(!units[reg]) units[reg]={};
+  units[reg][title]=unit;
+  localStorage.setItem('ee_units', JSON.stringify(units));
+  document.getElementById('markTitle').value=''; document.getElementById('markScore').value='';
+  alert('Mark saved. Student will see it in Results. Office can now Graduate if all units Passed.');
+  renderAll();
+}
+function saveAttendance(){
+  let date=document.getElementById('attDate').value;
+  if(!date){alert('Pick date');return;}
+  let present=[];
+  myStudents().forEach(s=>{
+    if(document.getElementById('att-'+s.regNo)?.checked) present.push(s.regNo);
+  });
+  let all=JSON.parse(localStorage.getItem('ee_attendance')||'{}');
+  all[date]=present;
+  localStorage.setItem('ee_attendance', JSON.stringify(all));
+  alert('Attendance saved: '+present.length+' present on '+date);
+  renderAll();
+}
+function changePass(){
+  let np=document.getElementById('newPass').value;
+  if(!np||np.length<4){alert('Password must be at least 4 characters');return;}
+  let staffs=JSON.parse(localStorage.getItem('ee_staff')||'[]');
+  let idx=staffs.findIndex(s=>s.email===staff.email);
+  if(idx>-1){staffs[idx].password=np; localStorage.setItem('ee_staff', JSON.stringify(staffs));}
+  staff.password=np; localStorage.setItem('ee_current_staff', JSON.stringify(staff));
+  alert('Password changed.');
+}
+renderAll();
+</script>
+</body>
+</html>
