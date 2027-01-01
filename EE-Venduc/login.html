@@ -86,12 +86,12 @@ function setType(t){
   if(t==='staff'){
     document.getElementById('idLabel').textContent='Staff ID';
     document.getElementById('userId').placeholder='e.g. STF001';
-    document.getElementById('infoBox').innerHTML='<b>Staff:</b> Use Staff ID + Password given by Office. You can change password later, Office will still see your current password.';
+    document.getElementById('infoBox').innerHTML='<b>Staff:</b> Use Staff ID + Password given by Office. Only for Authorized and registered Staff.';
   }
   if(t==='office'){
     document.getElementById('idLabel').textContent='Office Username';
     document.getElementById('userId').placeholder='e.g. admin';
-    document.getElementById('infoBox').innerHTML='<b>Office:</b> Only you have full access. Default for now: Username <b>admin</b> / Password <b>admin123</b> — you can change it in Office.';
+    document.getElementById('infoBox').innerHTML='<b>Office:</b> Only you have full access. Default for now: Username <b>admin</b> / Password <b>.</b> — Authorization needed';
   }
   document.getElementById('errorBox').style.display='none';
 }
