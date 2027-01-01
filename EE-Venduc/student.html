@@ -26,7 +26,6 @@ header{background:#111;color:#fff;display:flex;justify-content:space-between;ali
 .btn{padding:9px 14px;border:1px solid #ddd;border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
 .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
 .btn-dark{background:#111;color:#fff;border-color:#111}
-.btn-gold{background:#b7791f;color:#fff;border-color:#b7791f}
 input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
 textarea{min-height:60px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -67,6 +66,7 @@ textarea{min-height:60px}
 <a onclick="showSec('docs');toggleDrawer(false)">📄 Documents</a>
 <a onclick="showSec('inquiries');toggleDrawer(false)">💬 Inquiries to Office</a>
 <a onclick="showSec('profile');toggleDrawer(false)">👤 My Profile</a>
+<a onclick="showSec('thumb');toggleDrawer(false)">👆 Thumbprint Login</a>
 <a onclick="downloadMyResultsPDF()" style="color:#0b6e4f">⬇ Download My Results PDF</a>
 <a onclick="logout()" style="color:#c00">🚪 Logout</a>
 </div>
@@ -137,6 +137,11 @@ textarea{min-height:60px}
 <div class="card"><h3>👤 My Profile</h3><div id="profileDetail"></div><button class="btn btn-red" onclick="logout()" style="margin-top:10px">Logout</button></div>
 </div>
 
+<!-- THUMBPRINT -->
+<div class="sec" id="sec-thumb">
+<div class="card"><h3>👆 Thumbprint / Fingerprint Login - Optional</h3><p class="small">Enable this to login next time with fingerprint, without typing Reg No + Password.<br><br><b>How it works:</b> Fingerprint saved on THIS phone only, not on server. Safe.<br>Works with Fingerprint / Face ID on Android + iPhone.<br>If you change phone, login with password once and enable again.</p><div id="thumbStatus" style="margin:12px 0"></div><button class="btn btn-green" onclick="enableThumbprint()">👆 Enable Thumbprint Login</button><button class="btn" onclick="testThumbprint()">Test Thumbprint Now</button><button class="btn" onclick="disableThumbprint()">Remove Thumbprint</button></div>
+</div>
+
 </div>
 
 <script type="module">
@@ -144,23 +149,22 @@ import './firebase.js';
 const F = window.fs; const db = window.db;
 let me = JSON.parse(localStorage.getItem('ee_current_student')||'null');
 if(!me){ location.href='login.html'; }
-let myPayments=[], myLessons=[], myHomework=[], myExams=[], myInquiries=[], myDocs=[], settings={instName:'EE VENDUC INSTITUTE', address:'Kampala, Uganda', phone:'', director:''}, switches={finance:true, docs:true, exams:true, lessons:true};
+let myPayments=[], myLessons=[], myHomework=[], myExams=[], myInquiries=[];
+let settings={instName:'EE VENDUC INSTITUTE', address:'Kampala, Uganda', phone:'', director:''}, switches={finance:true, docs:true, exams:true, lessons:true};
 
-// Load Settings + Switches
 F.onSnapshot(F.doc(db,'settings','general'), snap=>{ if(snap.exists()){ let d=snap.data(); settings={...settings, ...d.institution}; switches={...switches, ...d.switches}; applySwitches(); }});
 function applySwitches(){
-  // Hide sections if Office turned OFF
-  if(!switches.finance) document.querySelectorAll('a').forEach(a=>{ if(a.textContent.includes('Finance')) a.style.display='none'; });
-  if(!switches.exams) document.querySelectorAll('a').forEach(a=>{ if(a.textContent.includes('Exams')) a.style.display='none'; });
-  if(!switches.lessons) document.querySelectorAll('a').forEach(a=>{ if(a.textContent.includes('Lessons')) a.style.display='none'; });
-  if(!switches.docs) document.querySelectorAll('a').forEach(a=>{ if(a.textContent.includes('Documents')) a.style.display='none'; });
+  if(!switches.finance) document.querySelectorAll('.drawerBox a').forEach(a=>{ if(a.textContent.includes('Finance')) a.style.display='none'; });
+  if(!switches.exams) document.querySelectorAll('.drawerBox a').forEach(a=>{ if(a.textContent.includes('Exams')) a.style.display='none'; });
+  if(!switches.lessons) document.querySelectorAll('.drawerBox a').forEach(a=>{ if(a.textContent.includes('Lessons')) a.style.display='none'; });
+  if(!switches.docs) document.querySelectorAll('.drawerBox a').forEach(a=>{ if(a.textContent.includes('Documents')) a.style.display='none'; });
 }
 
 window.toggleDrawer=function(open){ document.getElementById('drawer').classList.toggle('open', open); }
 window.showSec=function(id){ document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active')); document.getElementById('sec-'+id).classList.add('active'); window.scrollTo({top:0, behavior:'smooth'}); }
 window.logout=function(){ localStorage.removeItem('ee_current_student'); location.href='login.html'; }
 
-// LIVE student data - so if Office changes your program / marks / status, you see it instantly
+// LIVE - if Office changes program / marks / status, student sees instantly
 F.onSnapshot(F.doc(db,'students', me.id), snap=>{
   if(!snap.exists()){ alert('Your account was removed by Office.'); logout(); return; }
   me = {...snap.data(), id:snap.id};
@@ -168,7 +172,7 @@ F.onSnapshot(F.doc(db,'students', me.id), snap=>{
   renderProfile();
 });
 F.onSnapshot(F.collection(db,'payments'), snap=>{ myPayments=snap.docs.map(d=>({id:d.id, ...d.data()})).filter(p=>p.regNo===me.regNo); renderFinance(); });
-F.onSnapshot(F.collection(db,'lessons'), snap=>{ myLessons=snap.docs.map(d=>({id:d.id, ...d.data()})).filter(l=> !l.programName || l.programName===me.programName || l.course===me.courseName || !l.course); renderLessons(); });
+F.onSnapshot(F.collection(db,'lessons'), snap=>{ myLessons=snap.docs.map(d=>({id:d.id, ...d.data()})).filter(l=> !l.programName || !l.programName || l.programName===me.programName || l.course===me.courseName); renderLessons(); });
 F.onSnapshot(F.collection(db,'homework'), snap=>{ myHomework=snap.docs.map(d=>({id:d.id, ...d.data()})); renderHomework(); });
 F.onSnapshot(F.collection(db,'exams'), snap=>{ myExams=snap.docs.map(d=>({id:d.id, ...d.data()})); renderExams(); });
 F.onSnapshot(F.collection(db,'inquiries'), snap=>{ myInquiries=snap.docs.map(d=>({id:d.id, ...d.data()})).filter(q=>q.regNo===me.regNo); renderInquiries(); });
@@ -192,15 +196,12 @@ function renderProfile(){
 }
 function renderResults(){
   let units=me.units||{};
-  let html=Object.entries(units).map(([code,u])=>`<div class="row"><span><b>${code}</b> - ${u.name} (Sem ${u.semester||''})</span><b>${u.marks??'-'} / ${u.grade||'-'} / ${u.status||''}</b></div>`).join('')||'No units yet. Office will assign units from your Program.';
-  document.getElementById('resultsList').innerHTML=html;
+  document.getElementById('resultsList').innerHTML=Object.entries(units).map(([code,u])=>`<div class="row"><span><b>${code}</b> - ${u.name} (Sem ${u.semester||''})</span><b>${u.marks??'-'} / ${u.grade||'-'} / ${u.status||''}</b></div>`).join('')||'No units yet. Office will assign units from your Program.';
   document.getElementById('statUnits').textContent=Object.keys(units).length;
 }
 function renderFinance(){
   let paid=myPayments.filter(p=>p.status!=='Reversed').reduce((a,p)=>a+(Number(p.amount)||0),0);
-  let total=Number(me.totalFees||0);
-  let bal=total-paid;
-  let pct= total? Math.round(paid/total*100):0;
+  let total=Number(me.totalFees||0); let bal=total-paid; let pct= total? Math.round(paid/total*100):0;
   document.getElementById('statBalance').textContent='UGX '+bal.toLocaleString();
   document.getElementById('statPaidPct').textContent=pct+'%';
   document.getElementById('paidBar').style.width=pct+'%';
@@ -213,7 +214,6 @@ function renderLessons(){
     return `<div class="card" style="margin-bottom:8px"><b>${l.title||''}</b> - ${l.status||''}<br><span class="small">Teacher: ${l.teacher||''} • ${l.date||''} ${l.time||''}</span><br>${l.status==='Live'? `<button class="btn btn-green" style="margin-top:8px" onclick="joinLesson('${l.id}')">Join Lesson →</button>`: joined? `<span class="badge badge-green">✅ You Joined</span>`: `<span class="small">Not Live / Ended</span>`}</div>`;
   }).join('')||'No lessons yet for your program.';
   document.getElementById('todayLessons').innerHTML=myLessons.slice(0,3).map(l=>`<div class="row"><span>${l.title} - ${l.status}</span>${l.status==='Live'?`<button class="btn btn-green" onclick="joinLesson('${l.id}')">Join</button>`:''}</div>`).join('')||'No lessons today.';
-  // Attendance % from lessons
   let total=myLessons.length, joined=myLessons.filter(l=>(l.attendanceDetail||[]).some(a=>a.regNo===me.regNo)).length;
   document.getElementById('statAttend').textContent= total? Math.round(joined/total*100)+'% ('+joined+'/'+total+')':'-';
 }
@@ -243,6 +243,31 @@ window.sendInquiry=async function(){
 }
 window.uploadDoc=function(){ alert('Document upload will be enabled when Office turns ON Documents switch. For now send document on WhatsApp to Office.'); }
 
+// THUMBPRINT - STUDENT - Key must match login.html: ee_thumb_student_
+function thumbKey(){ return 'ee_thumb_student_'+me.regNo.replaceAll('/','-'); }
+window.enableThumbprint=async function(){
+  if(!window.PublicKeyCredential){ alert('Your phone does not support Thumbprint. Use password login.'); return; }
+  try{
+    let challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+    let cred = await navigator.credentials.create({publicKey:{challenge, rp:{name:'EE Venduc', id:location.hostname}, user:{id:new TextEncoder().encode(me.regNo), name:me.regNo, displayName:me.name}, pubKeyCredParams:[{type:'public-key', alg:-7},{type:'public-key', alg:-257}], authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required'}, timeout:60000}});
+    if(cred){
+      localStorage.setItem(thumbKey(), JSON.stringify({id:me.id, name:me.name, regNo:me.regNo, phone:me.phone, programName:me.programName, courseName:me.courseName, semester:me.semester, status:me.status, enabledAt:new Date().toISOString()}));
+      alert('✅ Thumbprint Enabled! Next time on Login page tap "Login with Thumbprint".');
+      updateThumbStatus();
+    }
+  }catch(e){ alert('Thumbprint cancelled. Password still works.'); }
+}
+window.testThumbprint=async function(){
+  if(!localStorage.getItem(thumbKey())) return alert('Not enabled yet. Tap Enable first.');
+  try{
+    let challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+    let a = await navigator.credentials.get({publicKey:{challenge, userVerification:'required'}});
+    if(a) alert('✅ Thumbprint Verified! You are logged in as '+me.name);
+  }catch(e){ alert('Thumbprint failed / cancelled.'); }
+}
+window.disableThumbprint=function(){ localStorage.removeItem(thumbKey()); alert('Thumbprint removed. Password login still works.'); updateThumbStatus(); }
+function updateThumbStatus(){ let s=localStorage.getItem(thumbKey()); let el=document.getElementById('thumbStatus'); if(el) el.innerHTML = s? '<span class="badge badge-green">✅ Thumbprint ENABLED on this phone</span>' : '<span class="badge badge-yellow">Not Enabled</span> - Tap Enable to use fingerprint.'; }
+
 // DOWNLOAD MY RESULTS PDF - Institution Name + Student Details + Time
 window.downloadMyResultsPDF=async function(){
   const {jsPDF}=window.jspdf; const doc=new jsPDF();
@@ -265,6 +290,7 @@ window.downloadMyResultsPDF=async function(){
   doc.save(`Results-${me.regNo.replaceAll('/','-')}.pdf`);
 }
 renderProfile();
+updateThumbStatus();
 </script>
 </body>
 </html>
