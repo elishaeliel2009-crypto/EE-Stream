@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Office - EE Venduc</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#f7f8fa;color:#1a1a1a}
+  a{text-decoration:none;color:inherit}
+  header{background:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;box-shadow:0 1px 6px rgba(0,0,0,.06);position:sticky;top:0}
+  .logo{font-weight:800;font-size:19px}.logo span{color:#0b6e4f}
+  .btn-small{padding:7px 14px;border:1px solid #ddd;border-radius:999px;font-size:13px;background:#fff;font-weight:600;cursor:pointer}
+  .btn-dark{background:#111;color:#fff;border-color:#111}
+  .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f;width:100%;padding:12px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;border:1px solid #0b6e4f}
+  .wrap{padding:20px 16px;max-width:480px;margin:0 auto}
+  .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:18px;margin-bottom:12px}
+  h1{font-size:22px} h2{font-size:16px;margin-bottom:8px}
+  p.small{font-size:13.5px;color:#555;line-height:1.6}
+  label{font-size:13px;font-weight:700;display:block;margin:12px 0 6px}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none}
+  textarea{min-height:90px}
+  input:focus,select:focus,textarea:focus{border-color:#0b6e4f}
+  .notif{background:#fffbe6;border:1px solid #ffe58a;border-radius:10px;padding:10px;font-size:13px;line-height:1.6;margin-bottom:10px}
+  .success{background:#eef7f2;border:1px solid #0b6e4f;border-radius:10px;padding:12px;font-size:13.5px;line-height:1.6;display:none;margin-top:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  footer{padding:18px;text-align:center;font-size:12px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="logo">EE <span>Venduc</span></a>
+  <a class="btn-small" href="login.html">Login</a>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h1>Contact Online Class Office</h1>
+    <p class="small">Have a question about courses, registration, fees, or exams? Send it here. Office will reply to you.</p>
+    <p class="small" style="margin-top:8px"><b>If you are already a student:</b> Login and use Contact inside your page - your reply will appear in Office Replies.<br><b>If you are not yet a student:</b> Use this form. Office will reply by WhatsApp / Email.</p>
+  </div>
+
+  <div class="card">
+    <h2>Send Message</h2>
+    <label>Your Name *</label>
+    <input id="cName" placeholder="e.g. Elisha Kato" />
+    <label>WhatsApp Number *</label>
+    <input id="cPhone" placeholder="e.g. 0747299698" />
+    <label>Email (optional)</label>
+    <input id="cEmail" placeholder="e.g. you@gmail.com" />
+    <label>Are you a student already?</label>
+    <select id="cType">
+      <option value="Visitor">No, I am a Visitor / New Student</option>
+      <option value="Student">Yes, I am a Student</option>
+      <option value="Parent">Parent / Guardian</option>
+      <option value="Other">Other</option>
+    </select>
+    <label>Reg No (if you are a student)</label>
+    <input id="cReg" placeholder="e.g. 2027/INT/001 - leave blank if visitor" />
+    <label>Subject *</label>
+    <input id="cSubject" placeholder="e.g. I want to join, I forgot password, Fees question" />
+    <label>Message *</label>
+    <textarea id="cMsg" placeholder="Write your question here..."></textarea>
+    <button class="btn-green" style="margin-top:16px" onclick="sendContact()">Send to Office</button>
+    <div class="success" id="successBox">✅ <b>Sent!</b><br>Office has received your message. If you are a student, reply will appear in your Office Replies. If you are a visitor, Office will reply by WhatsApp / Email.</div>
+    <div class="row">
+      <a class="btn-small" href="register.html">Register as Student</a>
+      <a class="btn-small btn-dark" href="index.html">Back to Home</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Other Ways to Reach Office</h2>
+    <p class="small">
+      <b>WhatsApp:</b> <span id="officeWhats">0747299698</span><br>
+      <b>Email:</b> <span id="officeEmail">office@eevenduc.com</span><br>
+      <b>Working Hours:</b> Mon - Sat, 8:00 AM - 8:00 PM<br><br>
+      <span style="font-size:12px;color:#777">You can change WhatsApp & Email anytime in Office settings.</span>
+    </p>
+    <div class="row">
+      <button class="btn-small btn-green" onclick="openWhats()">Open WhatsApp</button>
+      <button class="btn-small" onclick="openEmail()">Send Email</button>
+    </div>
+  </div>
+</div>
+
+<footer>© 2027 EE Venduc • Certificate courses only for now</footer>
+
+<script>
+// Load office contact if Office changed it
+let officeContact = JSON.parse(localStorage.getItem('ee_office_contact')||'{"whats":"0747299698","email":"office@eevenduc.com"}');
+document.getElementById('officeWhats').textContent = officeContact.whats;
+document.getElementById('officeEmail').textContent = officeContact.email;
+
+// Auto-fill if student is logged in
+let stu = JSON.parse(localStorage.getItem('ee_current_student')||'null');
+if(stu){
+  document.getElementById('cName').value = stu.name || '';
+  document.getElementById('cPhone').value = stu.phone || '';
+  document.getElementById('cEmail').value = stu.email || '';
+  document.getElementById('cReg').value = stu.regNo || '';
+  document.getElementById('cType').value = 'Student';
+}
+
+function sendContact(){
+  let name=document.getElementById('cName').value.trim();
+  let phone=document.getElementById('cPhone').value.trim();
+  let email=document.getElementById('cEmail').value.trim();
+  let type=document.getElementById('cType').value;
+  let reg=document.getElementById('cReg').value.trim();
+  let subj=document.getElementById('cSubject').value.trim();
+  let msg=document.getElementById('cMsg').value.trim();
+  if(!name||!phone||!subj||!msg){alert('Please fill Name, WhatsApp, Subject and Message');return;}
+  let all=JSON.parse(localStorage.getItem('ee_inquiries')||'[]');
+  all.push({
+    regNo: reg || 'VISITOR-'+phone,
+    name:name,
+    phone:phone,
+    email:email,
+    type:type,
+    subject:subj,
+    message:msg,
+    reply:'',
+    date:new Date().toLocaleString()
+  });
+  localStorage.setItem('ee_inquiries', JSON.stringify(all));
+  document.getElementById('cSubject').value='';
+  document.getElementById('cMsg').value='';
+  document.getElementById('successBox').style.display='block';
+  window.scrollTo(0,0);
+}
+function openWhats(){
+  let num=officeContact.whats.replace(/\D/g,'');
+  if(num.startsWith('0')) num='256'+num.slice(1);
+  window.open('https://wa.me/'+num+'?text='+encodeURIComponent('Hello EE Venduc Office, I have a question.'),'_blank');
+}
+function openEmail(){
+  window.location.href='mailto:'+officeContact.email+'?subject='+encodeURIComponent('Question for EE Venduc Office');
+}
+</script>
+</body>
+</html>
