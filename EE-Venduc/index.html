@@ -1,152 +1,130 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EE Venduc - Online Classes</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE Venduc - Learn • Grow • Succeed</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif}
-  body{background:#f7f8fa;color:#1a1a1a}
-  a{text-decoration:none;color:inherit}
-  /* TOP BAR */
-  header{background:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;position:sticky;top:0;box-shadow:0 1px 6px rgba(0,0,0,.06);z-index:10}
-  .logo{font-weight:800;font-size:19px;letter-spacing:.3px}
-  .logo span{color:#0b6e4f}
-  .top-links{display:flex;gap:8px;align-items:center}
-  .btn-small{padding:7px 14px;border:1px solid #ddd;border-radius:999px;font-size:13px;background:#fff;font-weight:600}
-  .btn-dark{background:#111;color:#fff;border-color:#111}
-  .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
-  /* HERO */
-  .hero{padding:28px 16px 20px;background:#fff}
-  .pill{display:inline-block;background:#eef7f2;color:#0b6e4f;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
-  .hero h1{font-size:28px;line-height:1.2;margin:12px 0 8px}
-  .hero p{color:#555;font-size:14px;line-height:1.6}
-  .hero-btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
-  /* SECTIONS */
-  section{padding:20px 16px}
-  .card{background:#fff;border:1px solid #eee;border-radius:14px;padding:16px}
-  h2{font-size:18px;margin-bottom:8px}
-  p.small{font-size:13.5px;color:#555;line-height:1.6}
-  /* VIDEO */
-  .video-box{background:#111;color:#fff;border-radius:14px;overflow:hidden}
-  .video-box video{width:100%;display:block;background:#000}
-  .video-cap{padding:12px 14px;font-size:13px;color:#ddd}
-  /* COURSE */
-  .course-tag{font-size:11px;background:#fff3cd;padding:4px 8px;border-radius:999px;font-weight:700}
-  .course-list{margin-top:10px}
-  .course-list li{font-size:13.5px;margin:6px 0 6px 18px;color:#444}
-  /* HOW IT WORKS */
-  .steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
-  .step{background:#f7f8fa;border-radius:12px;padding:12px;text-align:center}
-  .step b{font-size:20px;color:#0b6e4f}
-  .step span{display:block;font-size:12px;margin-top:6px;color:#555}
-  /* LOGIN ROW */
-  .login-row{display:flex;gap:8px;flex-wrap:wrap}
-  footer{padding:18px 16px 28px;text-align:center;font-size:12px;color:#777;line-height:1.6}
-  @media(max-width:480px){.steps{grid-template-columns:1fr}}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f7f8fa;color:#111;overflow-x:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#fff;position:sticky;top:0;z-index:20}
+.btn{padding:11px 18px;border:0;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer}
+.btn-green{background:#0b6e4f;color:#fff}.btn-dark{background:#111;color:#fff}.btn-white{background:#fff;color:#111;border:1px solid #ddd}
+.hero{padding:22px 16px 0;background:linear-gradient(180deg,#fff 0%,#eef7f2 55%,#f7f8fa 100%);position:relative;overflow:hidden}
+.hero h1{font-size:32px;line-height:1.15;letter-spacing:-1px}.hero h1 span{color:#0b6e4f}
+.hero p{color:#555;font-size:14px;line-height:1.6;margin:10px 0 16px}
+/* BLEND - NO SOLID BOUNDARY */
+.blend-wrap{position:relative;margin:10px 0}
+.blend-img{width:100%;display:block;border:0;outline:none;border-radius:32px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 90% at 50% 50%, black 58%, transparent 99%);
+  mask-image:radial-gradient(ellipse 90% 90% at 50% 50%, black 58%, transparent 99%);
+  filter:drop-shadow(0 12px 24px rgba(11,110,79,.18));
+}
+.blend-video{width:100%;border-radius:28px;display:block;
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+  mask-image:linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+}
+.float-card{position:absolute;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.12);font-size:12px;font-weight:700}
+.section{padding:20px 16px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{border-radius:20px;overflow:hidden;position:relative}
+.mini img{width:100%;height:130px;object-fit:cover;display:block;
+  -webkit-mask-image:linear-gradient(to bottom, black 70%, transparent 100%);
+  mask-image:linear-gradient(to bottom, black 70%, transparent 100%);
+}
+/* POPUP FORM */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:100;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.modalBox{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px;padding-bottom:30px;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:8px;font-size:14px;outline:none}
+textarea{min-height:70px}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">EE <span>Venduc</span></div>
-  <div class="top-links">
-    <a class="btn-small" href="login.html">Login</a>
-    <a class="btn-small btn-dark" href="register.html">Apply Now</a>
-  </div>
+<div style="display:flex;align-items:center;gap:10px"><div style="width:42px;height:42px;background:#0b6e4f;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900">EE</div><div><b style="font-size:17px">EE <span style="color:#0b6e4f">Venduc</span></b><div style="font-size:10px;color:#888;letter-spacing:1px">LEARN • GROW • SUCCEED</div></div></div>
+<button class="btn btn-green" style="padding:8px 14px;font-size:13px" onclick="openForm('General Enquiry')">Enquire Now</button>
 </header>
 
 <div class="hero">
-  <span class="pill">● Online Certificate Courses</span>
-  <h1>Learn Internet<br>& Coding, Online.</h1>
-  <p>Simple online classes for beginners. Learn from your phone, join live on Google Meet, get homework, results and a certificate.</p>
-  <div class="hero-btns">
-    <a class="btn-small btn-green" href="#courses">View Courses</a>
-    <a class="btn-small" href="register.html">Register as Student</a>
-    <a class="btn-small" href="login.html">Staff Login</a>
-  </div>
+<span style="background:#eef7f2;color:#0b6e4f;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700">● Admissions Open 2027</span>
+<h1 style="margin-top:12px">Your Future,<br>Built on<br><span>Strong Concepts.</span></h1>
+<p>Diploma • Degree • Certificate. Online first on Google Meet, then Physical Classes in Kampala. Small batches, real teachers, real results.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-green" onclick="location.href='register.html'">Register Now →</button><button class="btn btn-white" onclick="location.href='login.html'">Login</button><button class="btn btn-dark" onclick="openAbout()">About Us</button></div>
+
+<!-- BLENDED HERO IMAGE - NO BORDER -->
+<div class="blend-wrap">
+<img class="blend-img" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&q=80" alt="Students learning">
+<div class="float-card" style="top:12px;right:10px">🎓 98% Success Rate</div>
+<div class="float-card" style="bottom:14px;left:10px">👥 500+ Students • ⭐ 4.9/5</div>
+</div>
 </div>
 
-<section id="about">
-  <div class="card">
-    <h2>About EE Venduc</h2>
-    <p class="small">EE Venduc is an online learning platform for students who want to learn the internet and coding from anywhere.<br><br>
-    We teach in a simple way — live classes, practical homework, and personal support from the Online Class Office. No big classroom needed. Just your phone, data, and willingness to learn.<br><br>
-    <b>Currently:</b> Certificate courses only. Diploma and Degree programmes coming after full registration.</p>
-  </div>
-</section>
+<div class="section">
+<div class="grid2">
+<div class="card" style="text-align:center"><b style="font-size:20px">👩‍🏫</b><br><b>Expert Faculty</b><p style="font-size:12px;color:#666">Real teachers</p></div>
+<div class="card" style="text-align:center"><b style="font-size:20px">🎥</b><br><b>Live on Meet</b><p style="font-size:12px;color:#666">Google Meet first</p></div>
+<div class="card" style="text-align:center"><b style="font-size:20px">📚</b><br><b>Small Batches</b><p style="font-size:12px;color:#666">Personal attention</p></div>
+<div class="card" style="text-align:center"><b style="font-size:20px">🏆</b><br><b>Top Results</b><p style="font-size:12px;color:#666">Proven</p></div>
+</div>
 
-<section>
-  <div class="video-box">
-    <!-- CHANGE VIDEO HERE: replace sample.mp4 with your video file -->
-    <video controls poster="">
-      <source src="sample.mp4" type="video/mp4">
-      Your browser does not support video.
-    </video>
-    <div class="video-cap">▶ Sample: How our online class works - EE Venduc</div>
-  </div>
-  <p class="small" style="margin-top:8px;text-align:center">You can change this video anytime from Office.</p>
-</section>
+<!-- ABOUT - TAP OPENS FORM POPUP -->
+<div class="card" id="aboutCard" style="cursor:pointer" onclick="openAbout()">
+<h2>ABOUT US</h2>
+<h2 style="font-size:22px;line-height:1.3;margin-top:6px">A Place Where<br><span style="color:#0b6e4f">Learning</span><br>Comes to Life.</h2>
+<p style="font-size:13px;color:#555;line-height:1.6;margin-top:8px">At EE Venduc, we combine concept clarity, disciplined practice and personal attention. Tap here to ask us anything →</p>
+<div class="blend-wrap"><img class="blend-img" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=900&q=80" alt="About"></div>
+<div style="background:#0b6e4f;color:#fff;border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:22px">10+ Years</b><br><span style="font-size:12px">of Excellence</span></div><span style="background:#fff;color:#0b6e4f;padding:8px 12px;border-radius:999px;font-weight:700;font-size:13px">Know More →</span></div>
+<p style="font-size:13px;color:#0b6e4f;font-weight:700;margin-top:10px">Tap About to open Enquiry Form ↑</p>
+</div>
 
-<section id="courses">
-  <div class="card">
-    <span class="course-tag">CERTIFICATE • NOW OPEN</span>
-    <h2 style="margin-top:10px">Certificate in Online & Internet</h2>
-    <p class="small">For beginners. 4 Units. Live on Google Meet.</p>
-    <ul class="course-list">
-      <li>Unit 1: Internet Basics & Safety</li>
-      <li>Unit 2: Google, Gmail & Google Meet</li>
-      <li>Unit 3: WhatsApp Business & Online Work</li>
-      <li>Unit 4: Introduction to Coding & Making a Website</li>
-    </ul>
-    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-      <a class="btn-small btn-green" href="register.html">Apply for this Course</a>
-      <a class="btn-small" href="courses.html">All Courses</a>
-    </div>
-    <p class="small" style="margin-top:12px">More courses can be added easily from Office. Diploma & Degree coming later.</p>
-  </div>
-</section>
+<!-- BLENDED VIDEO - NO BORDER -->
+<div class="card"><h2>🎥 Watch Our Campus</h2>
+<video class="blend-video" controls poster="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=900&q=80"><source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4"></video>
+<p style="font-size:12px;color:#777;margin-top:8px">Replace video link with your own YouTube / MP4 later. Blend stays same.</p></div>
 
-<section>
-  <div class="card">
-    <h2>How It Works</h2>
-    <div class="steps">
-      <div class="step"><b>1</b><span>Register & get Reg No</span></div>
-      <div class="step"><b>2</b><span>Join live class on Google Meet</span></div>
-      <div class="step"><b>3</b><span>Do coursework, see results & get certificate</span></div>
-    </div>
-  </div>
-</section>
+<div class="grid2">
+<div class="mini"><img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600&q=80"><div style="position:absolute;bottom:8px;left:10px;color:#fff;font-weight:700">Diploma</div></div>
+<div class="mini"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=600&q=80"><div style="position:absolute;bottom:8px;left:10px;color:#fff;font-weight:700">Degree</div></div>
+</div>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-green" style="flex:1" onclick="location.href='register.html'">Register</button><button class="btn btn-dark" style="flex:1" onclick="openForm('General Enquiry')">Ask Office 💬</button></div>
+</div>
 
-<section>
-  <div class="card">
-    <h2>Student & Staff Access</h2>
-    <p class="small" style="margin-bottom:12px">Choose your login. Students use Reg No + Password. Staff use Staff ID + Password given by Office.</p>
-    <div class="login-row">
-      <a class="btn-small btn-dark" href="login.html">Student Login</a>
-      <a class="btn-small" href="register.html">Student Registration</a>
-      <a class="btn-small" href="login.html">Staff Login</a>
-      <a class="btn-small" href="office.html">Office Login</a>
-    </div>
-    <p class="small" style="margin-top:12px">Office approves all student details after registration.</p>
-  </div>
-</section>
+<!-- FORM POPUP - APPEARS WHEN TAP ABOUT -->
+<div class="modal" id="formModal" onclick="if(event.target===this) closeForm()">
+<div class="modalBox">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="formTitle">Enquire Now</h2><button onclick="closeForm()" style="border:0;background:none;font-size:24px">×</button></div>
+<p style="font-size:13px;color:#666;margin-top:6px">Fill this form - it goes straight to Office as an Inquiry. Office will reply in your Student / Inquiries page.</p>
+<input id="fName" placeholder="Your Full Name *">
+<input id="fPhone" placeholder="Phone / WhatsApp *">
+<select id="fSubject"><option>General Enquiry</option><option>Fees / Payment</option><option>Program - Diploma</option><option>Program - Degree</option><option>Program - Certificate</option><option>Online Classes - Google Meet</option><option>Physical Classes</option><option>Other</option></select>
+<textarea id="fMsg" placeholder="Your question... e.g. I want Diploma in Computer Science, when is next Meet class?"></textarea>
+<button class="btn btn-green" style="width:100%;margin-top:12px" onclick="sendForm()">Send to Office →</button>
+<p style="font-size:12px;color:#888;text-align:center;margin-top:8px">Or WhatsApp Office directly after sending.</p>
+</div>
+</div>
 
-<section>
-  <div class="card">
-    <h2>Contact Online Class Office</h2>
-    <p class="small" style="margin-bottom:12px">Have a question? Send it here. Office will reply directly to your student page.</p>
-    <a class="btn-small btn-green" href="contact.html">Contact Office</a>
-  </div>
-</section>
-
-<footer>
-  <b style="color:#111">EE Venduc</b><br>
-  Online Certificate Courses • Learn Internet & Coding<br><br>
-  EE Venduc is currently offering short online certificate courses.<br>
-  Full Diploma and Degree programmes coming after full registration.<br><br>
-  © 2027 EE Venduc. All rights reserved.
-</footer>
-
+<script type="module">
+import './firebase.js';
+const F = window.fs; const db = window.db;
+window.openAbout=function(){ openForm('About EE Venduc - I want to know more'); }
+window.openForm=function(title){
+  document.getElementById('formTitle').textContent = title || 'Enquire Now';
+  document.getElementById('fSubject').value = title && title.includes('Meet') ? 'Online Classes - Google Meet' : 'General Enquiry';
+  document.getElementById('formModal').classList.add('open');
+}
+window.closeForm=function(){ document.getElementById('formModal').classList.remove('open'); }
+window.sendForm=async function(){
+  let name=document.getElementById('fName').value.trim();
+  let phone=document.getElementById('fPhone').value.trim();
+  let subj=document.getElementById('fSubject').value;
+  let msg=document.getElementById('fMsg').value.trim();
+  if(!name||!phone||!msg) return alert('Please fill Name, Phone, Message');
+  await F.addDoc(F.collection(db,'inquiries'), {name, phone, regNo:'GUEST - '+phone, subject:subj, message:msg, at:new Date().toISOString()});
+  alert('✅ Sent to Office! Office will reply. You can also Register to get full Student account.');
+  closeForm(); location.href='register.html';
+}
+</script>
 </body>
 </html>
