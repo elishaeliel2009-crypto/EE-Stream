@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media - EE Venduc</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f7f8fa;padding:16px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.btn{padding:11px 16px;border:0;border-radius:999px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}
+.btn-green{background:#0b6e4f;color:#fff}.btn-dark{background:#111;color:#fff}.btn-red{background:#c00;color:#fff}
+select,input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:8px}
+.thumb{width:100%;height:150px;object-fit:cover;border-radius:14px;
+  -webkit-mask-image:radial-gradient(ellipse 105% 105% at 50% 50%, black 52%, transparent 82%);
+  mask-image:radial-gradient(ellipse 105% 105% at 50% 50%, black 52%, transparent 82%);
+}
+</style>
+</head>
+<body>
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>📸 EE Media</h2><button class="btn btn-dark" style="width:auto" onclick="location.href='index.html'">← Home</button></div>
+<p style="font-size:13px;color:#666;margin:10px 0">No coding. Just choose where + choose photo/video → It appears on Homepage in blend + slideshow. Works even if you change phone.</p>
+
+<div class="card">
+<h3>1. Where should it show?</h3>
+<select id="where"><option value="hero">Hero - Top Slideshow</option><option value="about">About Slideshow</option><option value="gallery">Gallery Slideshow</option><option value="video">Video Section</option></select>
+<h3 style="margin-top:12px">2. Pick from your phone</h3>
+<input type="file" id="fileInput" accept="image/*,video/*">
+<button class="btn btn-green" onclick="uploadFile()">⬆️ Add To Homepage</button>
+<p id="status" style="font-size:13px;color:#0b6e4f;margin-top:8px"></p>
+<h3 style="margin-top:12px">3. Or Add Update (Green Bell)</h3>
+<input id="upTitle" placeholder="Update Title e.g. Admissions Open"><input id="upText" placeholder="Update Text..."><button class="btn btn-dark" onclick="addUpdate()">🔔 Add Update</button>
+</div>
+
+<div class="card"><h3>Your Media - Live From Cloud</h3><div id="list">Loading...</div></div>
+
+<script type="module">
+import './firebase.js';
+const F = window.fs; const db = window.db;
+let uploads=[];
+F.onSnapshot(F.collection(db,'siteMedia'), snap=>{
+  uploads = snap.docs.map(d=>({id:d.id, ...d.data()}));
+  document.getElementById('list').innerHTML = uploads.map(m=>{
+    let media = m.data.startsWith('data:video') ? `<video src="${m.data}" controls style="width:100%;height:150px;border-radius:14px"></video>` : `<img src="${m.data}" class="thumb">`;
+    return `<div style="margin-bottom:14px">${media}<p style="font-size:13px;margin-top:6px"><b>${m.name}</b> • ${m.where} <button onclick="deleteOne('${m.id}')" style="border:0;background:none;color:#c00;font-weight:700">Delete</button></p></div>`;
+  }).join('') || 'No media yet. Upload above.';
+});
+window.uploadFile=async function(){
+  let file=document.getElementById('fileInput').files[0]; if(!file) return alert('Choose photo/video first');
+  document.getElementById('status').textContent='Uploading... wait...';
+  let reader=new FileReader();
+  reader.onload=async function(e){
+    await F.addDoc(F.collection(db,'siteMedia'), {name:file.name, where:document.getElementById('where').value, data:[STRIPPED] new Date().toISOString()});
+    document.getElementById('status').textContent='✅ Added! Check Homepage now.';
+    document.getElementById('fileInput').value='';
+  };
+  reader.readAsDataURL(file);
+}
+window.deleteOne=async function(id){ if(confirm('Delete this media?')) await F.deleteDoc(F.doc(db,'siteMedia',id)); }
+window.addUpdate=async function(){
+  let t=document.getElementById('upTitle').value.trim(), txt=document.getElementById('upText').value.trim();
+  if(!t||!txt) return alert('Fill Title + Text');
+  await F.addDoc(F.collection(db,'siteUpdates'), {title:t, text:txt, date:new Date().toLocaleDateString(), at:new Date().toISOString()});
+  alert('✅ Update Added - Green Bell will show it'); document.getElementById('upTitle').value=''; document.getElementById('upText').value='';
+}
+</script>
+</body>
+</html>
