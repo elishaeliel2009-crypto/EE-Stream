@@ -5,55 +5,70 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Register - EE Venduc</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-  body{background:#f7f8fa;padding:16px}
-  .box{max-width:480px;margin:20px auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-  .logo{font-weight:800;font-size:20px;text-align:center}.logo span{color:#0b6e4f}
-  h2{text-align:center;font-size:18px;margin:12px 0 4px}
-  p.small{font-size:13px;color:#555;text-align:center;line-height:1.6;margin-bottom:14px}
-  label{font-size:13px;font-weight:700;display:block;margin-top:12px}
-  input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
-  .btn{width:100%;padding:12px;border:0;border-radius:10px;background:#0b6e4f;color:#fff;font-weight:700;font-size:15px;margin-top:16px;cursor:pointer}
-  .btn:disabled{opacity:.6}
-  .ok{background:#eef7f2;border:1px solid #0b6e4f;border-radius:10px;padding:12px;font-size:13.5px;line-height:1.7;margin-top:14px;display:none}
-  .err{background:#ffecec;border:1px solid #ff9a9a;border-radius:10px;padding:12px;font-size:13.5px;margin-top:14px;display:none}
-  .link{text-align:center;margin-top:14px;font-size:13px}
-  .link a{color:#0b6e4f;font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f7f8fa;padding:16px}
+.box{max-width:480px;margin:20px auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.logo{font-weight:800;font-size:20px;text-align:center}.logo span{color:#0b6e4f}
+h2{text-align:center;font-size:18px;margin:12px 0 4px}
+p.small{font-size:13px;color:#555;text-align:center;line-height:1.6;margin-bottom:14px}
+label{font-size:13px;font-weight:700;display:block;margin-top:12px}
+input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;background:#0b6e4f;color:#fff;font-weight:700;font-size:15px;margin-top:16px;cursor:pointer}
+.btn:disabled{opacity:.6}
+.ok{background:#eef7f2;border:1px solid #0b6e4f;border-radius:10px;padding:12px;font-size:13.5px;line-height:1.7;margin-top:14px;display:none}
+.err{background:#ffecec;border:1px solid #ff9a9a;border-radius:10px;padding:12px;font-size:13.5px;margin-top:14px;display:none}
+.link{text-align:center;margin-top:14px;font-size:13px}
+.link a{color:#0b6e4f;font-weight:700}
 </style>
 </head>
 <body>
 <div class="box">
-  <div class="logo">EE <span>Venduc</span></div>
-  <h2>Student Registration</h2>
-  <p class="small">Fill correctly. Office will approve you. You will get your Reg No instantly. Save it.</p>
+<div class="logo">EE <span>Venduc</span></div>
+<h2>Student Registration</h2>
+<p class="small">Fill correctly. Office will approve you. You will get your Reg No instantly. Save it.</p>
 
-  <label>Full Name *</label>
-  <input id="name" placeholder="e.g. Elisha Nakato" />
+<label>Full Name *</label>
+<input id="name" placeholder="e.g. Elisha Nakato" />
 
-  <label>Phone / WhatsApp *</label>
-  <input id="phone" placeholder="e.g. 0747000000" type="tel" />
+<label>Phone / WhatsApp *</label>
+<input id="phone" placeholder="e.g. 0747000000" type="tel" />
 
-  <label>Course *</label>
-  <select id="course">
-    <option value="">-- Select Course --</option>
-    <option value="INT|Computer / Internet Basics">INT - Computer / Internet Basics</option>
-    <option value="COD|Coding">COD - Coding</option>
-    <option value="BUS|Business">BUS - Business</option>
-    <option value="ENG|English">ENG - English</option>
-  </select>
+<label>Program *</label>
+<select id="course">
+<option value="">Loading programs from Office... Please wait</option>
+</select>
+<p class="small" id="progHint" style="text-align:left;margin-top:6px"></p>
 
-  <label>Create Password *</label>
-  <input id="password" type="password" placeholder="e.g. 1234 - remember it" />
+<label>Create Password *</label>
+<input id="password" type="password" placeholder="e.g. 1234 - remember it" />
 
-  <div id="errBox" class="err"></div>
-  <div id="okBox" class="ok"></div>
+<div id="errBox" class="err"></div>
+<div id="okBox" class="ok"></div>
 
-  <button class="btn" id="regBtn" onclick="doRegister()">Register Now</button>
-  <div class="link">Already registered? <a href="login.html">Login here</a><br><br><a href="index.html">← Back Home</a></div>
+<button class="btn" id="regBtn" onclick="doRegister()">Register Now</button>
+<div class="link">Already registered? <a href="login.html">Login here</a><br><br><a href="index.html">← Back Home</a></div>
 </div>
 
 <script type="module">
 import './firebase.js';
+const F = window.fs;
+const db = window.db;
+let programs = [];
+
+// Load Programs from Firestore - created by Office in admin.html
+// This is why it matches admin.html: admin saves to collection 'programs', here we read same collection
+F.onSnapshot(F.collection(db,'programs'), snap=>{
+  programs = snap.docs.map(d=>({id:d.id, ...d.data()}));
+  const sel = document.getElementById('course');
+  if(!programs.length){
+    sel.innerHTML = '<option value="GEN|Certificate|General|0">Certificate - General (Office will assign program later)</option>';
+    document.getElementById('progHint').textContent = 'Office has not added programs yet. You can still register as General, Office will assign you.';
+    return;
+  }
+  sel.innerHTML = '<option value="">-- Select Program --</option>' + programs.map(p=>{
+    return `<option value="${p.id}|${p.level||'Certificate'}|${p.name}|${p.totalFees||0}">${p.level||''} in ${p.name} - Fees UGX ${(Number(p.totalFees)||0).toLocaleString()}</option>`;
+  }).join('');
+});
 
 window.doRegister = async function(){
   const name = document.getElementById('name').value.trim();
@@ -77,49 +92,63 @@ window.doRegister = async function(){
   btn.disabled=true; btn.textContent='Registering... Please wait...';
 
   try{
-    const [courseCode, courseName] = courseVal.split('|');
+    // courseVal format: progId|Level|Name|Fees - same as admin.html saves
+    const parts = courseVal.split('|');
+    const progId = parts[0];
+    const level = parts[1] || 'Certificate';
+    const progName = parts[2] || 'General';
+    const fees = Number(parts[3] || 0);
 
-    // Get count to make Reg No - EE/2027/001 style
-    // We use timestamp to avoid duplicate
-    const studentsSnap = await window.fs.getDocs(window.fs.collection(window.db, 'students'));
-    let count = studentsSnap.size + 1;
+    // Get units from program - so student already has units when Office approves
+    const prog = programs.find(p=>p.id===progId);
+    const units = prog ? (prog.units || {}) : {};
+
+    // Make Reg No - EE/2027/001 style
+    const snap = await F.getDocs(F.collection(db,'students'));
+    let count = snap.size + 1;
     let regNo = `EE/2027/${String(count).padStart(3,'0')}`;
 
-    // If Reg No already exists (because someone deleted), bump it
+    // If Reg No already exists, bump it
     let tries=0;
     while(tries<10){
-      const docId = regNo.replaceAll('/','-');
-      const existing = await window.fs.getDoc(window.fs.doc(window.db,'students',docId));
+      const existing = await F.getDoc(F.doc(db,'students', regNo.replaceAll('/','-')));
       if(!existing.exists()) break;
       count++; regNo = `EE/2027/${String(count).padStart(3,'0')}`; tries++;
     }
 
     const student = {
       name, phone, regNo,
-      courseCode, courseName,
+      courseCode: progId,
+      courseName: progName,
+      programName: progName,
+      level,
       semester: 'Semester 1',
       status: 'Pending',
       password,
+      totalFees: fees,
+      units: units,
+      loginCount: 0,
+      lastLogin: '',
       createdAt: new Date().toISOString(),
-      createdAtServer: window.fs.serverTimestamp()
+      createdAtServer: F.serverTimestamp()
     };
 
-    const docId = regNo.replaceAll('/','-');
-    await window.fs.setDoc(window.fs.doc(window.db,'students',docId), student);
+    // Doc ID cannot have / so we use EE-2027-001, but field regNo keeps EE/2027/001
+    // login.html uses same rule: id.replaceAll('/','-') - so they match
+    await F.setDoc(F.doc(db,'students', regNo.replaceAll('/','-')), student);
 
-    // Also save locally so she can login even offline
     localStorage.setItem('ee_current_student', JSON.stringify(student));
 
     okBox.innerHTML = `<b>✅ Registered Successfully!</b><br>
     Your Name: <b>${name}</b><br>
     Your Reg No: <b style="font-size:17px;color:#0b6e4f">${regNo}</b><br>
+    Your Program: <b>${level} in ${progName}</b><br>
     Your Password: <b>${password}</b><br>
     Status: <b style="color:#b7791f">Pending - Waiting for Office Approval</b><br><br>
     <b>Take a screenshot of this!</b> Send your Reg No to Office on WhatsApp to be approved fast.<br><br>
     <a href="login.html" style="color:#0b6e4f;font-weight:700">Go to Login →</a>`;
     okBox.style.display='block';
     btn.textContent='Registered ✅';
-    // Clear form
     document.getElementById('name').value='';
     document.getElementById('phone').value='';
     document.getElementById('password').value='';
