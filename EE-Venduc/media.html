@@ -18,7 +18,7 @@ select,input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 </head>
 <body>
 <div style="display:flex;justify-content:space-between;align-items:center"><h2>📸 EE Media</h2><button class="btn btn-dark" style="width:auto" onclick="location.href='index.html'">← Home</button></div>
-<p style="font-size:13px;color:#666;margin:10px 0">No coding. Just choose where + choose photo/video → It appears on Homepage in blend + slideshow. Works even if you change phone.</p>
+<p style="font-size:13px;color:#666;margin:10px 0">No coding. Choose where + pick photo → Add. Works even if you change phone.</p>
 
 <div class="card">
 <h3>1. Where should it show?</h3>
@@ -27,40 +27,85 @@ select,input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;ma
 <input type="file" id="fileInput" accept="image/*,video/*">
 <button class="btn btn-green" onclick="uploadFile()">⬆️ Add To Homepage</button>
 <p id="status" style="font-size:13px;color:#0b6e4f;margin-top:8px"></p>
-<h3 style="margin-top:12px">3. Or Add Update (Green Bell)</h3>
+<p id="errorBox" style="font-size:13px;color:#c00;margin-top:6px;white-space:pre-wrap"></p>
+<p style="font-size:12px;color:#888;margin-top:6px">Photos: auto-compressed to fit Firebase. Videos: keep under 8MB, or upload video to YouTube and paste link in Update instead.</p>
+<h3 style="margin-top:12px">3. Add Update (Green Bell)</h3>
 <input id="upTitle" placeholder="Update Title e.g. Admissions Open"><input id="upText" placeholder="Update Text..."><button class="btn btn-dark" onclick="addUpdate()">🔔 Add Update</button>
 </div>
 
-<div class="card"><h3>Your Media - Live From Cloud</h3><div id="list">Loading...</div></div>
+<div class="card"><h3>Your Media - Live From Cloud</h3><div id="list">Loading... If this stays Loading, Firebase Rules are blocking. See below.</div></div>
+
+<div class="card"><h3>⚠️ If upload still fails - Do this once in Firebase</h3><p style="font-size:13px;line-height:1.7">1. Go to console.firebase.google.com → Your Project → Firestore Database → Rules<br>2. Paste this, Publish:<br><br><b>rules_version = '2';<br>service cloud.firestore {<br>&nbsp;&nbsp;match /databases/{database}/documents {<br>&nbsp;&nbsp;&nbsp;&nbsp;match /{document=**} { allow read, write: if true; }<br>&nbsp;&nbsp;}<br>}</b><br><br>3. Come back here and try again. This is test mode - later we will lock it to Admin only.</p></div>
 
 <script type="module">
 import './firebase.js';
 const F = window.fs; const db = window.db;
-let uploads=[];
-F.onSnapshot(F.collection(db,'siteMedia'), snap=>{
-  uploads = snap.docs.map(d=>({id:d.id, ...d.data()}));
-  document.getElementById('list').innerHTML = uploads.map(m=>{
-    let media = m.data.startsWith('data:video') ? `<video src="${m.data}" controls style="width:100%;height:150px;border-radius:14px"></video>` : `<img src="${m.data}" class="thumb">`;
-    return `<div style="margin-bottom:14px">${media}<p style="font-size:13px;margin-top:6px"><b>${m.name}</b> • ${m.where} <button onclick="deleteOne('${m.id}')" style="border:0;background:none;color:#c00;font-weight:700">Delete</button></p></div>`;
-  }).join('') || 'No media yet. Upload above.';
-});
-window.uploadFile=async function(){
-  let file=document.getElementById('fileInput').files[0]; if(!file) return alert('Choose photo/video first');
-  document.getElementById('status').textContent='Uploading... wait...';
-  let reader=new FileReader();
-  reader.onload=async function(e){
-    await F.addDoc(F.collection(db,'siteMedia'), {name:file.name, where:document.getElementById('where').value, data:[STRIPPED] new Date().toISOString()});
-    document.getElementById('status').textContent='✅ Added! Check Homepage now.';
-    document.getElementById('fileInput').value='';
-  };
-  reader.readAsDataURL(file);
+
+function showErr(e){
+  document.getElementById('errorBox').textContent = 'ERROR: ' + (e.message || e);
+  alert('Upload failed: ' + (e.message || e) + '\n\nCheck Firebase Rules in card below.');
 }
-window.deleteOne=async function(id){ if(confirm('Delete this media?')) await F.deleteDoc(F.doc(db,'siteMedia',id)); }
+
+// Compress image to max 900px, JPEG 0.7 - makes 4MB photo become ~150KB, fits Firebase
+function compressImage(file){
+  return new Promise((resolve, reject)=>{
+    let img = new Image();
+    let url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      let max = 900;
+      let w = img.width, h = img.height;
+      if(w > max){ h = h * max / w; w = max; }
+      let canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', 0.7));
+    };
+    img.onerror = ()=> reject(new Error('Could not read image'));
+    img.src = url;
+  });
+}
+
+F.onSnapshot(F.collection(db,'siteMedia'),
+  snap=>{
+    let uploads = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    document.getElementById('list').innerHTML = uploads.map(m=>{
+      let media = m.data.startsWith('data:video') ? `<video src="${m.data}" controls style="width:100%;height:150px;border-radius:14px"></video>` : `<img src="${m.data}" class="thumb">`;
+      return `<div style="margin-bottom:14px">${media}<p style="font-size:13px;margin-top:6px"><b>${m.name}</b> • ${m.where} <button onclick="deleteOne('${m.id}')" style="border:0;background:none;color:#c00;font-weight:700">Delete</button></p></div>`;
+    }).join('') || 'No media yet. Upload above.';
+  },
+  err=>{ document.getElementById('list').textContent = 'Cannot read Firebase: ' + err.message + ' - Check Rules below.'; }
+);
+
+window.uploadFile=async function(){
+  let file=document.getElementById('fileInput').files[0];
+  if(!file){ alert('Choose photo/video first'); return; }
+  document.getElementById('errorBox').textContent='';
+  document.getElementById('status').textContent='Compressing + Uploading... wait 5 sec...';
+  try{
+    let dataUrl;
+    if(file.type.startsWith('image/')){
+      dataUrl = await compressImage(file);
+    } else {
+      // Video - check size
+      if(file.size > 8*1024*1024){ alert('Video too big for Firebase (over 8MB). Use a short video under 8MB, or upload to YouTube and add link as Update.'); document.getElementById('status').textContent=''; return; }
+      dataUrl = await new Promise((res,rej)=>{ let r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+    }
+    console.log('Upload size:', Math.round(dataUrl.length/1024), 'KB');
+    if(dataUrl.length > 900*1024){ alert('Still too big after compress. Try a smaller photo.'); document.getElementById('status').textContent=''; return; }
+    await F.addDoc(F.collection(db,'siteMedia'), {name:file.name, where:document.getElementById('where').value, data:[STRIPPED] new Date().toISOString()});
+    document.getElementById('status').textContent='✅ Added! Go to Homepage - it will show in slideshow.';
+    document.getElementById('fileInput').value='';
+  }catch(e){ showErr(e); document.getElementById('status').textContent=''; }
+}
+window.deleteOne=async function(id){ if(confirm('Delete this media?')){ try{ await F.deleteDoc(F.doc(db,'siteMedia',id)); }catch(e){ showErr(e); } } }
 window.addUpdate=async function(){
   let t=document.getElementById('upTitle').value.trim(), txt=document.getElementById('upText').value.trim();
-  if(!t||!txt) return alert('Fill Title + Text');
-  await F.addDoc(F.collection(db,'siteUpdates'), {title:t, text:txt, date:new Date().toLocaleDateString(), at:new Date().toISOString()});
-  alert('✅ Update Added - Green Bell will show it'); document.getElementById('upTitle').value=''; document.getElementById('upText').value='';
+  if(!t||!txt){ alert('Fill Title + Text'); return; }
+  try{
+    await F.addDoc(F.collection(db,'siteUpdates'), {title:t, text:txt, date:new Date().toLocaleDateString(), at:new Date().toISOString()});
+    alert('✅ Update Added - Green Bell will show it'); document.getElementById('upTitle').value=''; document.getElementById('upText').value='';
+  }catch(e){ showErr(e); }
 }
 </script>
 </body>
