@@ -19,7 +19,6 @@ header{background:#111;color:#fff;display:flex;justify-content:space-between;ali
 .btn{padding:9px 14px;border:1px solid #ddd;border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
 .btn-green{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
 .btn-dark{background:#111;color:#fff;border-color:#111}
-.btn-blue{background:#1a73e8;color:#fff;border-color:#1a73e8}
 input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;margin-top:6px}
 textarea{min-height:60px}
 .sec{display:none}.sec.active{display:block}
@@ -29,9 +28,8 @@ textarea{min-height:60px}
 .drawerBox a{display:block;padding:11px 8px;border-bottom:1px solid #f0f0f0;text-decoration:none;color:#111;font-size:14px;font-weight:600;cursor:pointer}
 .small{font-size:12.5px;color:#666;line-height:1.6}
 .badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:700}
-.badge-green{background:#eef7f2;color:#0b6e4f}.badge-yellow{background:#fff3cd}.badge-blue{background:#e8f0fe;color:#1a73e8}
+.badge-green{background:#eef7f2;color:#0b6e4f}.badge-yellow{background:#fff3cd}
 .locked{background:#fff3cd;border:1px solid #f0c040;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:12px}
-.meetBox{background:#e8f0fe;border:1px solid #1a73e8;border-radius:12px;padding:12px;font-size:13px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -58,43 +56,30 @@ textarea{min-height:60px}
 <div class="bigAv" id="bigAv">T</div>
 <div style="flex:1"><h2 id="pName">Loading...</h2><p class="small"><span id="pId">-</span> • Role: <b id="pRole">-</b><br>Permissions: <span id="pPerms">-</span><br>Last Login: <span id="pLast">-</span></p></div>
 </div>
+<div id="fbError" style="display:none;margin:0 14px 10px;background:#ffe6e6;border:1px solid #ff9999;color:#c00;padding:10px;border-radius:10px;font-size:13px"></div>
 
 <div class="wrap">
 <div class="sec active" id="sec-home">
 <div class="card"><h3>👋 Welcome</h3><p class="small" id="homeMsg">Your menu shows only what Office allowed you.</p></div>
-<div class="card"><h3>🎥 Google Meet - How to do Online Classes</h3><p class="small">1. Go to <b>meet.google.com</b> → New Meeting → Copy link<br>2. Paste link below when you Create Lesson<br>3. Student taps Join → Meet opens + Attendance = PRESENT<br><br>Later when you move to Physical Classes, leave Meet link EMPTY and choose Physical.</p><button class="btn btn-blue" onclick="window.open('https://meet.google.com','_blank')">📹 Open Google Meet ↗</button></div>
+<div class="card"><h3>🎥 Google Meet - How to do Online Classes</h3><p class="small">1. Go to meet.google.com → New Meeting → Copy link<br>2. Paste link when you Create Lesson below<br>3. Student taps Join → Meet opens + Attendance = PRESENT<br>Later for Physical Classes, leave Meet link EMPTY.</p><a href="https://meet.google.com" target="_blank"><button class="btn btn-green" style="margin-top:8px">🎥 Open Google Meet ↗</button></a></div>
 <div class="card"><h3>⚡ Quick Actions</h3><div style="display:flex;gap:8px;flex-wrap:wrap" id="quickActions"></div></div>
-<div class="card"><h3>🎥 My Lessons Today</h3><div id="myLessonsPreview"></div></div>
+<div class="card"><h3>🎥 My Lessons Today</h3><div id="myLessonsPreview">Waiting for Firebase...</div></div>
 </div>
 
 <div class="sec" id="sec-lessons">
-<div class="card"><h3>🎥 Create Lesson - Online (Meet) OR Physical</h3>
+<div class="card"><h3>🎥 Create Lesson</h3>
 <input id="lessonTitle" placeholder="Lesson Title e.g. Intro to Computing">
 <select id="lessonProg"><option value="">All Programs</option></select>
-<select id="lessonMode" onchange="toggleMeetField()">
-<option value="Online - Google Meet">Online - Google Meet (First Plan)</option>
-<option value="Physical">Physical - In Classroom</option>
-<option value="Hybrid">Hybrid - Meet + Physical</option>
-</select>
-<div id="meetField" class="meetBox">
-<b>📹 Google Meet Link *</b><br>
-<span class="small">Paste Meet link here. Example: https://meet.google.com/abc-defg-hij</span>
-<input id="lessonMeet" placeholder="https://meet.google.com/xxx-xxxx-xxx">
-<button class="btn btn-blue" style="margin-top:6px" onclick="window.open('https://meet.google.com','_blank')">Create Meet Link ↗</button>
-</div>
-<div id="physicalField" style="display:none;background:#fff3cd;border:1px solid #f0c040;border-radius:12px;padding:12px;font-size:13px">
-<b>🏫 Physical Class</b><br><span class="small">No Meet link needed. Students will attend in classroom.</span>
-<input id="lessonRoom" placeholder="Room / Hall e.g. Room 2, Kampala Campus">
-</div>
+<input id="lessonMeet" placeholder="Google Meet Link - Paste here e.g. https://meet.google.com/abc-defg-hij">
 <input id="lessonDate" type="date"><input id="lessonTime" type="time">
 <button class="btn btn-green" style="margin-top:8px" onclick="createLesson()">Create Lesson</button>
 </div>
-<div class="card"><h3>My Lessons</h3><div id="lessonsList"></div></div>
+<div class="card"><h3>My Lessons</h3><div id="lessonsList">Waiting for Firebase...</div></div>
 </div>
 
 <div class="sec" id="sec-attendance">
 <div class="card"><h3>✅ Take Class Attendance</h3>
-<p class="small">Select Program + Semester, tick Present / Absent / Late, Save. Office will see it.<br>For Meet lessons, students who Join via Meet are auto-marked PRESENT.</p>
+<p class="small">Select Program + Semester, tick Present / Absent / Late, Save. Office will see it.</p>
 <select id="attProg"><option value="">Select Program</option></select>
 <select id="attSem"><option>Semester 1</option><option>Semester 2</option><option>Semester 3</option><option>Semester 4</option></select>
 <button class="btn btn-dark" style="margin-top:8px" onclick="loadAttendanceList()">Load Students</button>
@@ -131,7 +116,7 @@ textarea{min-height:60px}
 </div>
 
 <div class="sec" id="sec-students">
-<div class="card"><h3>👥 My Students - View Only</h3><div id="studentsList"></div></div>
+<div class="card"><h3>👥 My Students - View Only</h3><div id="studentsList">Waiting for Firebase...</div></div>
 </div>
 
 <div class="sec" id="sec-thumb">
@@ -145,25 +130,17 @@ textarea{min-height:60px}
 </div>
 </div>
 
-<script type="module">
-import './firebase.js';
-const F = window.fs; const db = window.db;
-let me = JSON.parse(localStorage.getItem('ee_staff')||'null');
+<!-- ===== SCRIPT 1 - NO FIREBASE - SHOWS PROFILE INSTANTLY - FIXES Loading... ===== -->
+<script>
+let me = null;
+try{ me = JSON.parse(localStorage.getItem('ee_staff')||'null'); }catch(e){ me=null; }
 if(!me){ location.href='login.html'; }
-let students=[], lessons=[], homework=[], exams=[], payments=[], programs=[];
-
-window.toggleDrawer=function(o){ document.getElementById('drawer').classList.toggle('open', o); }
-window.showSec=function(id){ document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active')); document.getElementById('sec-'+id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
-window.logout=function(){ localStorage.removeItem('ee_staff'); location.href='login.html'; }
-
-// GOOGLE MEET FIELD - Show / Hide based on Mode
-window.toggleMeetField=function(){
-  let mode=document.getElementById('lessonMode').value;
-  document.getElementById('meetField').style.display = (mode==='Physical') ? 'none' : 'block';
-  document.getElementById('physicalField').style.display = (mode==='Physical' || mode==='Hybrid') ? 'block' : 'none';
-}
-
+window.me = me;
+function toggleDrawer(o){ document.getElementById('drawer').classList.toggle('open', o); }
+function showSec(id){ document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active')); document.getElementById('sec-'+id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+function logout(){ localStorage.removeItem('ee_staff'); location.href='login.html'; }
 function applyPerms(){
+  if(!me) return;
   let p=me.perms||{};
   let isAdmin = me.role==='Admin';
   document.getElementById('pName').textContent=me.name||'Staff';
@@ -179,7 +156,7 @@ function applyPerms(){
     if(me.role==='Accountant'){ ['menuLessons','menuAttend','menuMarks','menuHomework','menuExams'].forEach(id=>{let e=document.getElementById(id); if(e) e.style.display='none';}); }
     if(me.role==='Exam Officer'){ ['menuFinance','menuMarks','menuHomework'].forEach(id=>{let e=document.getElementById(id); if(e) e.style.display='none';}); }
     if(me.role==='Teacher'){ if(!p.marks){let e=document.getElementById('menuMarks'); if(e) e.style.display='none';} if(!p.finance){let e=document.getElementById('menuFinance'); if(e) e.style.display='none';} }
-    if(me.role==='Registrar'){ ['menuMarks','menuExams'].forEach(id=>{let e=document.getElementById(id); if(e) e.style.display='none';} if(!p.finance){let e=document.getElementById('menuFinance'); if(e) e.style.display='none';} }
+    if(me.role==='Registrar'){ ['menuMarks','menuExams'].forEach(id=>{let e=document.getElementById(id); if(e) e.style.display='none';}); if(!p.finance){let e=document.getElementById('menuFinance'); if(e) e.style.display='none';} }
   }
   let canMarks = isAdmin || !!p.marks;
   document.getElementById('marksLocked').style.display = canMarks? 'none':'block';
@@ -194,39 +171,30 @@ function applyPerms(){
   document.getElementById('quickActions').innerHTML=qa||'No quick actions - Ask Office for permission.';
   document.getElementById('homeMsg').textContent = `You are ${me.role}. ${canMarks?'You CAN upload marks.':'You CANNOT upload marks (locked).'} ${canFinance?'You CAN see Finance.':'You CANNOT see Finance.'}`;
 }
-
-// THUMBPRINT - STAFF - Key MUST match login.html: ee_thumb_staff_
+applyPerms();
 function thumbKey(){ return 'ee_thumb_staff_'+me.staffId; }
-window.enableThumbprint=async function(){
-  if(!window.PublicKeyCredential){ alert('Phone does not support Thumbprint. Use password.'); return; }
-  try{
-    let challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-    let cred = await navigator.credentials.create({publicKey:{challenge, rp:{name:'EE Venduc', id:location.hostname}, user:{id:new TextEncoder().encode(me.staffId), name:me.staffId, displayName:me.name}, pubKeyCredParams:[{type:'public-key', alg:-7},{type:'public-key', alg:-257}], authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required'}, timeout:60000}});
-    if(cred){
-      localStorage.setItem(thumbKey(), JSON.stringify({staffId:me.staffId, name:me.name, role:me.role, perms:me.perms||{}, enabledAt:new Date().toISOString()}));
-      alert('✅ Thumbprint Enabled! Next time on Login page tap "Login with Thumbprint".');
-      updateThumbStatus();
-    }
-  }catch(e){ alert('Thumbprint cancelled. Password still works.'); }
-}
-window.testThumbprint=async function(){
-  if(!localStorage.getItem(thumbKey())) return alert('Not enabled yet. Tap Enable first.');
-  try{
-    let challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-    let a = await navigator.credentials.get({publicKey:{challenge, userVerification:'required'}});
-    if(a) alert('✅ Thumbprint Verified! '+me.name);
-  }catch(e){ alert('Thumbprint failed / cancelled.'); }
-}
-window.disableThumbprint=function(){ localStorage.removeItem(thumbKey()); alert('Thumbprint removed.'); updateThumbStatus(); }
+function enableThumbprint(){ if(!window.PublicKeyCredential){ alert('Phone does not support Thumbprint. Use password.'); return; } (async()=>{ try{ let challenge=new Uint8Array(32); crypto.getRandomValues(challenge); let cred=await navigator.credentials.create({publicKey:{challenge, rp:{name:'EE Venduc', id:location.hostname}, user:{id:new TextEncoder().encode(me.staffId), name:me.staffId, displayName:me.name}, pubKeyCredParams:[{type:'public-key', alg:-7},{type:'public-key', alg:-257}], authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required'}, timeout:60000}}); if(cred){ localStorage.setItem(thumbKey(), JSON.stringify({staffId:me.staffId, name:me.name, role:me.role, perms:me.perms||{}, enabledAt:new Date().toISOString()})); alert('✅ Thumbprint Enabled!'); updateThumbStatus(); } }catch(e){ alert('Thumbprint cancelled. Password still works.'); } })(); }
+function testThumbprint(){ if(!localStorage.getItem(thumbKey())) return alert('Not enabled yet. Tap Enable first.'); (async()=>{ try{ let c=new Uint8Array(32); crypto.getRandomValues(c); let a=await navigator.credentials.get({publicKey:{challenge:c, userVerification:'required'}}); if(a) alert('✅ Thumbprint Verified! '+me.name); }catch(e){ alert('Thumbprint failed / cancelled.'); } })(); }
+function disableThumbprint(){ localStorage.removeItem(thumbKey()); alert('Thumbprint removed.'); updateThumbStatus(); }
 function updateThumbStatus(){ let s=localStorage.getItem(thumbKey()); document.getElementById('thumbStatus').innerHTML = s? '<span class="badge badge-green">✅ Thumbprint ENABLED on this phone</span>' : '<span class="badge badge-yellow">Not Enabled</span> - Tap Enable.'; }
+updateThumbStatus();
+</script>
 
-F.onSnapshot(F.collection(db,'students'), snap=>{ students=snap.docs.map(d=>({id:d.id, ...d.data()})); renderStudents(); });
-F.onSnapshot(F.collection(db,'programs'), snap=>{ programs=snap.docs.map(d=>({id:d.id, ...d.data()})); let opts=programs.map(p=>`<option value="${p.name}">${p.level} in ${p.name}</option>`).join(''); document.getElementById('lessonProg').innerHTML='<option value="">All Programs</option>'+opts; document.getElementById('attProg').innerHTML='<option value="">Select Program</option>'+opts; });
-F.onSnapshot(F.collection(db,'lessons'), snap=>{ lessons=snap.docs.map(d=>({id:d.id, ...d.data()})); renderLessons(); });
-F.onSnapshot(F.collection(db,'homework'), snap=>{ homework=snap.docs.map(d=>({id:d.id, ...d.data()})); renderHW(); });
-F.onSnapshot(F.collection(db,'exams'), snap=>{ exams=snap.docs.map(d=>({id:d.id, ...d.data()})); renderExams(); });
-F.onSnapshot(F.collection(db,'payments'), snap=>{ payments=snap.docs.map(d=>({id:d.id, ...d.data()})); renderFinance(); });
-
+<!-- ===== SCRIPT 2 - FIREBASE ONLY FOR DATA - If it fails, profile still shows ===== -->
+<script type="module">
+import './firebase.js';
+const F = window.fs; const db = window.db;
+let me = window.me;
+let students=[], lessons=[], homework=[], exams=[], payments=[], programs=[];
+try{
+F.onSnapshot(F.collection(db,'students'), snap=>{ students=snap.docs.map(d=>({id:d.id, ...d.data()})); renderStudents(); }, err=>showFbErr(err));
+F.onSnapshot(F.collection(db,'programs'), snap=>{ programs=snap.docs.map(d=>({id:d.id, ...d.data()})); let opts=programs.map(p=>`<option value="${p.name}">${p.level} in ${p.name}</option>`).join(''); document.getElementById('lessonProg').innerHTML='<option value="">All Programs</option>'+opts; document.getElementById('attProg').innerHTML='<option value="">Select Program</option>'+opts; }, err=>showFbErr(err));
+F.onSnapshot(F.collection(db,'lessons'), snap=>{ lessons=snap.docs.map(d=>({id:d.id, ...d.data()})); renderLessons(); }, err=>showFbErr(err));
+F.onSnapshot(F.collection(db,'homework'), snap=>{ homework=snap.docs.map(d=>({id:d.id, ...d.data()})); renderHW(); }, err=>showFbErr(err));
+F.onSnapshot(F.collection(db,'exams'), snap=>{ exams=snap.docs.map(d=>({id:d.id, ...d.data()})); renderExams(); }, err=>showFbErr(err));
+F.onSnapshot(F.collection(db,'payments'), snap=>{ payments=snap.docs.map(d=>({id:d.id, ...d.data()})); renderFinance(); }, err=>showFbErr(err));
+}catch(e){ showFbErr(e); }
+function showFbErr(e){ let b=document.getElementById('fbError'); b.style.display='block'; b.textContent='⚠️ Firebase Data Error: '+(e.message||e)+'. Your profile is fine, data is not loading. Check Firestore Rules.'; }
 async function logAudit(action, detail){ try{ await F.addDoc(F.collection(db,'auditLogs'), {action, detail, by:me.name+' ('+me.staffId+')', at:new Date().toISOString()}); }catch(e){} }
 function renderStudents(){
   document.getElementById('studentsList').innerHTML=students.map(s=>`<div class="row"><span><b>${s.name}</b> • ${s.regNo} • ${s.programName||s.courseName} • ${s.semester} • ${s.status}</span></div>`).join('')||'No students.';
@@ -248,26 +216,14 @@ window.saveAttendance=async function(){
   alert('Attendance Saved ✅ Office can see it.');
 }
 function renderLessons(){
-  document.getElementById('lessonsList').innerHTML=lessons.map(l=>{
-    let meet = l.meetLink || l.meet || '';
-    let mode = l.mode || (meet ? 'Online - Google Meet' : 'Physical');
-    return `<div class="card" style="margin-bottom:8px"><b>${l.title}</b> - ${l.status} <span class="badge ${mode.includes('Meet')?'badge-blue':'badge-green'}">${mode}</span><br><span class="small">${l.programName||'All'} • ${l.date} ${l.time||''} • Present: ${(l.attendanceDetail||[]).length} ${l.room?`• Room: ${l.room}`:''}</span><br>
-    ${meet? `<div style="margin-top:8px;background:#e8f0fe;padding:8px;border-radius:8px;font-size:12px">📹 Meet: <a href="${meet}" target="_blank" style="color:#1a73e8;font-weight:700">${meet}</a> <button class="btn btn-blue" style="padding:4px 10px;margin-left:6px" onclick="window.open('${meet}','_blank')">Join Meet ↗</button></div>`:''}
-    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${l.status!=='Live'?`<button class="btn btn-green" onclick="setLessonStatus('${l.id}','Live')">▶ Start</button>`:''}<button class="btn btn-dark" onclick="setLessonStatus('${l.id}','Ended')">■ End</button>${meet?`<button class="btn btn-blue" onclick="copyMeet('${l.id}')">Copy Meet Link</button>`:''}</div></div>`;
-  }).join('')||'No lessons.';
-  document.getElementById('myLessonsPreview').innerHTML=lessons.slice(0,3).map(l=>`<div class="row"><span>${l.title} ${l.meetLink? '📹 Meet':''}</span><b>${l.status}</b></div>`).join('')||'No lessons.';
+  document.getElementById('lessonsList').innerHTML=lessons.map(l=>`<div class="card" style="margin-bottom:8px"><b>${l.title}</b> - ${l.status}<br><span class="small">${l.programName||'All'} • ${l.date} ${l.time||''} • Present: ${(l.attendanceDetail||[]).length} • Meet: ${l.meetLink? `<a href="${l.meetLink}" target="_blank">Join Meet ↗</a>` : 'No Meet Link - Physical'}</span><br><div style="display:flex;gap:6px;margin-top:8px">${l.status!=='Live'?`<button class="btn btn-green" onclick="setLessonStatus('${l.id}','Live')">▶ Start</button>`:''}<button class="btn btn-dark" onclick="setLessonStatus('${l.id}','Ended')">■ End</button></div></div>`).join('')||'No lessons.';
+  document.getElementById('myLessonsPreview').innerHTML=lessons.slice(0,3).map(l=>`<div class="row"><span>${l.title}</span><b>${l.status}</b></div>`).join('')||'No lessons.';
 }
-window.copyMeet=async function(id){ let l=lessons.find(x=>x.id===id); let link=l.meetLink||l.meet; if(link){ try{ await navigator.clipboard.writeText(link); alert('Meet link copied! Send to WhatsApp group.'); }catch(e){ prompt('Copy Meet Link:', link); } } }
 window.createLesson=async function(){
   let title=document.getElementById('lessonTitle').value.trim(); if(!title) return alert('Enter title');
-  let mode=document.getElementById('lessonMode').value;
-  let meetLink=document.getElementById('lessonMeet').value.trim();
-  let room=document.getElementById('lessonRoom').value.trim();
-  if(mode!=='Physical' && !meetLink){ if(!confirm('No Meet link pasted. Continue without Meet link? (Physical only)')) return; }
-  await F.addDoc(F.collection(db,'lessons'), {title, programName:document.getElementById('lessonProg').value, course:document.getElementById('lessonProg').value, teacher:me.name, teacherId:me.staffId, date:document.getElementById('lessonDate').value, time:document.getElementById('lessonTime').value, status:'Scheduled', mode, meetLink, meet:meetLink, room, attendanceDetail:[], createdAt:new Date().toISOString()});
-  logAudit('Create Lesson', `${me.name} created: ${title} - ${mode} ${meetLink? meetLink:''}`);
-  alert('Lesson Created ✅ '+(meetLink?'Meet link saved - Students will see Join Meet button.':''));
-  document.getElementById('lessonTitle').value=''; document.getElementById('lessonMeet').value='';
+  await F.addDoc(F.collection(db,'lessons'), {title, programName:document.getElementById('lessonProg').value, course:document.getElementById('lessonProg').value, teacher:me.name, teacherId:me.staffId, date:document.getElementById('lessonDate').value, time:document.getElementById('lessonTime').value, meetLink:document.getElementById('lessonMeet').value.trim(), status:'Scheduled', attendanceDetail:[], createdAt:new Date().toISOString()});
+  logAudit('Create Lesson', `${me.name} created: ${title}`);
+  alert('Lesson Created ✅'); document.getElementById('lessonTitle').value=''; document.getElementById('lessonMeet').value='';
 }
 window.setLessonStatus=async function(id, status){
   await F.updateDoc(F.doc(db,'lessons',id), {status, startedAt: status==='Live'? new Date().toISOString():null});
@@ -310,7 +266,6 @@ document.getElementById('markStudent').addEventListener('change', function(){
     let code=prompt('Enter Unit Code e.g. ICT 101'); if(code) document.getElementById('markUnit').innerHTML=`<option value="${code}">${code}</option>`;
   }
 });
-applyPerms(); updateThumbStatus(); toggleMeetField();
 </script>
 </body>
 </html>
